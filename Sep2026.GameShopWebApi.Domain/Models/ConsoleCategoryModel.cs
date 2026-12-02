@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 using System.Security.Permissions;
 
-namespace Sep2026.GameShopWebApi.Models
+namespace Sep2026.GameShopWebApi.Domain.Models
 {
     public class ConsoleCategoryModel
     {

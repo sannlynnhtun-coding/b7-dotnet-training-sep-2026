@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Sep2026.GameShopWebApi.Models;
+using Sep2026.GameShopWebApi.Domain.Models;
 using Sep2026.GameShopWebApi.Utils;
 using Sep2026.GameShopWebApi.Database.GameShopAppDbContext;
+using Sep2026.GameShopWebApi.Domain.Features.GameFeature;
+using Sep2026.GameShopWebApi.Domain.Features.GameConsoleFeature;
 
 namespace Sep2026.GameShopWebApi.Controllers
 {
@@ -12,183 +14,82 @@ namespace Sep2026.GameShopWebApi.Controllers
     [ApiController]
     public class GameConsolesController : ControllerBase
     {
-        private  GameShopAppDbContext _db;
-        private ModelConverter _modelConverter; //entity model to dto model converter
+        private readonly GameShopAppDbContext _db;
+        private readonly IGameConsoleService _gameConsoleService;
 
-        public GameConsolesController()
+        public GameConsolesController(GameShopAppDbContext gameShopAppDbContext, IGameConsoleService gameConsoleService)
         {
-            _db = new GameShopAppDbContext();
-            _modelConverter = new ModelConverter();
+            _db = gameShopAppDbContext;
+            _gameConsoleService = gameConsoleService;
         }
 
 
         //view all 
         [HttpGet]
-        public IActionResult AllGameConsoles()
+        public async Task<IActionResult> AllGameConsoles()
         {
-            var gameConsoles = _db.GameConsoles.ToList();
-            if (gameConsoles.IsNullOrEmpty())
-                return NoContent();
-
-            var response = gameConsoles.Select(_modelConverter.ConvertGameConsoleResponse);
-
-            return Ok(response);
+            List<GameConsoleModel.Response> gameConsoles = await _gameConsoleService.GetallGameConsolesAsync();
+            return Ok(gameConsoles);
         }
 
         //get by Id
         [HttpGet("{id}")]
-        public IActionResult GetGameConsoleById(int id)
+        public async Task<IActionResult> GetGameConsoleById(int id)
         {
-            var gameConsole = _db.GameConsoles.FirstOrDefault(game => game.Id == id);
-            if (gameConsole == null)
-                return NotFound("No Result");
-
-            return Ok(_modelConverter.ConvertGameConsoleResponse(gameConsole));
+            try 
+            {   
+                GameConsoleModel.Response gameConsole = await _gameConsoleService.GetGameConsoleByIdAsync(id);
+                return Ok(gameConsole);
+            }
+            catch (GameConsoleServiceFailureException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
 
         [HttpPost]
-        public IActionResult CreateGameConsole(GameConsoleModel.CreateRequest createRequest)
+        public async Task<IActionResult> CreateGameConsole(GameConsoleModel.CreateRequest createRequest)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
-            
-            if (createRequest.CategoryId < 1)
-                return BadRequest("Invalid Category Id");
-            
-
-            var validCategory = _db.ConsoleCategories
-                .FirstOrDefault(category => category.Id == createRequest.CategoryId && !category.IsDeleted);
-            
-            if (validCategory == null)
-                return BadRequest("Invalid Category Id");
-
-            //consoleNumber format : PS4-1,PS5-1 etc
-            var consoleNumber = NextConsoleNumber(validCategory.Name);
-            var newGameConsole = new GameConsole
+            try 
             {
-                CategoryId = validCategory.Id,
-                ConsoleNumber = consoleNumber,
-                IsDeleted = false,
-                CurrentStatus = "Available"
-
-            };
-
-            _db.GameConsoles.Add(newGameConsole);
-            _db.SaveChanges();
-            transaction.Commit();
-            return Ok(_modelConverter.ConvertGameConsoleResponse(newGameConsole));
+                GameConsoleModel.Response response = await _gameConsoleService.CreateGameConsoleAsync(createRequest);
+                return Ok(response);
+            }
+            catch (GameConsoleServiceFailureException ex)
+            {
+                return BadRequest(ex.Message);
+            }
 
         }
 
         //update
         [HttpPatch("{id}")]
-        public IActionResult UpdateGameConsole(int id , GameConsoleModel.UpdateRequest updateRequest)
+        public async Task<IActionResult> UpdateGameConsole(int id , GameConsoleModel.UpdateRequest updateRequest)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
-
-            if (updateRequest == null)
-                return BadRequest("Must define a body");
-
-            var targetConsole = _db.GameConsoles.FirstOrDefault(c => c.Id == id);            
-            if (targetConsole == null)
-                return NotFound("Console not found");
-            
-            //update consoleNumber
-            if (updateRequest.ConsoleNumber != null)
+            try 
             {
-                string consoleNumber = updateRequest.ConsoleNumber.Trim();
-                if (consoleNumber.Length == 0 || consoleNumber.Length > 20)
-                    return BadRequest("Console number must contain 1 to 20 characters.");
-                if (_db.GameConsoles.Any(console => console.Id != id && console.ConsoleNumber == consoleNumber))
-                    return Conflict("Console number already exists.");
-                targetConsole.ConsoleNumber = consoleNumber;
+                GameConsoleModel.Response response = await _gameConsoleService.UpdateGameConsoleAsync(id, updateRequest);
+                return Ok(response);
             }
-
-            //update currentStatus
-            if (updateRequest.CurrentStatus != null)
+            catch (GameConsoleServiceFailureException ex)
             {
-                if (!IsValidConsoleStatus(updateRequest.CurrentStatus))
-                    return BadRequest("Invalid console status.");
-                targetConsole.CurrentStatus = updateRequest.CurrentStatus;
+                return NotFound(ex.Message);
             }
-
-            //update category
-            // Changing category allocates an unused console number.
-            if (updateRequest.CategoryId.HasValue && updateRequest.CategoryId.Value < 1)
-                return BadRequest("Invalid Category Id.");
-            if (updateRequest.CategoryId.HasValue && updateRequest.CategoryId.Value != targetConsole.CategoryId)
-            {
-                var validCategory = _db.ConsoleCategories.FirstOrDefault(category => category.Id == updateRequest.CategoryId && !category.IsDeleted);
-                if (validCategory == null)
-                    return BadRequest("Invalid Category Id.");
-                targetConsole.CategoryId = validCategory.Id;
-                targetConsole.ConsoleNumber = NextConsoleNumber(validCategory.Name);
-            }
-
-            int status = _db.SaveChanges();
-            transaction.Commit();
-            return status > 0 ? Ok(_modelConverter.ConvertGameConsoleResponse(targetConsole)) : BadRequest("Fail to update.");
-
         }
 
         //delete (default soft delete )
         [HttpDelete("{id}")]
-        public IActionResult DeleteGameConsole(int id , [FromQuery] bool isHardDelete = false)
+        public async Task<IActionResult> DeleteGameConsole(int id , [FromQuery] bool isHardDelete = false)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
-            var targetConsole = _db.GameConsoles.FirstOrDefault(g => g.Id == id);
-
-            if (targetConsole == null)
-                return NotFound($"Game console with Id {id} is not found.");
-
-            //block delete operation if childs exsit.
-            bool isBookingsExist = _db.Bookings
-                .Any(booking => 
-                    booking.ConsoleId == targetConsole.Id &&
-                    (isHardDelete || !booking.IsDeleted));
-
-            bool isSessionsExist = _db.GameSessions
-                .Any(gameSession => 
-                    gameSession.ConsoleId == targetConsole.Id &&
-                    (isHardDelete || !gameSession.IsDeleted));
-
-            if (isBookingsExist || isSessionsExist)
-                return BadRequest($"Console with Id {id} having  bookings or sessions.\nTry to delete or move them first.");
-            
-            //delete
-            if (isHardDelete)
+           try 
             {
-                _db.GameConsoles.Remove(targetConsole);
+                await _gameConsoleService.DeleteGameConsoleAsync(id, isHardDelete);
+                return Ok("Game console deleted successfully.");
             }
-   
-            else
-                targetConsole.IsDeleted = true;
-
-            int status = _db.SaveChanges();
-            transaction.Commit();
-            return status == 0 ? BadRequest("Couldn't delete your request") : Ok("Successfully deleted");
-
-        }
-
-
-        private string NextConsoleNumber(string categoryName)
-        {
-            int number = 1;
-            while (true)
+            catch (GameConsoleServiceFailureException ex)
             {
-                string suffix = "-" + number;
-                string candidate = categoryName[..Math.Min(categoryName.Length, 20 - suffix.Length)] + suffix;
-                if (!_db.GameConsoles.Any(console => console.ConsoleNumber == candidate))
-                    return candidate;
-                number++;
+                return NotFound(ex.Message);
             }
-        }
-
-        //helper function to check enum
-        private bool IsValidConsoleStatus(string inputType)
-        {
-            List<GameConsoleModel.CurrentStatusTypes> types = Enum.GetValues<GameConsoleModel.CurrentStatusTypes>().ToList();
-            bool isValid = types.Any( t => t.ToString().Equals(inputType,StringComparison.OrdinalIgnoreCase));
-            return isValid;
         }
     }
 }
