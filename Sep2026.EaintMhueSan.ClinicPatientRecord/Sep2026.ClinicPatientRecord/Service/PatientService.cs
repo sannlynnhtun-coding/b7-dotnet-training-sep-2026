@@ -1,14 +1,15 @@
 ﻿using Sep2026.ClinicPatientRecord.API.Dto;
+using Sep2026.ClinicPatientRecord.API.Interfaces.Repositories;
+using Sep2026.ClinicPatientRecord.API.Interfaces.Services;
 using Sep2026.ClinicPatientRecord.API.Models;
-using Sep2026.ClinicPatientRecord.API.Repositories;
 
 namespace Sep2026.ClinicPatientRecord.API.Service
 {
-    public class PatientService
+    public class PatientService : IPatientService
     {
-        private readonly PatientRepository _patientRepository;
+        private readonly IPatientRepository _patientRepository;
 
-        public PatientService(PatientRepository patientRepository)
+        public PatientService(IPatientRepository patientRepository)
         {
             _patientRepository = patientRepository;
         }
@@ -41,8 +42,7 @@ namespace Sep2026.ClinicPatientRecord.API.Service
         }
 
         // 4. Update Patient
-        public async Task<bool> UpdateAsync(
-            int id, PatientUpdateDto dto)
+        public async Task<bool> UpdateAsync(int id, PatientUpdateDto dto)
         {
             var patient = new Patient
             {

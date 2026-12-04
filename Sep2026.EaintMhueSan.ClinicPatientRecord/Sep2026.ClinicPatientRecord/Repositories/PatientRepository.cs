@@ -1,15 +1,18 @@
 ﻿using Microsoft.Data.SqlClient;
 using Sep2026.ClinicPatientRecord.API.Data;
+using Sep2026.ClinicPatientRecord.API.Interfaces.Repositories;
 using Sep2026.ClinicPatientRecord.API.Models;
+using Sep2026.ClinicPatientRecord.API.Interfaces;
 using System.Data;
+
 
 namespace Sep2026.ClinicPatientRecord.API.Repositories
 {
-    public class PatientRepository
+    public class PatientRepository : IPatientRepository
     {
-        private readonly DatabaseConnection _databaseConnection;
+        private readonly IDatabaseConnection _databaseConnection;
 
-        public PatientRepository(DatabaseConnection databaseConnection)
+        public PatientRepository(IDatabaseConnection databaseConnection)
         {
             _databaseConnection = databaseConnection;
         }
@@ -140,7 +143,7 @@ namespace Sep2026.ClinicPatientRecord.API.Repositories
             await using SqlCommand command =
                 new SqlCommand(query, connection);
 
-            command.Parameters.AddWithValue("@PatientID", id);
+            command.Parameters.Add("@PatientID", SqlDbType.Int).Value = id;
             command.Parameters.AddWithValue("@FullName", patient.FullName);
             command.Parameters.AddWithValue("@Age", patient.Age);
             command.Parameters.AddWithValue("@Gender", patient.Gender);

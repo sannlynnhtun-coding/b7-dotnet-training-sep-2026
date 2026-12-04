@@ -1,7 +1,7 @@
 using Microsoft.Data.SqlClient;
 ﻿using Microsoft.AspNetCore.Mvc;
 using Sep2026.ClinicPatientRecord.API.Dto;
-using Sep2026.ClinicPatientRecord.API.Service;
+using Sep2026.ClinicPatientRecord.API.Interfaces.Services;
 
 namespace Sep2026.ClinicPatientRecord.API.Controllers
 {
@@ -9,9 +9,9 @@ namespace Sep2026.ClinicPatientRecord.API.Controllers
     [ApiController]
     public class TokensController : ControllerBase
     {
-        private readonly TokenService _tokenService;
+        private readonly ITokenService _tokenService;
 
-        public TokensController(TokenService tokenService)
+        public TokensController(ITokenService tokenService)
         {
             _tokenService = tokenService;
         }

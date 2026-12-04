@@ -1,15 +1,16 @@
 ﻿using Microsoft.Data.SqlClient;
 using Sep2026.ClinicPatientRecord.API.Data;
 using Sep2026.ClinicPatientRecord.API.Models;
+using Sep2026.ClinicPatientRecord.API.Interfaces.Repositories;
 using System.Data;
-
+using Sep2026.ClinicPatientRecord.API.Interfaces;
 namespace Sep2026.ClinicPatientRecord.API.Repositories
 {
-    public class TokenRepository
+     public class TokenRepository : ITokenRepository
     {
-        private readonly DatabaseConnection _databaseConnection;
+        private readonly IDatabaseConnection _databaseConnection;
 
-        public TokenRepository(DatabaseConnection databaseConnection)
+        public TokenRepository(IDatabaseConnection databaseConnection)
         {
             _databaseConnection = databaseConnection;
         }
@@ -36,7 +37,7 @@ namespace Sep2026.ClinicPatientRecord.API.Repositories
                 // Find the next available token number
                 string query = @"
                     SELECT ISNULL(MAX(TokenNumber), 0) + 1
-                    FROM dbo.Tokens WITH (UPDLOCK, HOLDLOCK)
+                    FROM dbo.Tokens
                     WHERE TokenDate = @TokenDate;
                 ";
 

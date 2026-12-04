@@ -1,14 +1,16 @@
 ﻿using Microsoft.Data.SqlClient;
 using Sep2026.ClinicPatientRecord.API.Data;
+using Sep2026.ClinicPatientRecord.API.Interfaces;
+using Sep2026.ClinicPatientRecord.API.Interfaces.Repositories;
 using Sep2026.ClinicPatientRecord.API.Models;
-
 namespace Sep2026.ClinicPatientRecord.API.Repositories
-{
-    public class DoctorRepository
-    {
-        private readonly DatabaseConnection _databaseConnection;
 
-        public DoctorRepository(DatabaseConnection databaseConnection)
+{
+    public class DoctorRepository : IDoctorRepository
+    {
+        private readonly IDatabaseConnection _databaseConnection;
+
+        public DoctorRepository(IDatabaseConnection databaseConnection)
         {
             _databaseConnection = databaseConnection;
         }
