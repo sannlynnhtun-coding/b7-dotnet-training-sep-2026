@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Sep2026.AyeChan.ExpenseTracker.Database.AppDbContextModels;
+using Sep2026.AyeChan.ExpenseTracker.WebApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,8 @@ builder.Services.AddSwaggerGen();
 // Register AppDbContext for dependency injection (used by EF Core controllers in Step 5B/5C)
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DbConnection")));
+
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 var app = builder.Build();
 
