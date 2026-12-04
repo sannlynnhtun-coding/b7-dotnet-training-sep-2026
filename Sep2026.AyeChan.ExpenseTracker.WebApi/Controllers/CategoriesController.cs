@@ -1,7 +1,6 @@
-﻿using Dapper;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.AspNetCore.Mvc;
 using Sep2026.AyeChan.ExpenseTracker.WebApi.Models;
+using Sep2026.AyeChan.ExpenseTracker.WebApi.Services;
 
 namespace Sep2026.AyeChan.ExpenseTracker.WebApi.Controllers;
 
@@ -10,27 +9,19 @@ namespace Sep2026.AyeChan.ExpenseTracker.WebApi.Controllers;
 [ApiController]
 public class CategoriesController : ControllerBase
 {
-    private readonly string connectionString;
+    private readonly ICategoryService categoryService;
 
-    public CategoriesController(IConfiguration configuration)
+    public CategoriesController(ICategoryService categoryService)
     {
-        // Read connection string from appsettings.json
-        connectionString = configuration.GetConnectionString("DbConnection")!;
+        // CategoryService is provided by dependency injection (registered in Program.cs)
+        this.categoryService = categoryService;
     }
 
     // GET api/categories
     [HttpGet]
     public IActionResult Read()
     {
-        using var connection = new SqlConnection(connectionString);
-
-        // Select active categories only
-        string query = @"SELECT [CategoryId], [CategoryName], [DeleteFlag]
-                         FROM [dbo].[Tbl_Category]
-                         WHERE [DeleteFlag] = 0
-                         ORDER BY [CategoryId]";
-
-        var categories = connection.Query<CategoryModel>(query).ToList();
+        var categories = categoryService.Read();
         return Ok(categories);
     }
 
@@ -38,14 +29,7 @@ public class CategoriesController : ControllerBase
     [HttpGet("{id}")]
     public IActionResult Detail(int id)
     {
-        using var connection = new SqlConnection(connectionString);
-
-        // Get one active category by id
-        string query = @"SELECT [CategoryId], [CategoryName], [DeleteFlag]
-                         FROM [dbo].[Tbl_Category]
-                         WHERE [CategoryId] = @CategoryId AND [DeleteFlag] = 0";
-
-        var category = connection.QueryFirstOrDefault<CategoryModel>(query, new { CategoryId = id });
+        var category = categoryService.Edit(id);
 
         // Null check
         if (category is null)
@@ -69,25 +53,13 @@ public class CategoriesController : ControllerBase
             return BadRequest("Category name is required (max 50 characters).");
         }
 
-        using var connection = new SqlConnection(connectionString);
-
-        // Duplicate check: active categories only
-        string duplicateQuery = @"SELECT COUNT(*)
-                                  FROM [dbo].[Tbl_Category]
-                                  WHERE [CategoryName] = @CategoryName
-                                    AND [DeleteFlag] = 0";
-
-        int duplicateCount = connection.ExecuteScalar<int>(duplicateQuery, new { CategoryName = name });
-        if (duplicateCount > 0)
+        // Duplicate check
+        if (categoryService.IsDuplicateName(name))
         {
             return Conflict("Category name already exists.");
         }
 
-        // Insert new category
-        string query = @"INSERT INTO [dbo].[Tbl_Category] ([CategoryName], [DeleteFlag])
-                         VALUES (@CategoryName, 0)";
-
-        int result = connection.Execute(query, new { CategoryName = name });
+        int result = categoryService.Create(name);
 
         string message = result > 0 ? "Saving Successful." : "Saving Failed.";
         return result > 0 ? Ok(message) : BadRequest(message);
@@ -106,27 +78,13 @@ public class CategoriesController : ControllerBase
             return BadRequest("Category name is required (max 50 characters).");
         }
 
-        using var connection = new SqlConnection(connectionString);
-
         // Duplicate check: exclude the category being updated
-        string duplicateQuery = @"SELECT COUNT(*)
-                                  FROM [dbo].[Tbl_Category]
-                                  WHERE [CategoryName] = @CategoryName
-                                    AND [DeleteFlag] = 0
-                                    AND [CategoryId] <> @CategoryId";
-
-        int duplicateCount = connection.ExecuteScalar<int>(duplicateQuery, new { CategoryId = id, CategoryName = name });
-        if (duplicateCount > 0)
+        if (categoryService.IsDuplicateName(name, id))
         {
             return Conflict("Category name already exists.");
         }
 
-        // Update only if the category is still active
-        string query = @"UPDATE [dbo].[Tbl_Category]
-                         SET [CategoryName] = @CategoryName
-                         WHERE [CategoryId] = @CategoryId AND [DeleteFlag] = 0";
-
-        int result = connection.Execute(query, new { CategoryId = id, CategoryName = name });
+        int result = categoryService.Update(id, name);
 
         string message = result > 0 ? "Updating Successful." : "Updating Failed.";
         return result > 0 ? Ok(message) : NotFound(message);
@@ -136,25 +94,14 @@ public class CategoriesController : ControllerBase
     [HttpDelete("{id}")]
     public IActionResult Delete(int id)
     {
-        using var connection = new SqlConnection(connectionString);
-
         // Business rule: block delete if the category still has active expenses
-        string checkQuery = @"SELECT COUNT(*)
-                              FROM [dbo].[Tbl_Expense]
-                              WHERE [CategoryId] = @CategoryId AND [DeleteFlag] = 0";
-
-        int expenseCount = connection.ExecuteScalar<int>(checkQuery, new { CategoryId = id });
+        int expenseCount = categoryService.CountActiveExpenses(id);
         if (expenseCount > 0)
         {
             return Conflict($"Cannot delete: this category has {expenseCount} active expense(s).");
         }
 
-        // Soft delete
-        string query = @"UPDATE [dbo].[Tbl_Category]
-                         SET [DeleteFlag] = 1
-                         WHERE [CategoryId] = @CategoryId AND [DeleteFlag] = 0";
-
-        int result = connection.Execute(query, new { CategoryId = id });
+        int result = categoryService.Delete(id);
 
         string message = result > 0 ? "Deleting Successful." : "Deleting Failed.";
         return result > 0 ? Ok(message) : NotFound(message);
