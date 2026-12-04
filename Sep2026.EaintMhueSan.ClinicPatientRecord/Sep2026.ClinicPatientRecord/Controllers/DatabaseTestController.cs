@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
-using Sep2026.ClinicPatientRecord.API.Data;
+using Sep2026.ClinicPatientRecord.API.Interfaces;
 
 namespace Sep2026.ClinicPatientRecord.API.Controllers
 {
@@ -8,9 +8,9 @@ namespace Sep2026.ClinicPatientRecord.API.Controllers
     [Route("api/[controller]")]
     public class DatabaseTestController : ControllerBase
     {
-        private readonly DatabaseConnection _databaseConnection;
+        private readonly IDatabaseConnection _databaseConnection;
 
-        public DatabaseTestController(DatabaseConnection databaseConnection)
+        public DatabaseTestController(IDatabaseConnection databaseConnection)
         {
             _databaseConnection = databaseConnection;
         }

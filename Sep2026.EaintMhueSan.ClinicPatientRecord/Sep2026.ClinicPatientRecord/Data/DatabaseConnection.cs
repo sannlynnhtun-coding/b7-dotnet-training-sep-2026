@@ -1,8 +1,9 @@
 ﻿using Microsoft.Data.SqlClient;
+using Sep2026.ClinicPatientRecord.API.Interfaces;
 
 namespace Sep2026.ClinicPatientRecord.API.Data
 {
-    public class DatabaseConnection
+    public class DatabaseConnection : IDatabaseConnection
     {
         private readonly IConfiguration _configuration;
 

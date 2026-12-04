@@ -1,23 +1,34 @@
 using Sep2026.ClinicPatientRecord.API.Data;
 using Sep2026.ClinicPatientRecord.API.Repositories;
 using Sep2026.ClinicPatientRecord.API.Service;
-
+using Sep2026.ClinicPatientRecord.API.Interfaces.Repositories;
+using Sep2026.ClinicPatientRecord.API.Interfaces.Services;
+using Sep2026.ClinicPatientRecord.API.Interfaces;
 var builder = WebApplication.CreateBuilder(args);
 
-// Database
-builder.Services.AddSingleton<DatabaseConnection>();
+// Database Connection
+builder.Services.AddSingleton<IDatabaseConnection, DatabaseConnection>();
 
-// Repositories
-builder.Services.AddScoped<PatientRepository>();
-builder.Services.AddScoped<DoctorRepository>();
-builder.Services.AddScoped<TokenRepository>();
+// ===============================
+// Data Access Layer - Repositories
+// ===============================
 
-// Services
-builder.Services.AddScoped<PatientService>();
-builder.Services.AddScoped<DoctorService>();
-builder.Services.AddScoped<TokenService>();
+builder.Services.AddScoped<IPatientRepository, PatientRepository>();
+builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+builder.Services.AddScoped<ITokenRepository, TokenRepository>();
 
-// Controllers
+// ===============================
+// Business Logic Layer - Services
+// ===============================
+
+builder.Services.AddScoped<IPatientService, PatientService>();
+builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+
+// ===============================
+// Presentation Layer - Controllers
+// ===============================
+
 builder.Services.AddControllers();
 
 // Swagger
