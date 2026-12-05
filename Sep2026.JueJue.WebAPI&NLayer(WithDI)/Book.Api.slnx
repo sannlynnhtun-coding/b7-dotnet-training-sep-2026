@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Book.Api/Book.Api.csproj" />
+  <Project Path="Book.DataAccess/Book.DataAccess.csproj" />
+  <Project Path="Book.Domain/Book.Domain.csproj" />
+</Solution>
