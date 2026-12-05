@@ -1,0 +1,6 @@
+@Sep2026_NL_DI_HostAddress = http://localhost:5132
+
+GET {{Sep2026_NL_DI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
