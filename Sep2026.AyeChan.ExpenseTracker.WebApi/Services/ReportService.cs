@@ -29,11 +29,14 @@ public class ReportService : IReportService
                                 ISNULL(e.[SpentAmount], 0) AS [SpentAmount],
                                 ISNULL(b.[Amount], 0) - ISNULL(e.[SpentAmount], 0) AS [RemainingAmount]
                          FROM [dbo].[Tbl_Category] c
-                         LEFT JOIN [dbo].[Tbl_Budget] b
-                                ON b.[CategoryId] = c.[CategoryId]
-                               AND b.[BudgetYear] = @Year
-                               AND b.[BudgetMonth] = @Month
-                               AND b.[DeleteFlag] = 0
+                         LEFT JOIN (
+                                SELECT [CategoryId], SUM([Amount]) AS [Amount]
+                                FROM [dbo].[Tbl_Budget]
+                                WHERE [BudgetYear] = @Year
+                                  AND [BudgetMonth] = @Month
+                                  AND [DeleteFlag] = 0
+                                GROUP BY [CategoryId]
+                         ) b ON b.[CategoryId] = c.[CategoryId]
                          LEFT JOIN (
                                 SELECT [CategoryId], SUM([Amount]) AS [SpentAmount]
                                 FROM [dbo].[Tbl_Expense]
@@ -43,7 +46,7 @@ public class ReportService : IReportService
                                 GROUP BY [CategoryId]
                          ) e ON e.[CategoryId] = c.[CategoryId]
                          WHERE c.[DeleteFlag] = 0
-                           AND (b.[BudgetId] IS NOT NULL OR e.[SpentAmount] IS NOT NULL)
+                           AND (b.[CategoryId] IS NOT NULL OR e.[SpentAmount] IS NOT NULL)
                          ORDER BY c.[CategoryName]";
 
         var items = connection.Query<MonthlyReportItemModel>(query, new

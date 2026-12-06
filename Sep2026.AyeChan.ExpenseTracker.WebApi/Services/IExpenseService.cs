@@ -9,5 +9,5 @@ public interface IExpenseService
     string? Validate(ExpenseRequestModel requestModel);
     int Create(ExpenseRequestModel requestModel);
     int Update(int id, ExpenseRequestModel requestModel);
-    int Delete(int id);
+    int? Delete(int id);
 }

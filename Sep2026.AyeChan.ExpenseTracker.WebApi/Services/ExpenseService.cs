@@ -137,17 +137,25 @@ public class ExpenseService : IExpenseService
         return db.SaveChanges();
     }
 
-    public int Delete(int id)
+    public int? Delete(int id)
     {
-        // Find the active expense
+        #region Find the active expense
+
         var expense = db.TblExpenses.FirstOrDefault(x => x.ExpenseId == id && x.DeleteFlag == false);
+
         if (expense is null)
         {
-            return 0;
+            return null;
         }
 
-        // Soft delete
+        #endregion
+
+        #region Soft delete
+
         expense.DeleteFlag = true;
+
         return db.SaveChanges();
+
+        #endregion
     }
 }

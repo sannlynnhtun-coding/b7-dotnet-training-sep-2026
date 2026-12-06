@@ -101,9 +101,23 @@ public class ExpensesController : ControllerBase
     [HttpDelete("{id}")]
     public IActionResult Delete(int id)
     {
-        int result = expenseService.Delete(id);
+        #region Delete the expense and check whether it existed
+
+        var result = expenseService.Delete(id);
+
+        if (result is null)
+        {
+            return NotFound("No data found.");
+        }
+
+        #endregion
+
+        #region Report the save result
 
         string message = result > 0 ? "Deleting Successful." : "Deleting Failed.";
-        return result > 0 ? Ok(message) : NotFound(message);
+
+        return result > 0 ? Ok(message) : BadRequest(message);
+
+        #endregion
     }
 }
