@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/HnitThitMayKyaw.SupermarketPos.NLayer/">
+    <Project Path="HnitThitMayKyaw.SupermarketPos.NLayer.DataAccess/HnitThitMayKyaw.SupermarketPos.NLayer.DataAccess.csproj" />
+    <Project Path="HnitThitMayKyaw.SupermarketPos.NLayer.Domain/HnitThitMayKyaw.SupermarketPos.NLayer.Domain.csproj" />
+    <Project Path="HnitThitMayKyaw.SupermarketPos.NLayer/HnitThitMayKyaw.SupermarketPos.NLayer.csproj" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path="README.md" />
   </Folder>
