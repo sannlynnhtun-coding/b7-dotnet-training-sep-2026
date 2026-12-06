@@ -1,15 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Sep2026.GameShopWebApi.Database.GameShopAppDbContext;
 
 public partial class GameShopAppDbContext : DbContext
 {
-    public GameShopAppDbContext()
-    {
-    }
-
     public GameShopAppDbContext(DbContextOptions<GameShopAppDbContext> options)
         : base(options)
     {
@@ -25,28 +22,31 @@ public partial class GameShopAppDbContext : DbContext
 
     public virtual DbSet<GameSession> GameSessions { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        if (!optionsBuilder.IsConfigured)
-            optionsBuilder.UseSqlServer(Environment.GetEnvironmentVariable("ConnectionStrings__GameShopDb")
-                ?? "Server=.;Database=GameShopDb;Integrated Security=True;TrustServerCertificate=True;");
-    }
+    #region Serialize scheduling and stock changes
 
-    public Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction BeginSchedulingTransaction()
+    public async Task<IDbContextTransaction> BeginSchedulingTransactionAsync()
     {
-        var transaction = Database.BeginTransaction();
+        var transaction = await Database.BeginTransactionAsync();
+
         try
         {
-            // shortcut: scheduling writes share one lock, use per-resource locks if write contention grows.
-            Database.ExecuteSqlRaw("DECLARE @result int; EXEC @result = sp_getapplock @Resource = 'GameShopScheduling', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 15000; IF @result < 0 THROW 50001, 'Unable to lock game shop scheduling.', 1;");
+            await Database.ExecuteSqlRawAsync("""
+                DECLARE @result int;
+                EXEC @result = sp_getapplock @Resource = 'GameShopScheduling', @LockMode = 'Exclusive',
+                    @LockOwner = 'Transaction', @LockTimeout = 15000;
+                IF @result < 0 THROW 50001, 'Unable to lock game shop scheduling.', 1;
+                """);
+
             return transaction;
         }
         catch
         {
-            transaction.Dispose();
+            await transaction.DisposeAsync();
             throw;
         }
     }
+
+    #endregion
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

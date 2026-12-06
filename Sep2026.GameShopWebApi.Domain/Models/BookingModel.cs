@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Sep2026.GameShopWebApi.Models
+namespace Sep2026.GameShopWebApi.Domain.Models
 {
     public class BookingModel
     {
