@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Sep2026_NL_DI.DataAccess/Sep2026_NL_DI.DataAccess.csproj" />
+  <Project Path="Sep2026_NL_DI.Domain/Sep2026_NL_DI.Domain.csproj" />
+  <Project Path="Sep2026_NL_DI/Sep2026_NL_DI.csproj" />
+</Solution>
