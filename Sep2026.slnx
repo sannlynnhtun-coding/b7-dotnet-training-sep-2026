@@ -16,6 +16,7 @@
   <Project Path="Sep2026.GameShopWebApi/Sep2026.GameShopWebApi.csproj" Id="f74008ca-4a24-42fe-9bd3-1eaacd44c938" />
   <Project Path="Sep2026.HnitThitMayKyaw.SupermarketPos.Database/Sep2026.HnitThitMayKyaw.SupermarketPos.Database.csproj" />
   <Project Path="Sep2026.HnitThitMayKyaw.SupermarketPos.WebApi/Sep2026.HnitThitMayKyaw.SupermarketPos.WebApi.csproj" />
+  <Project Path="Sep2026.HttpClientSample/Sep2026.HttpClientSample.csproj" Id="b0149fc4-438d-4cb4-868a-c344763aa6d7" />
   <Project Path="Sep2026.Panyooneain_Movie Watchlist System/Sep2026.Panyooneain_Movie Watchlist System.csproj" />
   <Project Path="Sep2026.ProjectIdea1/Sep2026.ProjectIdea1.csproj" Id="46c2f53f-ebcd-4621-8f14-f9c198779ffb" />
   <Project Path="Sep2026.ProjectIdea2/Sep2026.ProjectIdea2.csproj" Id="e911eb27-8b72-4c6e-aee3-0358827524d8" />
