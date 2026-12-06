@@ -1,3 +1,7 @@
+using Microsoft.EntityFrameworkCore;
+using Sep2026.GameShopWebApi.Domain;
+using Sep2026.GameShopWebApi.Database.GameShopAppDbContext;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -10,6 +14,24 @@ builder.Services.AddSwaggerGen(options =>
     options.CustomSchemaIds(type => type.FullName?.Replace("+", "."));
 });
 
+#region Configure the game shop database
+
+var connectionString = builder.Configuration.GetConnectionString("GameShopDb");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+}
+
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    connectionString = "Server=.;Database=GameShopDb;Integrated Security=True;TrustServerCertificate=True;";
+}
+
+builder.Services.AddDbContext<GameShopAppDbContext>(options => options.UseSqlServer(connectionString));
+
+#endregion
+
+builder.Services.AddFeatures();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();

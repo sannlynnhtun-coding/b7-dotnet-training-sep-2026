@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Sep2026.AyeChan.ExpenseTracker.Database.AppDbContextModels;
 using Sep2026.AyeChan.ExpenseTracker.WebApi.Models;
+using Sep2026.AyeChan.ExpenseTracker.WebApi.Services;
 
 namespace Sep2026.AyeChan.ExpenseTracker.WebApi.Controllers;
 
@@ -9,12 +9,12 @@ namespace Sep2026.AyeChan.ExpenseTracker.WebApi.Controllers;
 [ApiController]
 public class ExpensesController : ControllerBase
 {
-    private readonly AppDbContext db;
+    private readonly IExpenseService expenseService;
 
-    public ExpensesController(AppDbContext db)
+    public ExpensesController(IExpenseService expenseService)
     {
-        // AppDbContext is provided by dependency injection (registered in Program.cs)
-        this.db = db;
+        // ExpenseService is provided by dependency injection (registered in Program.cs)
+        this.expenseService = expenseService;
     }
 
     // GET api/expenses
@@ -24,10 +24,7 @@ public class ExpensesController : ControllerBase
     [HttpGet]
     public IActionResult Read(int? year, int? month, int? categoryId)
     {
-        // Active expenses only (SQL is not executed yet)
-        var query = db.TblExpenses.Where(x => x.DeleteFlag == false);
-
-        // Optional month filter
+        // Validate query string: year and month must come together
         if (year.HasValue || month.HasValue)
         {
             if (!year.HasValue || !month.HasValue)
@@ -39,32 +36,9 @@ public class ExpensesController : ControllerBase
             {
                 return BadRequest("Invalid year or month.");
             }
-
-            var startDate = new DateTime(year.Value, month.Value, 1);
-            var endDate = startDate.AddMonths(1);
-            query = query.Where(x => x.ExpenseDate >= startDate && x.ExpenseDate < endDate);
         }
 
-        // Optional category filter
-        if (categoryId.HasValue)
-        {
-            query = query.Where(x => x.CategoryId == categoryId.Value);
-        }
-
-        // Project to response model, newest first (SQL runs at ToList)
-        var expenses = query
-            .OrderByDescending(x => x.ExpenseDate)
-            .Select(x => new ExpenseResponseModel
-            {
-                ExpenseId = x.ExpenseId,
-                CategoryId = x.CategoryId,
-                CategoryName = x.Category.CategoryName,
-                Amount = x.Amount,
-                ExpenseDate = x.ExpenseDate,
-                Note = x.Note
-            })
-            .ToList();
-
+        var expenses = expenseService.Read(year, month, categoryId);
         return Ok(expenses);
     }
 
@@ -72,19 +46,7 @@ public class ExpensesController : ControllerBase
     [HttpGet("{id}")]
     public IActionResult Detail(int id)
     {
-        // Get one active expense by id
-        var expense = db.TblExpenses
-            .Where(x => x.ExpenseId == id && x.DeleteFlag == false)
-            .Select(x => new ExpenseResponseModel
-            {
-                ExpenseId = x.ExpenseId,
-                CategoryId = x.CategoryId,
-                CategoryName = x.Category.CategoryName,
-                Amount = x.Amount,
-                ExpenseDate = x.ExpenseDate,
-                Note = x.Note
-            })
-            .FirstOrDefault();
+        var expense = expenseService.Edit(id);
 
         // Null check
         if (expense is null)
@@ -95,32 +57,18 @@ public class ExpensesController : ControllerBase
         return Ok(expense);
     }
 
-
-
     // POST api/expenses
     [HttpPost]
     public IActionResult Create(ExpenseRequestModel requestModel)
     {
         // Check business rules
-        string? error = Validate(requestModel);
+        string? error = expenseService.Validate(requestModel);
         if (error is not null)
         {
             return BadRequest(error);
         }
 
-        // Build new entity
-        var expense = new TblExpense
-        {
-            CategoryId = requestModel.CategoryId,
-            Amount = requestModel.Amount,
-            ExpenseDate = requestModel.ExpenseDate,
-            Note = string.IsNullOrWhiteSpace(requestModel.Note) ? null : requestModel.Note.Trim(),
-            DeleteFlag = false
-        };
-
-        // Insert
-        db.TblExpenses.Add(expense);
-        int result = db.SaveChanges();
+        int result = expenseService.Create(requestModel);
 
         string message = result > 0 ? "Saving Successful." : "Saving Failed.";
         return result > 0 ? Ok(message) : BadRequest(message);
@@ -130,28 +78,20 @@ public class ExpensesController : ControllerBase
     [HttpPut("{id}")]
     public IActionResult Update(int id, ExpenseRequestModel requestModel)
     {
-        // Find the active expense
-        var expense = db.TblExpenses.FirstOrDefault(x => x.ExpenseId == id && x.DeleteFlag == false);
-        if (expense is null)
+        // Check the expense exists first
+        if (expenseService.Edit(id) is null)
         {
             return NotFound("No data found.");
         }
 
         // Check business rules
-        string? error = Validate(requestModel);
+        string? error = expenseService.Validate(requestModel);
         if (error is not null)
         {
             return BadRequest(error);
         }
 
-        // Change properties (EF Core tracks these changes)
-        expense.CategoryId = requestModel.CategoryId;
-        expense.Amount = requestModel.Amount;
-        expense.ExpenseDate = requestModel.ExpenseDate;
-        expense.Note = string.IsNullOrWhiteSpace(requestModel.Note) ? null : requestModel.Note.Trim();
-
-        // Save only the changed columns (0 if nothing changed)
-        int result = db.SaveChanges();
+        int result = expenseService.Update(id, requestModel);
 
         string message = result > 0 ? "Updating Successful." : "No changes were made.";
         return Ok(message);
@@ -161,55 +101,23 @@ public class ExpensesController : ControllerBase
     [HttpDelete("{id}")]
     public IActionResult Delete(int id)
     {
-        // Find the active expense
-        var expense = db.TblExpenses.FirstOrDefault(x => x.ExpenseId == id && x.DeleteFlag == false);
-        if (expense is null)
+        #region Delete the expense and check whether it existed
+
+        var result = expenseService.Delete(id);
+
+        if (result is null)
         {
             return NotFound("No data found.");
         }
 
-        // Soft delete
-        expense.DeleteFlag = true;
-        int result = db.SaveChanges();
+        #endregion
+
+        #region Report the save result
 
         string message = result > 0 ? "Deleting Successful." : "Deleting Failed.";
+
         return result > 0 ? Ok(message) : BadRequest(message);
-    }
 
-    // Shared business rules for Create and Update. Returns an error message, or null if valid.
-    private string? Validate(ExpenseRequestModel requestModel)
-    {
-        // Rule 1: Amount must be greater than 0
-        if (requestModel.Amount <= 0)
-        {
-            return "Amount must be greater than 0.";
-        }
-
-        // Rule 2: ExpenseDate is required (missing in JSON becomes 0001-01-01)
-        if (requestModel.ExpenseDate == default)
-        {
-            return "Expense date is required.";
-        }
-
-        // Rule 3: ExpenseDate cannot be in the future
-        if (requestModel.ExpenseDate.Date > DateTime.Today)
-        {
-            return "Expense date cannot be in the future.";
-        }
-
-        // Rule 4: Note max 200 characters
-        if (requestModel.Note is not null && requestModel.Note.Trim().Length > 200)
-        {
-            return "Note must be 200 characters or less.";
-        }
-
-        // Rule 5: Category must exist and be active (checked last because it hits the database)
-        bool categoryExists = db.TblCategories.Any(x => x.CategoryId == requestModel.CategoryId && x.DeleteFlag == false);
-        if (!categoryExists)
-        {
-            return "Category not found.";
-        }
-
-        return null;
+        #endregion
     }
 }

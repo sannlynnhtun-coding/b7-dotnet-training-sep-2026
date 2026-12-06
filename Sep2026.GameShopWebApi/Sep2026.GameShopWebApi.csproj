@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Sep2026.GameShopWebApi.Database\Sep2026.GameShopWebApi.Database.csproj" />
+    <ProjectReference Include="..\Sep2026.GameShopWebApi.Domain\Sep2026.GameShopWebApi.Domain.csproj" />
   </ItemGroup>
 
 </Project>

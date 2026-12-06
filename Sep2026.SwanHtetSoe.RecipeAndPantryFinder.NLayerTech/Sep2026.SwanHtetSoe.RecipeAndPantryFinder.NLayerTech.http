@@ -1,0 +1,6 @@
+@Sep2026.SwanHtetSoe.RecipeAndPantryFinder.NLayerTech_HostAddress = http://localhost:5023
+
+GET {{Sep2026.SwanHtetSoe.RecipeAndPantryFinder.NLayerTech_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

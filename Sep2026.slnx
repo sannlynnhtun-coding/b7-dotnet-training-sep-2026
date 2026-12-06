@@ -13,6 +13,7 @@
   <Project Path="Sep2026.ConsoleApp5.Database/Sep2026.ConsoleApp5.Database.csproj" Id="9db46fa9-6448-4acb-92f5-ceeb41ba4c39" />
   <Project Path="Sep2026.ConsoleApp5/Sep2026.ConsoleApp5.csproj" Id="21b6e168-8f94-4a9b-bb5e-61f9e1c4f42f" />
   <Project Path="Sep2026.GameShopWebApi.Database/Sep2026.GameShopWebApi.Database.csproj" Id="052913a8-3516-455a-8548-fce07357e122" />
+  <Project Path="Sep2026.GameShopWebApi.Domain/Sep2026.GameShopWebApi.Domain.csproj" Id="a46426f9-d12c-44bc-83e0-3fabf8046509" />
   <Project Path="Sep2026.GameShopWebApi/Sep2026.GameShopWebApi.csproj" Id="f74008ca-4a24-42fe-9bd3-1eaacd44c938" />
   <Project Path="Sep2026.HnitThitMayKyaw.SupermarketPos.Database/Sep2026.HnitThitMayKyaw.SupermarketPos.Database.csproj" />
   <Project Path="Sep2026.HnitThitMayKyaw.SupermarketPos.WebApi/Sep2026.HnitThitMayKyaw.SupermarketPos.WebApi.csproj" />

@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Sep2026.ClinicPatientRecord.API.Service;
+using Sep2026.ClinicPatientRecord.API.Interfaces.Services;
 
 namespace Sep2026.ClinicPatientRecord.API.Controllers
 {
@@ -7,9 +7,9 @@ namespace Sep2026.ClinicPatientRecord.API.Controllers
     [ApiController]
     public class DoctorsController : ControllerBase
     {
-        private readonly DoctorService _doctorService;
+        private readonly IDoctorService _doctorService;
 
-        public DoctorsController(DoctorService doctorService)
+        public DoctorsController(IDoctorService doctorService)
         {
             _doctorService = doctorService;
         }
