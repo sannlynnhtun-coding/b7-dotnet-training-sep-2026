@@ -1,13 +1,14 @@
-﻿using Sep2026.ClinicPatientRecord.API.Models;
-using Sep2026.ClinicPatientRecord.API.Repositories;
+﻿using Sep2026.ClinicPatientRecord.API.Interfaces.Repositories;
+using Sep2026.ClinicPatientRecord.API.Interfaces.Services;
+using Sep2026.ClinicPatientRecord.API.Models;
 
 namespace Sep2026.ClinicPatientRecord.API.Service
 {
-    public class DoctorService
+    public class DoctorService : IDoctorService
     {
-        private readonly DoctorRepository _doctorRepository;
+        private readonly IDoctorRepository _doctorRepository;
 
-        public DoctorService(DoctorRepository doctorRepository)
+        public DoctorService(IDoctorRepository doctorRepository)
         {
             _doctorRepository = doctorRepository;
         }

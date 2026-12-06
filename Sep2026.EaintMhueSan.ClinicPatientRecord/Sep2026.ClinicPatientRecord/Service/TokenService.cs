@@ -1,13 +1,14 @@
-﻿using Sep2026.ClinicPatientRecord.API.Models;
-using Sep2026.ClinicPatientRecord.API.Repositories;
+﻿using Sep2026.ClinicPatientRecord.API.Interfaces.Repositories;
+using Sep2026.ClinicPatientRecord.API.Interfaces.Services;
+using Sep2026.ClinicPatientRecord.API.Models;
 
 namespace Sep2026.ClinicPatientRecord.API.Service
 {
-    public class TokenService
+    public class TokenService : ITokenService
     {
-        private readonly TokenRepository _tokenRepository;
+        private readonly ITokenRepository _tokenRepository;
 
-        public TokenService(TokenRepository tokenRepository)
+        public TokenService(ITokenRepository tokenRepository)
         {
             _tokenRepository = tokenRepository;
         }
