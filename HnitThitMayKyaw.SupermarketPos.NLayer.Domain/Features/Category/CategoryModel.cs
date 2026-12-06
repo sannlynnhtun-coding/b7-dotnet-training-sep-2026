@@ -6,8 +6,11 @@ public class CategoryModel
 
 public class CreateCategoryRequestModel
 {
+    [Required]
+    [StringLength(100)]
     public string CategoryName { get; set; } = null!;
 
+    [StringLength(500)]
     public string? Description { get; set; }
 }
 

@@ -2,10 +2,14 @@ namespace HnitThitMayKyaw.SupermarketPos.NLayer.Domain.Features.EmployeeFeature;
 
 public class EmployeeRequestModel
 {
+    [Required]
+    [StringLength(100)]
     public string FirstName { get; set; } = null!;
 
+    [StringLength(100)]
     public string? LastName { get; set; }
 
+    [StringLength(30)]
     public string? Phone { get; set; }
 }
 

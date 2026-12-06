@@ -35,31 +35,34 @@ namespace HnitThitMayKyaw.SupermarketPos.NLayer.Controllers
         }
 
         [HttpPost]
-        public IActionResult CreateEmployee(EmployeeRequestModel requestModel)
+        public async Task<IActionResult> CreateEmployee(EmployeeRequestModel requestModel)
         {
-            var reponse = _employeeService.CreateEmployee(requestModel);
-            return Ok(reponse);
+            var response = await _employeeService.CreateEmployee(requestModel);
+
+            return Ok(response);
         }
 
         [HttpPut("{id}")]
-        public IActionResult UpdateEmployee(EmployeeRequestModel requestModel, int id)
+        public async Task<IActionResult> UpdateEmployee(EmployeeRequestModel requestModel, int id)
         {
-            var reponse = _employeeService.UpdateEmployee(requestModel, id);
-            if (reponse == null)
+            var response = await _employeeService.UpdateEmployee(requestModel, id);
+            if (response is null)
             {
                 return NotFound();
             }
-            return Ok(reponse);
+
+            return Ok(response);
         }
 
         [HttpDelete("{id}")]
-        public IActionResult DeleteEmployee(int id)
+        public async Task<IActionResult> DeleteEmployee(int id)
         {
-            var response = _employeeService.DeleteEmployee(id);
-            if (response == null)
+            var response = await _employeeService.DeleteEmployee(id);
+            if (response is null)
             {
                 return NotFound();
             }
+
             return Ok(response);
         }
     }

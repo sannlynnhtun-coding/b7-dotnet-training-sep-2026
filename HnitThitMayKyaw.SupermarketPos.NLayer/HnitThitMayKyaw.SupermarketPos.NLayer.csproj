@@ -15,6 +15,7 @@
     <ItemGroup>
       <ProjectReference Include="..\HnitThitMayKyaw.SupermarketPos.NLayer.DataAccess\HnitThitMayKyaw.SupermarketPos.NLayer.DataAccess.csproj" />
       <ProjectReference Include="..\HnitThitMayKyaw.SupermarketPos.NLayer.Domain\HnitThitMayKyaw.SupermarketPos.NLayer.Domain.csproj" />
+      <Compile Include="..\Sep2026.HnitThitMayKyaw.SupermarketPos.WebApi\Filters\DatabaseConflictFilter.cs" Link="Filters\DatabaseConflictFilter.cs" />
     </ItemGroup>
 
 </Project>

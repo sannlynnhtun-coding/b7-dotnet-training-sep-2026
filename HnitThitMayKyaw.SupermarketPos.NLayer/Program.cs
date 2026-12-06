@@ -1,12 +1,13 @@
 using HnitThitMayKyaw.SupermarketPos.NLayer.DataAccess.AppDbContextModels;
 using HnitThitMayKyaw.SupermarketPos.NLayer.Domain;
 using Microsoft.EntityFrameworkCore;
+using Sep2026.HnitThitMayKyaw.SupermarketPos.WebApi.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.Add<DatabaseConflictFilter>());
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
