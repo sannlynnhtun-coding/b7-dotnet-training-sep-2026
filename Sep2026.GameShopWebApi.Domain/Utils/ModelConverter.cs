@@ -1,11 +1,11 @@
-using Sep2026.GameShopWebApi.Models;
+using Sep2026.GameShopWebApi.Domain.Models;
 using Sep2026.GameShopWebApi.Database.GameShopAppDbContext;
 
 namespace Sep2026.GameShopWebApi.Utils
 {
-    public class ModelConverter
+    public static class ModelConverter
     {
-        public GameConsoleModel.Response ConvertGameConsoleResponse(GameConsole gameConsole)
+        public static GameConsoleModel.Response ConvertGameConsoleResponse(GameConsole gameConsole)
         {
             return new GameConsoleModel.Response { 
                 Id = gameConsole.Id,
@@ -16,7 +16,7 @@ namespace Sep2026.GameShopWebApi.Utils
             };
         }
 
-        public ConsoleCategoryModel.Response ConvertConsoleCategoryResponse(ConsoleCategory category)
+        public static ConsoleCategoryModel.Response ConvertConsoleCategoryResponse(ConsoleCategory category)
         {
             return new ConsoleCategoryModel.Response
             {
@@ -27,7 +27,7 @@ namespace Sep2026.GameShopWebApi.Utils
             };
         }
 
-        public GamesModel.Response ConvertGameResponse(Game game)
+        public static GamesModel.Response ConvertGameResponse(Game game)
         {
             return new GamesModel.Response
             {
@@ -40,7 +40,7 @@ namespace Sep2026.GameShopWebApi.Utils
             };
         }
 
-        public BookingModel.Response ConvertBookingResponse(Booking booking)
+        public static BookingModel.Response ConvertBookingResponse(Booking booking)
         {
             return new BookingModel.Response
             {
@@ -60,7 +60,7 @@ namespace Sep2026.GameShopWebApi.Utils
             };
         }
 
-        public GameSessionModel.Response ConvertGameSessionResponse(GameSession session)
+        public static GameSessionModel.Response ConvertGameSessionResponse(GameSession session)
         {
             return new GameSessionModel.Response
             {
