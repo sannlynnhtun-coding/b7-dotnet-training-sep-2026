@@ -9,9 +9,9 @@ public interface IIngredientService
 
     Task<IngredientResponseModel?> GetIngredientByIdAsync(int id);
 
-    Task<int> CreateIngredientAsync(int recipeId, IngredientCreateRequestModel request);
+    Task<int?> CreateIngredientAsync(int recipeId, IngredientCreateRequestModel request);
 
-    Task<bool> UpdateIngredientAsync(int id, IngredientUpdateRequestModel request);
+    Task<IngredientUpdateResult> UpdateIngredientAsync(int id, IngredientUpdateRequestModel request);
 
     Task<bool> DeleteIngredientAsync(int id);
 }

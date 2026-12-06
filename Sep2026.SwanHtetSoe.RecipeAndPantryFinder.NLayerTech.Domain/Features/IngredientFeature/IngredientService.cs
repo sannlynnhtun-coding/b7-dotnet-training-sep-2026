@@ -47,13 +47,20 @@ public class IngredientService : IIngredientService
         };
     }
 
-    public async Task<int> CreateIngredientAsync(int recipeId, IngredientCreateRequestModel request)
+    public async Task<int?> CreateIngredientAsync(int recipeId, IngredientCreateRequestModel request)
     {
+        #region Check that the recipe exists
+
         var recipeExists = await _db.Recipes.AnyAsync(r => r.RecipeId == recipeId);
+
         if (!recipeExists)
         {
-            throw new KeyNotFoundException($"Recipe with id {recipeId} not found.");
+            return null;
         }
+
+        #endregion
+
+        #region Save the ingredient
 
         var ingredient = new RecipeIngredient
         {
@@ -67,22 +74,37 @@ public class IngredientService : IIngredientService
         await _db.SaveChangesAsync();
 
         return ingredient.Id;
+
+        #endregion
     }
 
-    public async Task<bool> UpdateIngredientAsync(int id, IngredientUpdateRequestModel request)
+    public async Task<IngredientUpdateResult> UpdateIngredientAsync(int id, IngredientUpdateRequestModel request)
     {
+        #region Find the ingredient and validate the requested recipe
+
         var item = await _db.RecipeIngredients
             .FirstOrDefaultAsync(i => i.Id == id);
 
-        if (item == null)
+        if (item is null)
         {
-            return false;
+            return IngredientUpdateResult.IngredientNotFound;
         }
 
-        if(request.RecipeId.HasValue && request.RecipeId.Value > 0)
+        if (request.RecipeId is int recipeId && recipeId != item.RecipeId)
         {
-            item.RecipeId = request.RecipeId.Value;
+            var recipeExists = await _db.Recipes.AnyAsync(r => r.RecipeId == recipeId);
+
+            if (!recipeExists)
+            {
+                return IngredientUpdateResult.RecipeNotFound;
+            }
+
+            item.RecipeId = recipeId;
         }
+
+        #endregion
+
+        #region Apply and save the update
 
         if (!string.IsNullOrWhiteSpace(request.IngredientName))
         {
@@ -100,7 +122,10 @@ public class IngredientService : IIngredientService
         }
 
         await _db.SaveChangesAsync();
-        return true;
+
+        return IngredientUpdateResult.Updated;
+
+        #endregion
     }
 
     public async Task<bool> DeleteIngredientAsync(int id)

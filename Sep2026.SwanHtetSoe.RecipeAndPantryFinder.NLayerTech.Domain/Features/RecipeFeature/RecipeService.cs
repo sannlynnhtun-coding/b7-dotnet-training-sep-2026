@@ -118,18 +118,28 @@ public class RecipeService : IRecipeService
 
     public async Task<List<RecipeSearchResponseModel>> SearchRecipesByPantryAsync()
     {
-        var pantryItems = await _db.PantryItems.ToListAsync();
+        #region Collect the named pantry items
 
-        if (pantryItems.Count == 0)
-        {
-            throw new InvalidOperationException(
-                "Pantry is empty. Please add items to your pantry first.");
-        }
+        var pantryItems = await _db.PantryItems
+            .Select(item => item.ItemName)
+            .ToListAsync();
+
         var pantryNames = pantryItems
-            .Select(p => p.ItemName.Trim().ToLower())
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Select(name => name.Trim())
             .ToList();
 
+        if (pantryNames.Count == 0)
+        {
+            return [];
+        }
+
+        #endregion
+
+        #region Match recipes against the pantry
+
         var allRecipes = await _db.Recipes
+            .AsNoTracking()
             .Include(r => r.RecipeIngredients)
             .ToListAsync();
 
@@ -137,21 +147,21 @@ public class RecipeService : IRecipeService
             .Select(r =>
             {
                 var ingredientNames = r.RecipeIngredients
-                    .Select(i => i.IngredientName.Trim().ToLower())
+                    .Where(i => !string.IsNullOrWhiteSpace(i.IngredientName))
+                    .Select(i => i.IngredientName.Trim())
                     .ToList();
 
-                var matchedCount = ingredientNames
-                    .Count(name => pantryNames.Any(p => name.Contains(p) || p.Contains(name)));
-
                 var missingIngredients = ingredientNames
-                    .Where(name => !pantryNames.Any(p => name.Contains(p) || p.Contains(name)))
+                    .Where(name => !pantryNames.Any(pantryName =>
+                        name.Contains(pantryName, StringComparison.OrdinalIgnoreCase) ||
+                        pantryName.Contains(name, StringComparison.OrdinalIgnoreCase)))
                     .ToList();
 
                 return new RecipeSearchResponseModel
                 {
                     RecipeId = r.RecipeId,
                     Title = r.Title,
-                    MatchedIngredientCount = matchedCount,
+                    MatchedIngredientCount = ingredientNames.Count - missingIngredients.Count,
                     TotalIngredientCount = ingredientNames.Count,
                     MissingIngredients = missingIngredients
                 };
@@ -159,5 +169,7 @@ public class RecipeService : IRecipeService
             .Where(r => r.MatchedIngredientCount > 0)
             .OrderByDescending(r => r.MatchedIngredientCount)
             .ToList();
+
+        #endregion
     }
 }

@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Sep2026.RecipeAndPantryFinder.NLayerTech.Models.Request;
-using Sep2026.RecipeAndPantryFinder.NLayerTech.Models.Response;
 using Sep2026.RecipeAndPantryFinder.NLayerTech.Services;
 
 namespace Sep2026.RecipeAndPantryFinder.NLayerTech.Controllers;
@@ -35,21 +34,48 @@ public class IngredientController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateIngredient(int recipeId, IngredientCreateRequestModel request)
+    public async Task<IActionResult> CreateIngredient(
+        [FromQuery, Range(1, int.MaxValue)] int recipeId,
+        IngredientCreateRequestModel request)
     {
+        #region Create the ingredient and report the outcome
+
         var id = await _ingredientService.CreateIngredientAsync(recipeId, request);
-        return Ok(new { Message = "Ingredient created successfully.", Id = id });
+
+        if (id is null)
+        {
+            return NotFound($"Recipe with id {recipeId} not found.");
+        }
+
+        return Ok(new
+        {
+            Message = "Ingredient created successfully.",
+            Id = id.Value
+        });
+
+        #endregion
     }
 
     [HttpPatch("{id}")]
-    public async Task<IActionResult> UpdateIngredient(int id,IngredientUpdateRequestModel request)
+    public async Task<IActionResult> UpdateIngredient(int id, IngredientUpdateRequestModel request)
     {
-        var updated = await _ingredientService.UpdateIngredientAsync(id, request);
-        if (!updated)
+        #region Update the ingredient and report the outcome
+
+        var result = await _ingredientService.UpdateIngredientAsync(id, request);
+
+        if (result == IngredientUpdateResult.IngredientNotFound)
         {
             return NotFound($"Ingredient with id {id} not found");
         }
+
+        if (result == IngredientUpdateResult.RecipeNotFound)
+        {
+            return NotFound($"Recipe with id {request.RecipeId} not found.");
+        }
+
         return Ok("Ingredient updated successfully.");
+
+        #endregion
     }
 
     [HttpDelete("{id}")]
