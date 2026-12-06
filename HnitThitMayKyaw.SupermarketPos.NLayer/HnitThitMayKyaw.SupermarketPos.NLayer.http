@@ -1,0 +1,6 @@
+@HnitThitMayKyaw.SupermarketPos.NLayer_HostAddress = http://localhost:5183
+
+GET {{HnitThitMayKyaw.SupermarketPos.NLayer_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
