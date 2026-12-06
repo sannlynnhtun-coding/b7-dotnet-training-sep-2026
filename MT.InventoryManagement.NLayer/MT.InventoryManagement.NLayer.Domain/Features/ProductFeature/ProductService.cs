@@ -94,22 +94,26 @@ public class ProductService : IProductService
 
     public async Task<ProductResponse?> UpdateAsync(int id, ProductRequest request)
     {
+        #region Validate the product and its references
+
         if (request.UnitPrice < 0 || request.StockQuantity < 0 || request.MinimumStock < 0)
         {
             return null;
         }
-        var entity = await _db.Products
-            .FirstOrDefaultAsync(x => x.ProductId == id);
-        if (entity == null)
+
+        bool productExists = await _db.Products.AnyAsync(x => x.ProductId == id);
+        if (!productExists)
         {
             return null;
         }
+
         bool categoryExists = await _db.Categories
             .AnyAsync(x => x.CategoryId == request.CategoryId && x.IsActive);
         if (!categoryExists)
         {
             return null;
         }
+
         var sku = request.Sku.Trim();
         bool duplicateSku = await _db.Products
             .AnyAsync(x => x.Sku == sku && x.ProductId != id);
@@ -117,15 +121,38 @@ public class ProductService : IProductService
         {
             return null;
         }
-        entity.ProductName = request.ProductName.Trim();
-        entity.Sku = sku;
-        entity.CategoryId = request.CategoryId;
-        entity.UnitPrice = request.UnitPrice;
-        entity.StockQuantity = request.StockQuantity;
-        entity.MinimumStock = request.MinimumStock;
-        entity.UpdatedAt = DateTime.Now;
-        await _db.SaveChangesAsync();
-        return await GetByIdAsync(entity.ProductId);
+
+        #endregion
+
+        #region Apply the requested absolute stock value
+
+        await using var transaction = await _db.Database.BeginTransactionAsync();
+        var productName = request.ProductName.Trim();
+        var now = DateTime.Now;
+
+        // Write the absolute quantity even if it matched the stock before a purchase or sale.
+        var productCount = await _db.Products
+            .Where(product => product.ProductId == id)
+            .ExecuteUpdateAsync(update => update
+                .SetProperty(product => product.ProductName, productName)
+                .SetProperty(product => product.Sku, sku)
+                .SetProperty(product => product.CategoryId, request.CategoryId)
+                .SetProperty(product => product.UnitPrice, request.UnitPrice)
+                .SetProperty(product => product.StockQuantity, request.StockQuantity)
+                .SetProperty(product => product.MinimumStock, request.MinimumStock)
+                .SetProperty(product => product.UpdatedAt, now));
+
+        if (productCount == 0)
+        {
+            return null;
+        }
+
+        var response = await GetByIdAsync(id);
+        await transaction.CommitAsync();
+
+        return response;
+
+        #endregion
     }
     public async Task<bool> DeleteAsync(int id)
     {

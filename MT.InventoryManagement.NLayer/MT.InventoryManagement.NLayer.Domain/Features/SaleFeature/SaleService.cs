@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using MT.InventoryManagement.NLayer.DataAccess.AppDbContextModels;
 
 namespace MT.InventoryManagement.NLayer.Domain.Features.SaleFeature;
@@ -70,6 +70,8 @@ public class SaleService : ISaleService
 
     public async Task<SaleResponse?> CreateAsync(SaleRequest request)
     {
+        #region Validate sale quantities
+
         if (request.Items == null || request.Items.Count == 0)
         {
             return null;
@@ -80,99 +82,107 @@ public class SaleService : ISaleService
             return null;
         }
 
-        var productIds = request.Items
-            .Select(x => x.ProductId)
-            .Distinct()
-            .ToList();
+        var quantities = request.Items
+            .GroupBy(item => item.ProductId)
+            .OrderBy(group => group.Key)
+            .Select(group => new
+            {
+                ProductId = group.Key,
+                Quantity = group.Sum(item => (long)item.Quantity)
+            })
+            .ToArray();
 
-        var products = await _db.Products
-            .Where(x => productIds.Contains(x.ProductId) && x.IsActive)
-            .ToListAsync();
-
-        if (products.Count != productIds.Count)
+        if (quantities.Any(item => item.Quantity > int.MaxValue))
         {
             return null;
         }
 
-        // Check total requested quantity per product against current stock
-        foreach (var group in request.Items.GroupBy(x => x.ProductId))
-        {
-            var product = products.First(x => x.ProductId == group.Key);
-            int totalRequestedQty = group.Sum(x => x.Quantity);
+        #endregion
 
-            if (product.StockQuantity < totalRequestedQty)
+        #region Subtract available stock atomically
+
+        await using var transaction = await _db.Database.BeginTransactionAsync();
+        var now = DateTime.Now;
+
+        // Sales and purchases acquire product write locks in the same order.
+        foreach (var item in quantities)
+        {
+            int quantity = (int)item.Quantity;
+            var productCount = await _db.Products
+                .Where(product => product.ProductId == item.ProductId
+                    && product.IsActive
+                    && product.StockQuantity >= quantity)
+                .ExecuteUpdateAsync(update => update
+                    .SetProperty(product => product.StockQuantity, product => product.StockQuantity - quantity)
+                    .SetProperty(product => product.UpdatedAt, now));
+
+            if (productCount == 0)
             {
                 return null;
             }
         }
 
-        using var transaction = await _db.Database.BeginTransactionAsync();
+        #endregion
 
-        try
+        #region Save the sale and its stock movements
+
+        var productIds = quantities.Select(item => item.ProductId).ToArray();
+        var prices = await _db.Products
+            .Where(product => productIds.Contains(product.ProductId))
+            .Select(product => new
+            {
+                product.ProductId,
+                product.UnitPrice
+            })
+            .ToDictionaryAsync(product => product.ProductId, product => product.UnitPrice);
+
+        var sale = new Sale
         {
-            var now = DateTime.Now;
-            decimal totalAmount = 0;
+            SaleDate = now,
+            TotalAmount = request.Items.Sum(item => item.Quantity * prices[item.ProductId]),
+            Status = "Completed",
+            CreatedAt = now
+        };
 
-            foreach (var item in request.Items)
-            {
-                var product = products.First(x => x.ProductId == item.ProductId);
-                totalAmount += item.Quantity * product.UnitPrice;
-            }
+        _db.Sales.Add(sale);
 
-            var sale = new Sale
+        foreach (var item in request.Items)
+        {
+            var detail = new SaleDetail
             {
-                SaleDate = now,
-                TotalAmount = totalAmount,
-                Status = "Completed",
+                Sale = sale,
+                ProductId = item.ProductId,
+                Quantity = item.Quantity,
+                UnitPrice = prices[item.ProductId],
+                SubTotal = item.Quantity * prices[item.ProductId],
                 CreatedAt = now
             };
+            _db.SaleDetails.Add(detail);
 
-            await _db.Sales.AddAsync(sale);
-            await _db.SaveChangesAsync();
-
-            foreach (var item in request.Items)
+            var stockTransaction = new StockTransaction
             {
-                var product = products.First(x => x.ProductId == item.ProductId);
-
-                var detail = new SaleDetail
-                {
-                    SaleId = sale.SaleId,
-                    ProductId = item.ProductId,
-                    Quantity = item.Quantity,
-                    UnitPrice = product.UnitPrice,
-                    SubTotal = item.Quantity * product.UnitPrice,
-                    CreatedAt = now
-                };
-
-                await _db.SaleDetails.AddAsync(detail);
-
-                product.StockQuantity -= item.Quantity;
-                product.UpdatedAt = now;
-
-                var stockTransaction = new StockTransaction
-                {
-                    ProductId = item.ProductId,
-                    TransactionType = "OUT",
-                    Quantity = item.Quantity,
-                    PurchaseId = null,
-                    SaleId = sale.SaleId,
-                    TransactionDate = now,
-                    Remarks = "Sold to customer",
-                    CreatedAt = now
-                };
-
-                await _db.StockTransactions.AddAsync(stockTransaction);
-            }
-
-            await _db.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            return await GetByIdAsync(sale.SaleId);
+                ProductId = item.ProductId,
+                TransactionType = "OUT",
+                Quantity = item.Quantity,
+                Sale = sale,
+                TransactionDate = now,
+                Remarks = "Sold to customer",
+                CreatedAt = now
+            };
+            _db.StockTransactions.Add(stockTransaction);
         }
-        catch
+
+        await _db.SaveChangesAsync();
+        var response = await GetByIdAsync(sale.SaleId);
+        if (response is null)
         {
-            await transaction.RollbackAsync();
-            throw;
+            return null;
         }
+
+        await transaction.CommitAsync();
+
+        return response;
+
+        #endregion
     }
 }

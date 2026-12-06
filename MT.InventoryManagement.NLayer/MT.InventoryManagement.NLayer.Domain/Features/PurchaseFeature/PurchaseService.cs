@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.EntityFrameworkCore;
 using MT.InventoryManagement.NLayer.DataAccess.AppDbContextModels;
 
@@ -75,6 +75,8 @@ public class PurchaseService : IPurchaseService
 
     public async Task<PurchaseResponse?> CreateAsync(PurchaseRequest request)
     {
+        #region Validate purchase quantities
+
         if (request.Items == null || request.Items.Count == 0)
         {
             return null;
@@ -86,89 +88,105 @@ public class PurchaseService : IPurchaseService
         }
 
         bool supplierExists = await _db.Suppliers
-            .AnyAsync(x => x.SupplierId == request.SupplierId && x.IsActive);
+            .AnyAsync(supplier => supplier.SupplierId == request.SupplierId && supplier.IsActive);
 
         if (!supplierExists)
         {
             return null;
         }
 
-        var productIds = request.Items
-            .Select(x => x.ProductId)
-            .Distinct()
-            .ToList();
+        var quantities = request.Items
+            .GroupBy(item => item.ProductId)
+            .OrderBy(group => group.Key)
+            .Select(group => new
+            {
+                ProductId = group.Key,
+                Quantity = group.Sum(item => (long)item.Quantity)
+            })
+            .ToArray();
 
-        var products = await _db.Products
-            .Where(x => productIds.Contains(x.ProductId) && x.IsActive)
-            .ToListAsync();
-
-        if (products.Count != productIds.Count)
+        if (quantities.Any(item => item.Quantity > int.MaxValue))
         {
             return null;
         }
 
-        using var transaction = await _db.Database.BeginTransactionAsync();
+        #endregion
 
-        try
+        #region Add received stock atomically
+
+        await using var transaction = await _db.Database.BeginTransactionAsync();
+        var now = DateTime.Now;
+
+        // Sales and purchases acquire product write locks in the same order.
+        foreach (var item in quantities)
         {
-            decimal totalAmount = request.Items.Sum(x => x.Quantity * x.UnitCost);
-            var now = DateTime.Now;
+            int quantity = (int)item.Quantity;
+            var productCount = await _db.Products
+                .Where(product => product.ProductId == item.ProductId
+                    && product.IsActive
+                    && product.StockQuantity <= int.MaxValue - quantity)
+                .ExecuteUpdateAsync(update => update
+                    .SetProperty(product => product.StockQuantity, product => product.StockQuantity + quantity)
+                    .SetProperty(product => product.UpdatedAt, now));
 
-            var purchase = new Purchase
+            if (productCount == 0)
             {
-                SupplierId = request.SupplierId,
-                PurchaseDate = now,
-                TotalAmount = totalAmount,
-                Status = "Completed",
+                return null;
+            }
+        }
+
+        #endregion
+
+        #region Save the purchase and its stock movements
+
+        var purchase = new Purchase
+        {
+            SupplierId = request.SupplierId,
+            PurchaseDate = now,
+            TotalAmount = request.Items.Sum(item => item.Quantity * item.UnitCost),
+            Status = "Completed",
+            CreatedAt = now
+        };
+
+        _db.Purchases.Add(purchase);
+
+        foreach (var item in request.Items)
+        {
+            var detail = new PurchaseDetail
+            {
+                Purchase = purchase,
+                ProductId = item.ProductId,
+                Quantity = item.Quantity,
+                UnitCost = item.UnitCost,
+                SubTotal = item.Quantity * item.UnitCost,
                 CreatedAt = now
             };
+            _db.PurchaseDetails.Add(detail);
 
-            await _db.Purchases.AddAsync(purchase);
-            await _db.SaveChangesAsync();
-
-            foreach (var item in request.Items)
+            var stockTransaction = new StockTransaction
             {
-                var product = products.First(x => x.ProductId == item.ProductId);
-
-                var detail = new PurchaseDetail
-                {
-                    PurchaseId = purchase.PurchaseId,
-                    ProductId = item.ProductId,
-                    Quantity = item.Quantity,
-                    UnitCost = item.UnitCost,
-                    SubTotal = item.Quantity * item.UnitCost,
-                    CreatedAt = now
-                };
-
-                await _db.PurchaseDetails.AddAsync(detail);
-
-                product.StockQuantity += item.Quantity;
-                product.UpdatedAt = now;
-
-                var stockTransaction = new StockTransaction
-                {
-                    ProductId = item.ProductId,
-                    TransactionType = "IN",
-                    Quantity = item.Quantity,
-                    PurchaseId = purchase.PurchaseId,
-                    SaleId = null,
-                    TransactionDate = now,
-                    Remarks = "Stock received from supplier",
-                    CreatedAt = now
-                };
-
-                await _db.StockTransactions.AddAsync(stockTransaction);
-            }
-
-            await _db.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            return await GetByIdAsync(purchase.PurchaseId);
+                ProductId = item.ProductId,
+                TransactionType = "IN",
+                Quantity = item.Quantity,
+                Purchase = purchase,
+                TransactionDate = now,
+                Remarks = "Stock received from supplier",
+                CreatedAt = now
+            };
+            _db.StockTransactions.Add(stockTransaction);
         }
-        catch
+
+        await _db.SaveChangesAsync();
+        var response = await GetByIdAsync(purchase.PurchaseId);
+        if (response is null)
         {
-            await transaction.RollbackAsync();
-            throw;
+            return null;
         }
+
+        await transaction.CommitAsync();
+
+        return response;
+
+        #endregion
     }
 }
