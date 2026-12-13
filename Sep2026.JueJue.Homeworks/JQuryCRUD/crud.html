@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+    <script src="https://code.jquery.com/jquery-4.1.0.min.js"></script>
+
+</head>
+
+<body>
+
+    <label for="productName" class="form-label mb-2">Product Name</label>
+    <input type="text" class="form-control" id="productName" placeholder="Enter Product Name">
+
+    <label for="quantity" class="form-label mb-2">Quantity</label>
+    <input type="number" class="form-control" id="quantity" placeholder="Enter Quantity">
+    <br>
+    <button type="button" class="btn-outline theme-success" id="btnSave">Save</button>
+
+
+    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
+        crossorigin="anonymous"></script>
+    <script>
+        const _tableName = "product";
+        $('#btnSave').click(function () {
+            const _productName = $('#productName').val();
+            const _qty = $('#quantity').val();
+            
+            //localStorage's data will not disappear when the browser is closed or changes to another page(tab). It will remain until it is cleared.
+            // localStorage.setItem("productName", productName);
+            // localStorage.setItem("quantity", qty);
+
+            let product = [];
+            //existingProduct
+            let existingProduct = localStorage.getItem("_tableName");
+
+            // if(existingProduct == null){
+
+            // }else{
+            //     products = JSON.parse(existingProduct);
+            // }
+
+            if(existingProduct != null){
+                product = JSON.parse(existingProduct);
+            }
+            let newProduct = {
+                productName : _productName,
+                qty : _qty
+            }
+            product.push(newProduct);
+            let jsonStr = JSON.stringify(product);
+            localStorage.setItem("_tableName",jsonStr);
+
+            //secctionStorage's data disappear when the browser is closed or changes to another page(tab). It only works for the current session.
+            // sessionStorage.setItem("productName", productName);
+            // sessionStorage.setItem("quantity", qty);
+        })
+
+    </script>
+</body>
+
+</html>
