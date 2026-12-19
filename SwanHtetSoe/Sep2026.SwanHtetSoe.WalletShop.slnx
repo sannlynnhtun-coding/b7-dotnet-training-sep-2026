@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Sep2026.SwanHtetSoe.WalletShop.Database/Sep2026.SwanHtetSoe.WalletShop.Database.csproj" />
+  <Project Path="Sep2026.SwanHtetSoe.WalletShop.Domain/Sep2026.SwanHtetSoe.WalletShop.Domain.csproj" />
+  <Project Path="Sep2026.SwanHtetSoe.WalletShop/Sep2026.SwanHtetSoe.WalletShop.csproj" />
+</Solution>

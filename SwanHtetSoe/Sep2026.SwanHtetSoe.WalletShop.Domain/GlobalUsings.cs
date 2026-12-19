@@ -1,0 +1,13 @@
+global using Sep2026.SwanHtetSoe.WalletShop.Database.Models;
+global using Sep2026.WalletShop.Domain.Consts;
+global using Sep2026.WalletShop.Domain.Models.User;
+global using Sep2026.WalletShop.Domain.Models.Wallet;
+global using Sep2026.WalletShop.Domain.Models.Sales;
+global using Sep2026.WalletShop.Domain.Models.PointApi;
+global using Sep2026.WalletShop.Domain.Helper;
+global using Sep2026.WalletShop.Domain.Features.PointFeature;
+global using Sep2026.WalletShop.Domain.Features.DailyClaimFeature;
+global using Sep2026.WalletShop.Features.SaleFeature;
+global using Sep2026.WalletShop.Features.UserFeature;
+global using Sep2026.WalletShop.Features.WalletFeature;
+global using Sep2026.SwanHtetSoe.WalletShop.Domain.Features.SaleFeature.SaleReport;
