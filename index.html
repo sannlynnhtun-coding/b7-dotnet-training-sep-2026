@@ -3,224 +3,1046 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student Showcase — B7 .NET Training (Sep 2026)</title>
+  <title>Batch 7 student projects — .NET Training Sep 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --surface: #fdfbf7;
+      --raised: #efe9df;
+      --hairline: rgba(31, 27, 22, 0.09);
+      --hairline-strong: rgba(31, 27, 22, 0.2);
+      --ink: #1f1b16;
+      --ink-secondary: #5e554a;
+      --ink-muted: #7b7266;
+      --accent: #b45309;
+      --accent-soft: rgba(180, 83, 9, 0.1);
+      --shadow-sm: 0 1px 2px rgba(31, 27, 22, 0.05);
+      --shadow-window: 0 8px 24px rgba(31, 27, 22, 0.06);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 22px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Top navigation bar */
+    .topbar {
+      border-bottom: 1px solid var(--hairline);
+      background-color: var(--bg);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      height: 56px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: var(--ink);
+      color: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .topbar-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 6px;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .topbar-link:hover {
+      background-color: var(--raised);
+      color: var(--ink);
+    }
+
+    /* Main container */
+    .page {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+
+    .intro {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px 32px;
+      margin-bottom: 28px;
+    }
+
+    .intro-title {
+      margin: 0;
+      font-size: 36px;
+      line-height: 1.12;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .intro-sub {
+      margin: 8px 0 0;
+      font-size: 15px;
+      line-height: 22px;
+      color: var(--ink-secondary);
+      max-width: 40rem;
+    }
+
+    .intro-stats {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-divider {
+      width: 1px;
+      height: 12px;
+      background-color: var(--hairline-strong);
+    }
+
+    /* Asymmetric showcase layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      animation: page-enter 340ms var(--ease) both;
+    }
+
+    @keyframes page-enter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .workspace {
+        animation: none;
+      }
+    }
+
+    /* Left column: catalog */
+    .catalog-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 36px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-input:hover {
+      border-color: var(--hairline-strong);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background-color: var(--surface);
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .search-keycap {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .catalog-list {
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .catalog-item {
+      width: 100%;
+      text-align: left;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .catalog-item:hover {
+      background-color: var(--bg);
+    }
+
+    .catalog-item[aria-selected="true"] {
+      background-color: var(--raised);
+      border-color: var(--hairline-strong);
+    }
+
+    .item-index {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 22px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .catalog-item[aria-selected="true"] .item-index {
+      color: var(--accent);
+    }
+
+    .item-body {
+      min-width: 0;
+    }
+
+    .item-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-title {
+      font-size: 15px;
+      line-height: 22px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .item-pr {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .item-author {
+      margin-top: 2px;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--ink-secondary);
+    }
+
+    .item-desc {
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--ink-muted);
+    }
+
+    .item-tags {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1;
+      color: var(--ink-secondary);
+    }
+
+    .catalog-empty {
+      padding: 32px 16px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .catalog-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 0;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+    }
+
+    .hint-keys {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Right column: live preview stage */
+    .stage-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: var(--shadow-window);
+    }
+
+    .stage-header {
+      padding: 12px 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+    }
+
+    .stage-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stage-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-index {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .stage-author-link {
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--ink-secondary);
+      transition: color 150ms var(--ease);
+    }
+
+    .stage-author-link:hover {
+      color: var(--ink);
+    }
+
+    .stage-path {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stage-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .viewport-group {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background-color: var(--bg);
+    }
+
+    .viewport-btn {
+      width: 32px;
+      height: 30px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .viewport-btn:hover {
+      color: var(--ink);
+    }
+
+    .viewport-btn[aria-pressed="true"] {
+      background-color: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 150ms var(--ease);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--ink);
+      color: var(--surface);
+    }
+
+    .btn-primary:hover {
+      background-color: #352f27;
+    }
+
+    .btn-secondary {
+      background-color: var(--raised);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--hairline-strong);
+      background-color: #e6dfd3;
+    }
+
+    .btn-icon {
+      width: 36px;
+      padding: 0;
+    }
+
+    /* Browser viewport frame */
+    .browser-frame {
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background-color: #ebe6dd;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .browser-bar {
+      height: 36px;
+      padding: 0 12px;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .browser-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .browser-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: rgba(31, 27, 22, 0.16);
+    }
+
+    .browser-url {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .iframe-stage {
+      position: relative;
+      width: 100%;
+      height: 600px;
+      display: flex;
+      justify-content: center;
+      background-color: #e9e4db;
+      overflow: hidden;
+    }
+
+    .preview-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background-color: #ffffff;
+      transition: opacity 180ms var(--ease);
+    }
+
+    .iframe-stage.is-mobile .preview-iframe {
+      width: 390px;
+      max-width: 100%;
+      border-left: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+      box-shadow: var(--shadow-window);
+    }
+
+    .preview-iframe.is-loading {
+      opacity: 0.4;
+    }
+
+    /* Footer */
+    .footer {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 24px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+    }
+
+    .footer a {
+      transition: color 150ms var(--ease);
+    }
+
+    .footer a:hover {
+      color: var(--ink);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .iframe-stage {
+        height: 520px;
+      }
+
+      .viewport-group,
+      .catalog-hint {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 0 16px;
+      }
+
+      .page {
+        padding: 24px 16px 32px;
+      }
+
+      .intro-title {
+        font-size: 28px;
+      }
+
+      .iframe-stage {
+        height: 440px;
+      }
+
+      .footer {
+        padding: 0 16px 24px;
+      }
+    }
+  </style>
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
-  <!-- Background glow -->
-  <div class="pointer-events-none fixed inset-0 overflow-hidden">
-    <div class="absolute -top-40 left-1/2 h-96 w-[44rem] -translate-x-1/2 rounded-full bg-indigo-500/15 blur-3xl"></div>
-    <div class="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl"></div>
-  </div>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./" class="brand">
+        <span class="brand-mark" aria-hidden="true">B7</span>
+        <span>.NET Training</span>
+      </a>
+      <nav class="topbar-meta" aria-label="Repository links">
+        <a
+          href="https://github.com/sannlynnhtun-coding/b7-dotnet-training-sep-2026"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="topbar-link"
+        >
+          <span>GitHub</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7" />
+            <path d="M7 7h10v10" />
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </header>
 
-  <div class="relative mx-auto flex min-h-screen max-w-6xl flex-col px-6 py-12 sm:px-8 lg:px-10">
-    <!-- Header -->
-    <header class="mb-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-      <div class="space-y-3">
-        <div class="inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
-          <span class="h-1.5 w-1.5 rounded-full bg-indigo-400"></span>
-          Batch 7 · .NET Training (Sep 2026)
+  <main class="page">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title" class="intro-title">Batch 7 student projects</h1>
+        <p class="intro-sub">HTML, Tailwind CSS, and jQuery web apps built by the Sep 2026 .NET cohort</p>
+      </div>
+      <div class="intro-stats">
+        <span>Sep 2026</span>
+        <span class="stat-divider" aria-hidden="true"></span>
+        <span id="projectCount">3 projects</span>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Student project catalog and live preview">
+      <!-- Catalog column -->
+      <div class="catalog-col">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </span>
+          <input
+            id="searchInput"
+            type="search"
+            class="search-input"
+            placeholder="Search"
+            aria-label="Search student projects"
+            autocomplete="off"
+          />
+          <kbd class="keycap search-keycap" aria-hidden="true">/</kbd>
         </div>
-        <h1 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Student Showcase
-        </h1>
-        <p class="max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-          Interactive HTML, Tailwind CSS, and jQuery web projects built by students in the B7 .NET Training cohort.
-        </p>
+
+        <div id="catalogList" class="catalog-list" role="listbox" aria-label="Student projects"></div>
+
+        <div class="catalog-hint" aria-hidden="true">
+          <span>Select a project to preview</span>
+          <span class="hint-keys">
+            <kbd class="keycap">J</kbd>
+            <kbd class="keycap">K</kbd>
+          </span>
+        </div>
       </div>
 
-      <a
-        href="https://github.com/sannlynnhtun-coding/b7-dotnet-training-sep-2026"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-700 hover:bg-slate-800/80 sm:self-auto"
-      >
-        <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-        </svg>
-        View Repository
-      </a>
-    </header>
+      <!-- Live preview stage -->
+      <div class="stage-panel">
+        <div class="stage-header">
+          <div class="stage-meta">
+            <div class="stage-title-row">
+              <span id="stageIndex" class="stage-index">01</span>
+              <h2 id="stageTitle" class="stage-title">GameShop</h2>
+              <a id="stageAuthor" href="#" target="_blank" rel="noopener noreferrer" class="stage-author-link"></a>
+            </div>
+            <div id="stagePath" class="stage-path"></div>
+          </div>
 
-    <!-- Search & Count -->
-    <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="relative w-full sm:max-w-sm">
-        <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-        <input
-          id="searchInput"
-          type="text"
-          placeholder="Search projects, students, or tags..."
-          class="w-full rounded-xl border border-slate-800 bg-slate-900/70 py-2.5 pl-10 pr-4 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-indigo-500/60 focus:ring-2 focus:ring-indigo-500/20"
-        />
+          <div class="stage-actions">
+            <div class="viewport-group" role="group" aria-label="Preview viewport">
+              <button id="viewDesktop" type="button" class="viewport-btn" aria-pressed="true" title="Desktop view" aria-label="Desktop view">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="14" x="2" y="3" rx="2" />
+                  <line x1="8" x2="16" y1="21" y2="21" />
+                  <line x1="12" x2="12" y1="17" y2="21" />
+                </svg>
+              </button>
+              <button id="viewMobile" type="button" class="viewport-btn" aria-pressed="false" title="Mobile view" aria-label="Mobile view">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+                  <path d="M12 18h.01" />
+                </svg>
+              </button>
+            </div>
+
+            <button id="reloadPreview" type="button" class="btn btn-secondary btn-icon" title="Reload preview" aria-label="Reload preview">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
+
+            <a id="sourceBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              Source
+            </a>
+
+            <a id="openLiveBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              <span>Open live</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="browser-frame">
+          <div class="browser-bar">
+            <span class="browser-dots" aria-hidden="true">
+              <span class="browser-dot"></span>
+              <span class="browser-dot"></span>
+              <span class="browser-dot"></span>
+            </span>
+            <span id="browserUrl" class="browser-url"></span>
+          </div>
+          <div id="iframeStage" class="iframe-stage">
+            <iframe
+              id="previewFrame"
+              class="preview-iframe"
+              title="Live student project preview"
+              loading="eager"
+            ></iframe>
+          </div>
+        </div>
       </div>
-      <p id="projectCount" class="text-sm text-slate-400"></p>
-    </div>
+    </section>
+  </main>
 
-    <!-- Project Grid -->
-    <main id="projectGrid" class="grid flex-1 grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"></main>
-
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 py-16 text-center">
-      <p class="text-base font-medium text-slate-300">No matching projects found</p>
-      <p class="mt-1 text-sm text-slate-500">Try a different keyword or clear the search filter.</p>
-    </div>
-
-    <!-- Footer -->
-    <footer class="mt-16 border-t border-slate-800/80 pt-6 text-center text-xs text-slate-500">
-      Hosted with GitHub Pages ·
-      <a href="https://github.com/sannlynnhtun-coding/b7-dotnet-training-sep-2026" target="_blank" rel="noopener noreferrer" class="text-slate-400 underline-offset-4 hover:text-slate-200 hover:underline">
-        sannlynnhtun-coding/b7-dotnet-training-sep-2026
-      </a>
-    </footer>
-  </div>
+  <footer class="footer">
+    <span>sannlynnhtun-coding / b7-dotnet-training-sep-2026</span>
+    <a href="https://github.com/sannlynnhtun-coding/b7-dotnet-training-sep-2026/tree/master/StudentProjects" target="_blank" rel="noopener noreferrer">
+      Browse StudentProjects folder
+    </a>
+  </footer>
 
   <script>
-    const REPO_BASE = 'https://github.com/sannlynnhtun-coding/b7-dotnet-training-sep-2026/tree/master/';
+    const REPO_TREE = 'https://github.com/sannlynnhtun-coding/b7-dotnet-training-sep-2026/tree/master/';
+    const PAGES_BASE = 'sannlynnhtun-coding.github.io/b7-dotnet-training-sep-2026/';
 
     const PROJECTS = [
       {
-        title: 'Battleship',
-        student: 'Nan Hsu Thet Paing',
-        github: 'nanhsuthetpaing',
-        description: 'Interactive Battleship web game interface built with HTML, Tailwind CSS, and jQuery.',
-        tags: ['HTML', 'Tailwind CSS', 'jQuery'],
-        accent: 'from-sky-500 to-indigo-500',
-        demoPath: './StudentProjects/Battleship/Html%20Project/',
-        sourcePath: 'StudentProjects/Battleship/Html%20Project',
+        id: 'gameshop',
+        title: 'GameShop',
+        pr: '#49',
+        student: 'Kaung Paing Hein',
+        github: 'kaungpainghein-dev',
+        description: 'Dashboard for consoles, games, bookings, sessions, customers, and loyalty points with localStorage CRUD',
+        tags: ['Tailwind v4', 'jQuery', 'localStorage'],
+        demoPath: './StudentProjects/GameShop/Html/',
+        displayPath: 'StudentProjects/GameShop/Html/',
+        sourcePath: 'StudentProjects/GameShop/Html',
       },
       {
+        id: 'walletshop',
         title: 'WalletShop',
+        pr: '#48',
         student: 'Swan Htet Soe',
         github: 'swanhtetsoe-dev',
-        description: 'Multi-page WalletShop CRUD application with Wallets, Users, Sell, and Sales Report modules.',
-        tags: ['HTML', 'Tailwind CSS', 'jQuery', 'CRUD'],
-        accent: 'from-emerald-500 to-teal-500',
+        description: 'Multi-page CRUD app covering wallets, users, sales entry, and sales reports',
+        tags: ['Tailwind CSS', 'jQuery', 'CRUD'],
         demoPath: './StudentProjects/WalletShop/WalletShopJQueryCrud/',
+        displayPath: 'StudentProjects/WalletShop/WalletShopJQueryCrud/',
         sourcePath: 'StudentProjects/WalletShop/WalletShopJQueryCrud',
       },
       {
-        title: 'GameShop',
-        student: 'Kaung Paing Hein',
-        github: 'kaungpainghein-dev',
-        description: 'GameShop dashboard featuring Consoles, Games, Bookings, Sessions, Customers, and Loyalty Points with localStorage CRUD.',
-        tags: ['HTML', 'Tailwind v4', 'jQuery', 'localStorage'],
-        accent: 'from-violet-500 to-fuchsia-500',
-        demoPath: './StudentProjects/GameShop/Html/',
-        sourcePath: 'StudentProjects/GameShop/Html',
+        id: 'battleship',
+        title: 'Battleship',
+        pr: '#47',
+        student: 'Nan Hsu Thet Paing',
+        github: 'nanhsuthetpaing',
+        description: 'Interactive Battleship board interface built with HTML, Tailwind CSS, and jQuery',
+        tags: ['HTML', 'Tailwind CSS', 'jQuery'],
+        demoPath: './StudentProjects/Battleship/Html%20Project/',
+        displayPath: 'StudentProjects/Battleship/Html Project/',
+        sourcePath: 'StudentProjects/Battleship/Html%20Project',
       },
     ];
 
-    const grid = document.getElementById('projectGrid');
-    const emptyState = document.getElementById('emptyState');
+    let filtered = [...PROJECTS];
+    let selectedId = PROJECTS[0].id;
+
+    const catalogList = document.getElementById('catalogList');
     const projectCount = document.getElementById('projectCount');
     const searchInput = document.getElementById('searchInput');
+    const stageIndex = document.getElementById('stageIndex');
+    const stageTitle = document.getElementById('stageTitle');
+    const stageAuthor = document.getElementById('stageAuthor');
+    const stagePath = document.getElementById('stagePath');
+    const browserUrl = document.getElementById('browserUrl');
+    const sourceBtn = document.getElementById('sourceBtn');
+    const openLiveBtn = document.getElementById('openLiveBtn');
+    const previewFrame = document.getElementById('previewFrame');
+    const iframeStage = document.getElementById('iframeStage');
+    const viewDesktop = document.getElementById('viewDesktop');
+    const viewMobile = document.getElementById('viewMobile');
+    const reloadPreview = document.getElementById('reloadPreview');
 
-    function render(items) {
-      projectCount.textContent = `${items.length} ${items.length === 1 ? 'project' : 'projects'}`;
+    function formatIndex(idx) {
+      return String(idx + 1).padStart(2, '0');
+    }
 
-      if (!items.length) {
-        grid.innerHTML = '';
-        grid.classList.add('hidden');
-        emptyState.classList.remove('hidden');
-        emptyState.classList.add('flex');
+    function updateStage(project) {
+      const globalIdx = PROJECTS.findIndex((p) => p.id === project.id);
+      stageIndex.textContent = formatIndex(globalIdx);
+      stageTitle.textContent = project.title;
+      stageAuthor.textContent = `${project.student} (@${project.github})`;
+      stageAuthor.href = `https://github.com/${project.github}`;
+      stagePath.textContent = project.displayPath;
+      browserUrl.textContent = PAGES_BASE + project.displayPath;
+      sourceBtn.href = REPO_TREE + project.sourcePath;
+      openLiveBtn.href = project.demoPath;
+
+      previewFrame.classList.add('is-loading');
+      previewFrame.title = `${project.title} live preview`;
+      previewFrame.src = project.demoPath;
+    }
+
+    previewFrame.addEventListener('load', () => {
+      previewFrame.classList.remove('is-loading');
+    });
+
+    function renderCatalog() {
+      projectCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'project' : 'projects'}`;
+
+      if (!filtered.length) {
+        catalogList.innerHTML = '<div class="catalog-empty">No matching projects</div>';
         return;
       }
 
-      emptyState.classList.add('hidden');
-      emptyState.classList.remove('flex');
-      grid.classList.remove('hidden');
+      catalogList.innerHTML = filtered.map((project) => {
+        const globalIdx = PROJECTS.findIndex((p) => p.id === project.id);
+        const isSelected = project.id === selectedId;
+        return `
+          <button
+            type="button"
+            class="catalog-item"
+            role="option"
+            aria-selected="${isSelected}"
+            data-id="${project.id}"
+          >
+            <span class="item-index">${formatIndex(globalIdx)}</span>
+            <span class="item-body">
+              <span class="item-head">
+                <span class="item-title">${project.title}</span>
+                <span class="item-pr">${project.pr}</span>
+              </span>
+              <span class="item-author">${project.student}</span>
+              <span class="item-desc">${project.description}</span>
+              <span class="item-tags">
+                ${project.tags.map((t) => `<span class="tag">${t}</span>`).join('')}
+              </span>
+            </span>
+          </button>
+        `;
+      }).join('');
 
-      grid.innerHTML = items.map((p) => `
-        <article class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/60 transition duration-200 hover:-translate-y-0.5 hover:border-slate-700 hover:bg-slate-900/90 hover:shadow-xl hover:shadow-black/30">
-          <div class="h-1.5 w-full bg-gradient-to-r ${p.accent}"></div>
-
-          <div class="flex flex-1 flex-col p-6">
-            <div class="mb-3 flex items-start justify-between gap-3">
-              <div>
-                <h2 class="text-lg font-semibold text-white group-hover:text-indigo-300 transition">
-                  ${p.title}
-                </h2>
-                <a
-                  href="https://github.com/${p.github}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="mt-0.5 inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 transition"
-                >
-                  <span>${p.student}</span>
-                  <span class="text-slate-600">·</span>
-                  <span class="text-slate-500">@${p.github}</span>
-                </a>
-              </div>
-            </div>
-
-            <p class="mb-5 flex-1 text-sm leading-relaxed text-slate-400">
-              ${p.description}
-            </p>
-
-            <div class="mb-6 flex flex-wrap gap-1.5">
-              ${p.tags.map((tag) => `
-                <span class="rounded-md border border-slate-800 bg-slate-950/70 px-2.5 py-0.5 text-xs font-medium text-slate-300">
-                  ${tag}
-                </span>
-              `).join('')}
-            </div>
-
-            <div class="flex items-center gap-2.5 pt-2">
-              <a
-                href="${p.demoPath}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-400"
-              >
-                Live Demo
-                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-                </svg>
-              </a>
-              <a
-                href="${REPO_BASE}${p.sourcePath}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center justify-center rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:border-slate-700 hover:text-white"
-              >
-                Source
-              </a>
-            </div>
-          </div>
-        </article>
-      `).join('');
+      catalogList.querySelectorAll('.catalog-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          if (id === selectedId) return;
+          selectedId = id;
+          const project = PROJECTS.find((p) => p.id === id);
+          renderCatalog();
+          if (project) updateStage(project);
+        });
+      });
     }
 
     searchInput.addEventListener('input', (e) => {
       const q = e.target.value.trim().toLowerCase();
-      if (!q) return render(PROJECTS);
-      const filtered = PROJECTS.filter((p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.student.toLowerCase().includes(q) ||
-        p.github.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q) ||
-        p.tags.some((t) => t.toLowerCase().includes(q))
-      );
-      render(filtered);
+      filtered = q
+        ? PROJECTS.filter((p) =>
+            p.title.toLowerCase().includes(q) ||
+            p.student.toLowerCase().includes(q) ||
+            p.github.toLowerCase().includes(q) ||
+            p.description.toLowerCase().includes(q) ||
+            p.tags.some((t) => t.toLowerCase().includes(q))
+          )
+        : [...PROJECTS];
+
+      if (filtered.length && !filtered.some((p) => p.id === selectedId)) {
+        selectedId = filtered[0].id;
+        updateStage(filtered[0]);
+      }
+      renderCatalog();
     });
 
-    render(PROJECTS);
+    viewDesktop.addEventListener('click', () => {
+      iframeStage.classList.remove('is-mobile');
+      viewDesktop.setAttribute('aria-pressed', 'true');
+      viewMobile.setAttribute('aria-pressed', 'false');
+    });
+
+    viewMobile.addEventListener('click', () => {
+      iframeStage.classList.add('is-mobile');
+      viewDesktop.setAttribute('aria-pressed', 'false');
+      viewMobile.setAttribute('aria-pressed', 'true');
+    });
+
+    reloadPreview.addEventListener('click', () => {
+      const project = PROJECTS.find((p) => p.id === selectedId);
+      if (project) updateStage(project);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target === searchInput) {
+        if (e.key === 'Escape') {
+          searchInput.blur();
+        }
+        return;
+      }
+
+      if (e.key === '/') {
+        e.preventDefault();
+        searchInput.focus();
+        return;
+      }
+
+      if (!filtered.length) return;
+      const currentIdx = filtered.findIndex((p) => p.id === selectedId);
+
+      if (e.key === 'j' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        const next = filtered[(currentIdx + 1) % filtered.length];
+        selectedId = next.id;
+        renderCatalog();
+        updateStage(next);
+      } else if (e.key === 'k' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prev = filtered[(currentIdx - 1 + filtered.length) % filtered.length];
+        selectedId = prev.id;
+        renderCatalog();
+        updateStage(prev);
+      }
+    });
+
+    renderCatalog();
+    updateStage(PROJECTS[0]);
   </script>
 </body>
 </html>
