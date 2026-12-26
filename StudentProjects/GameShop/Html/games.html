@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Games — GameShop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.hugeicons.com/font/icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #FFFFFF;
+            color: #111111;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-white text-[#111111] antialiased">
+    <div class="flex min-h-screen flex-col md:flex-row">
+        <aside id="sidebar" class="w-full shrink-0 border-b border-[#E5E7EB] bg-white transition-all md:w-60 md:border-r md:border-b-0">
+            <div class="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4">
+                <div class="sidebar-brand flex items-center gap-2 overflow-hidden">
+                    <a href="index.html" class="text-base font-semibold tracking-[-0.02em] text-[#111111]">GameShop</a>
+                    <span class="rounded-full border border-[#E5E7EB] px-2 py-0.5 text-[11px] font-medium text-[#6B7280]">local</span>
+                </div>
+                <button type="button" id="btnToggleSidebar" title="Toggle sidebar" aria-label="Toggle sidebar" class="transition-colors duration-300 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-sidebar-left-01 text-[16px]"></i>
+                </button>
+            </div>
+            <nav id="sidebarNav" class="flex flex-wrap gap-1.5 p-4 md:flex-col">
+                <a href="index.html" title="Overview" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-home-01 shrink-0 text-[16px]"></i><span class="nav-label">Overview</span>
+                </a>
+                <a href="console-categories.html" title="Categories" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-layers-01 shrink-0 text-[16px]"></i><span class="nav-label">Categories</span>
+                </a>
+                <a href="game-consoles.html" title="Consoles" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-game-controller-01 shrink-0 text-[16px]"></i><span class="nav-label">Consoles</span>
+                </a>
+                <a href="games.html" title="Games" class="sidebar-link flex items-center gap-3 rounded-[10px] bg-[#111111] px-3.5 py-2.5 text-[13px] font-medium text-white">
+                    <i class="hgi-stroke hgi-cd shrink-0 text-[16px]"></i><span class="nav-label">Games</span>
+                </a>
+                <a href="customers.html" title="Customers" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-user-multiple shrink-0 text-[16px]"></i><span class="nav-label">Customers</span>
+                </a>
+                <a href="bookings.html" title="Bookings" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-calendar-03 shrink-0 text-[16px]"></i><span class="nav-label">Bookings</span>
+                </a>
+                <a href="game-sessions.html" title="Sessions" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-clock-01 shrink-0 text-[16px]"></i><span class="nav-label">Sessions</span>
+                </a>
+                <a href="loyalty-points.html" title="Loyalty" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-award-01 shrink-0 text-[16px]"></i><span class="nav-label">Loyalty</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="min-w-0 flex-1 px-5 py-8 md:px-8">
+            <div class="mx-auto max-w-5xl">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Games</h1>
+                <p class="mt-1 text-sm text-[#4B5563]">Game catalog and stock levels.</p>
+            </div>
+            <button type="button" id="btnOpenForm" class="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors duration-300">
+                <i class="hgi-stroke hgi-add-01 text-[16px]"></i><span>Add Game</span>
+            </button>
+        </div>
+
+        <div class="space-y-6">
+            <div id="formCard" class="fixed inset-0 z-50 m-0 hidden flex h-full w-full items-center justify-center bg-black/40 p-4">
+                <section class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
+                <div class="p-5">
+                    <h2 id="formTitle" class="text-[15px] font-semibold text-[#111111]">Add Game</h2>
+                    <p class="mt-1 text-[13px] text-[#4B5563]">Category link is optional.</p>
+                </div>
+                <div id="alertBox" class="mx-5 mb-4 hidden rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-[13px] text-[#111111]"></div>
+                <div class="space-y-4 border-t border-[#E5E7EB] p-5">
+                    <div>
+                        <label for="gameTitle" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Title</label>
+                        <input type="text" id="gameTitle" maxlength="150" placeholder="e.g. FC 26" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]">
+                    </div>
+                    <div>
+                        <label for="categoryId" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Category (optional)</label>
+                        <select id="categoryId" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
+                    </div>
+                    <div>
+                        <label for="totalStock" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Total Stock</label>
+                        <input type="number" id="totalStock" min="1" step="1" placeholder="5" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                    </div>
+                    <div id="availableStockWrap" class="hidden">
+                        <label for="availableStock" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Available Stock</label>
+                        <input type="number" id="availableStock" min="0" step="1" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                    </div>
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="button" id="btnSave" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors duration-300">Save Game</button>
+                        <button type="button" id="btnCancel" class="transition-colors duration-300 rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Cancel</button>
+                    </div>
+                </div>
+            </section>
+            </div>
+
+            <section>
+                <div class="mb-4 flex items-center justify-start">
+                    <span id="recordCount" class="rounded-full border border-[#E5E7EB] bg-white px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#6B7280]">0 items</span>
+                </div>
+                <div id="gameGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+            </section>
+        </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/jquery-4.1.0.min.js"></script>
+    <script>
+        const KEY_CATEGORIES = "gs_categories";
+        const KEY_GAMES = "gs_games";
+        const KEY_SESSIONS = "gs_sessions";
+        let editId = null;
+
+        function readList(key) {
+            let raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : [];
+        }
+
+        function writeList(key, list) {
+            localStorage.setItem(key, JSON.stringify(list));
+        }
+
+        function nextId(list) {
+            let max = 0;
+            for (let i = 0; i < list.length; i++) {
+                if (list[i].id > max) max = list[i].id;
+            }
+            return max + 1;
+        }
+
+        function showAlert(msg) {
+            let modal = $('#formCard, #rewardFormCard').first();
+            if (modal.length && modal.hasClass('hidden')) {
+                window.alert(msg);
+                return;
+            }
+            $('#alertBox').text(msg).removeClass('hidden');
+        }
+
+        function clearAlert() {
+            $('#alertBox').addClass('hidden').text('');
+        }
+
+        function escapeHtml(str) {
+            return $('<div>').text(str == null ? '' : String(str)).html();
+        }
+
+        function loadCategories() {
+            let cats = readList(KEY_CATEGORIES).filter(function (c) { return !c.isDeleted; });
+            $('#categoryId').html('<option value="">None (all consoles)</option>');
+            for (let i = 0; i < cats.length; i++) {
+                let c = cats[i];
+                $('#categoryId').append(`<option value="${c.id}">${escapeHtml(c.name)}</option>`);
+            }
+        }
+
+        function resetForm() {
+            editId = null;
+            $('#gameTitle').val('');
+            $('#categoryId').val('');
+            $('#totalStock').val('');
+            $('#availableStock').val('');
+            $('#availableStockWrap').addClass('hidden');
+            $('#formTitle').text('Add Game');
+            $('#btnSave').text('Save Game');
+            $('#formCard').addClass('hidden');
+        }
+
+        $('#btnOpenForm').click(function () {
+            clearAlert();
+            resetForm();
+            $('#formCard').removeClass('hidden');
+            $('#gameTitle').focus();
+        });
+
+        function loadData() {
+            let cats = readList(KEY_CATEGORIES);
+            let games = readList(KEY_GAMES).filter(function (g) { return !g.isDeleted; });
+            $('#recordCount').text(games.length + (games.length === 1 ? ' item' : ' items'));
+            $('#gameGrid').html('');
+
+            if (games.length === 0) {
+                $('#gameGrid').append('<div class="col-span-full rounded-2xl border border-[#E5E7EB] bg-white px-5 py-10 text-center text-[13px] text-[#6B7280]">No games yet. Click Add Game to create one.</div>');
+                return;
+            }
+
+            for (let i = 0; i < games.length; i++) {
+                let g = games[i];
+                let cat = g.categoryId ? cats.find(function (x) { return x.id === g.categoryId; }) : null;
+                let pct = g.totalStock > 0 ? Math.round((g.availableStock / g.totalStock) * 100) : 0;
+                let barColor = g.availableStock === 0 ? '#D1D5DB' : '#2CC9C8';
+
+                let card = `
+                    <article class="flex flex-col rounded-2xl border border-[#E5E7EB] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D1D5DB] hover:shadow-md">
+                        <div class="p-5">
+                            <div class="flex items-start justify-between gap-3">
+                                <h3 class="text-[15px] font-semibold text-[#111111]">${escapeHtml(g.title)}</h3>
+                                ${cat ? `<span class="shrink-0 rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium text-[#4B5563]">${escapeHtml(cat.name)}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="border-t border-[#E5E7EB] px-5 py-3.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-[#6B7280]">Stock</span>
+                                <span class="tabular-nums font-semibold text-[#111111]">${g.availableStock} / ${g.totalStock}</span>
+                            </div>
+                            <div class="mt-2 h-1.5 w-full rounded-full bg-[#E5E7EB]">
+                                <div class="h-1.5 rounded-full" style="width: ${pct}%; background-color: ${barColor};"></div>
+                            </div>
+                        </div>
+                        <div class="mt-auto flex items-center justify-end gap-2 border-t border-[#E5E7EB] px-5 py-3">
+                            <button type="button" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-1.5 text-[13px] font-medium text-[#111111] transition-colors duration-300 hover:border-[#111111] hover:bg-[#111111] hover:text-white" onclick="editItem(${g.id})">Edit</button>
+                            <button type="button" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-1.5 text-[13px] font-medium text-[#4B5563] transition-colors duration-300 hover:border-[#111111] hover:bg-[#111111] hover:text-white" onclick="deleteItem(${g.id})">Delete</button>
+                        </div>
+                    </article>`;
+                $('#gameGrid').append(card);
+            }
+        }
+
+        $('#btnSave').click(function () {
+            clearAlert();
+            let title = $('#gameTitle').val().trim();
+            let catVal = $('#categoryId').val();
+            let categoryId = catVal ? Number(catVal) : null;
+            let totalStock = parseInt($('#totalStock').val(), 10);
+
+            if (!title) {
+                showAlert("Game title must be defined.");
+                return;
+            }
+            if (categoryId !== null) {
+                let cats = readList(KEY_CATEGORIES);
+                let okCat = cats.some(function (c) { return c.id === categoryId && !c.isDeleted; });
+                if (!okCat) {
+                    showAlert("Invalid category.");
+                    return;
+                }
+            }
+
+            let list = readList(KEY_GAMES);
+
+            if (editId === null) {
+                if (isNaN(totalStock) || totalStock < 1) {
+                    showAlert("Total stock must be at least 1.");
+                    return;
+                }
+                list.push({
+                    id: nextId(list),
+                    title: title,
+                    categoryId: categoryId,
+                    totalStock: totalStock,
+                    availableStock: totalStock,
+                    isDeleted: false
+                });
+            } else {
+                let idx = list.findIndex(function (g) { return g.id === editId; });
+                if (idx === -1) {
+                    showAlert("Game not found.");
+                    return;
+                }
+                let availableStock = parseInt($('#availableStock').val(), 10);
+                if (isNaN(totalStock) || isNaN(availableStock) || totalStock < 0 || availableStock < 0 || totalStock < availableStock) {
+                    showAlert("Invalid stock number.");
+                    return;
+                }
+
+                let sessions = readList(KEY_SESSIONS);
+                let reserved = sessions.filter(function (s) {
+                    return s.gameId === editId && s.isActive && !s.isDeleted;
+                }).length;
+                let maxAvail = totalStock - reserved;
+
+                if (maxAvail < 0 || availableStock > maxAvail) {
+                    showAlert("Stock must cover " + reserved + " active session(s) and cannot exceed total stock.");
+                    return;
+                }
+
+                list[idx].title = title;
+                list[idx].categoryId = categoryId;
+                list[idx].totalStock = totalStock;
+                list[idx].availableStock = availableStock;
+            }
+
+            writeList(KEY_GAMES, list);
+            resetForm();
+            loadData();
+        });
+
+        $('#btnCancel').click(function () {
+            clearAlert();
+            resetForm();
+        });
+
+        function editItem(id) {
+            clearAlert();
+            let list = readList(KEY_GAMES);
+            let item = list.find(function (g) { return g.id === id && !g.isDeleted; });
+            if (!item) return;
+
+            editId = item.id;
+            $('#gameTitle').val(item.title);
+            $('#categoryId').val(item.categoryId === null ? '' : item.categoryId);
+            $('#totalStock').val(item.totalStock);
+            $('#availableStock').val(item.availableStock);
+            $('#availableStockWrap').removeClass('hidden');
+            $('#formTitle').text('Edit Game #' + item.id);
+            $('#btnSave').text('Update Game');
+            $('#formCard').removeClass('hidden');
+        }
+
+        function deleteItem(id) {
+            clearAlert();
+            let list = readList(KEY_GAMES);
+            let idx = list.findIndex(function (g) { return g.id === id && !g.isDeleted; });
+            if (idx === -1) return;
+
+            let sessions = readList(KEY_SESSIONS);
+            let hasSession = sessions.some(function (s) { return s.gameId === id && !s.isDeleted; });
+            if (hasSession) {
+                showAlert("Game '" + list[idx].title + "' has game session records. Remove them first.");
+                return;
+            }
+
+            if (!confirm("Delete game '" + list[idx].title + "'?")) return;
+            list[idx].isDeleted = true;
+            writeList(KEY_GAMES, list);
+            if (editId === id) resetForm();
+            loadData();
+        }
+
+        loadCategories();
+        loadData();
+
+        function applySidebarState() {
+            let collapsed = localStorage.getItem('gs_sidebar_collapsed') === '1';
+            $('#sidebar').toggleClass('md:w-16', collapsed).toggleClass('md:w-60', !collapsed);
+            $('.sidebar-brand, .nav-label').toggleClass('md:hidden', collapsed);
+            $('.sidebar-link').toggleClass('md:justify-center md:px-0', collapsed);
+            $('#sidebar > div').first().toggleClass('md:justify-center md:px-0', collapsed);
+        }
+        $('#btnToggleSidebar').click(function () {
+            if (window.innerWidth < 768) {
+                $('#sidebarNav').toggleClass('hidden');
+                return;
+            }
+            let next = localStorage.getItem('gs_sidebar_collapsed') === '1' ? '0' : '1';
+            localStorage.setItem('gs_sidebar_collapsed', next);
+            applySidebarState();
+        });
+        applySidebarState();
+    </script>
+</body>
+
+</html>

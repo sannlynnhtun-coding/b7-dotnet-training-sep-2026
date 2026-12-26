@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Consoles — GameShop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.hugeicons.com/font/icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #FFFFFF;
+            color: #111111;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-white text-[#111111] antialiased">
+    <div class="flex min-h-screen flex-col md:flex-row">
+        <aside id="sidebar" class="w-full shrink-0 border-b border-[#E5E7EB] bg-white transition-all md:w-60 md:border-r md:border-b-0">
+            <div class="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4">
+                <div class="sidebar-brand flex items-center gap-2 overflow-hidden">
+                    <a href="index.html" class="text-base font-semibold tracking-[-0.02em] text-[#111111]">GameShop</a>
+                    <span class="rounded-full border border-[#E5E7EB] px-2 py-0.5 text-[11px] font-medium text-[#6B7280]">local</span>
+                </div>
+                <button type="button" id="btnToggleSidebar" title="Toggle sidebar" aria-label="Toggle sidebar" class="transition-colors duration-300 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-sidebar-left-01 text-[16px]"></i>
+                </button>
+            </div>
+            <nav id="sidebarNav" class="flex flex-wrap gap-1.5 p-4 md:flex-col">
+                <a href="index.html" title="Overview" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-home-01 shrink-0 text-[16px]"></i><span class="nav-label">Overview</span>
+                </a>
+                <a href="console-categories.html" title="Categories" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-layers-01 shrink-0 text-[16px]"></i><span class="nav-label">Categories</span>
+                </a>
+                <a href="game-consoles.html" title="Consoles" class="sidebar-link flex items-center gap-3 rounded-[10px] bg-[#111111] px-3.5 py-2.5 text-[13px] font-medium text-white">
+                    <i class="hgi-stroke hgi-game-controller-01 shrink-0 text-[16px]"></i><span class="nav-label">Consoles</span>
+                </a>
+                <a href="games.html" title="Games" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-cd shrink-0 text-[16px]"></i><span class="nav-label">Games</span>
+                </a>
+                <a href="customers.html" title="Customers" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-user-multiple shrink-0 text-[16px]"></i><span class="nav-label">Customers</span>
+                </a>
+                <a href="bookings.html" title="Bookings" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-calendar-03 shrink-0 text-[16px]"></i><span class="nav-label">Bookings</span>
+                </a>
+                <a href="game-sessions.html" title="Sessions" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-clock-01 shrink-0 text-[16px]"></i><span class="nav-label">Sessions</span>
+                </a>
+                <a href="loyalty-points.html" title="Loyalty" class="sidebar-link flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-award-01 shrink-0 text-[16px]"></i><span class="nav-label">Loyalty</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="min-w-0 flex-1 px-5 py-8 md:px-8">
+            <div class="mx-auto max-w-5xl">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Game Consoles</h1>
+                <p class="mt-1 text-sm text-[#4B5563]">Track stations and availability.</p>
+            </div>
+            <button type="button" id="btnOpenForm" class="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors duration-300">
+                <i class="hgi-stroke hgi-add-01 text-[16px]"></i><span>Add Console</span>
+            </button>
+        </div>
+
+        <div class="space-y-6">
+            <div id="formCard" class="fixed inset-0 z-50 m-0 hidden flex h-full w-full items-center justify-center bg-black/40 p-4">
+                <section class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
+                <div class="p-5">
+                    <h2 id="formTitle" class="text-[15px] font-semibold text-[#111111]">Add Console</h2>
+                    <p class="mt-1 text-[13px] text-[#4B5563]">Changing a console's category generates a new unused number.</p>
+                </div>
+                <div id="alertBox" class="mx-5 mb-4 hidden rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-[13px] text-[#111111]"></div>
+                <div class="space-y-4 border-t border-[#E5E7EB] p-5">
+                    <div>
+                        <label for="categoryId" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Category</label>
+                        <select id="categoryId" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
+                    </div>
+                    <div id="previewWrap" class="flex items-center justify-between border-y border-[#E5E7EB] py-2.5 text-[13px]">
+                        <span class="text-[#6B7280]">Next Console Number</span>
+                        <span id="consoleNumberPreview" class="font-semibold tabular-nums text-[#111111]">—</span>
+                    </div>
+                    <div id="editOnlyFields" class="hidden space-y-4">
+                        <div>
+                            <label for="consoleNumber" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Console Number</label>
+                            <input type="text" id="consoleNumber" maxlength="20" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]">
+                        </div>
+                        <div>
+                            <label for="currentStatus" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Status</label>
+                            <select id="currentStatus" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]">
+                                <option value="Available">Available</option>
+                                <option value="Taken">Taken</option>
+                                <option value="Unavailable">Unavailable</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="button" id="btnSave" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors duration-300">Add Console</button>
+                        <button type="button" id="btnCancel" class="transition-colors duration-300 rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Cancel</button>
+                    </div>
+                </div>
+            </section>
+            </div>
+
+            <section>
+                <div class="mb-4 flex items-center justify-start">
+                    <span id="recordCount" class="rounded-full border border-[#E5E7EB] bg-white px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#6B7280]">0 items</span>
+                </div>
+                <div id="consoleGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+            </section>
+        </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/jquery-4.1.0.min.js"></script>
+    <script>
+        const KEY_CATEGORIES = "gs_categories";
+        const KEY_CONSOLES = "gs_consoles";
+        const KEY_BOOKINGS = "gs_bookings";
+        const KEY_SESSIONS = "gs_sessions";
+        let editId = null;
+
+        function readList(key) {
+            let raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : [];
+        }
+
+        function writeList(key, list) {
+            localStorage.setItem(key, JSON.stringify(list));
+        }
+
+        function nextId(list) {
+            let max = 0;
+            for (let i = 0; i < list.length; i++) {
+                if (list[i].id > max) max = list[i].id;
+            }
+            return max + 1;
+        }
+
+        function showAlert(msg) {
+            let modal = $('#formCard, #rewardFormCard').first();
+            if (modal.length && modal.hasClass('hidden')) {
+                window.alert(msg);
+                return;
+            }
+            $('#alertBox').text(msg).removeClass('hidden');
+        }
+
+        function clearAlert() {
+            $('#alertBox').addClass('hidden').text('');
+        }
+
+        function escapeHtml(str) {
+            return $('<div>').text(str == null ? '' : String(str)).html();
+        }
+
+        function nextConsoleNumber(categoryName, allConsoles) {
+            let number = 1;
+            while (true) {
+                let suffix = '-' + number;
+                let base = categoryName.slice(0, Math.max(0, 20 - suffix.length));
+                let candidate = base + suffix;
+                let exists = allConsoles.some(function (c) { return c.consoleNumber === candidate; });
+                if (!exists) return candidate;
+                number++;
+            }
+        }
+
+        function loadCategories() {
+            let cats = readList(KEY_CATEGORIES).filter(function (c) { return !c.isDeleted; });
+            $('#categoryId').html('');
+            if (cats.length === 0) {
+                $('#categoryId').append('<option value="">No categories — add one first</option>');
+                return;
+            }
+            $('#categoryId').append('<option value="">Select category...</option>');
+            for (let i = 0; i < cats.length; i++) {
+                let c = cats[i];
+                $('#categoryId').append(`<option value="${c.id}">${escapeHtml(c.name)} (${Number(c.hourlyPrice).toLocaleString()} MMK/hr)</option>`);
+            }
+        }
+
+        function updatePreview() {
+            if (editId !== null) return;
+            let categoryId = Number($('#categoryId').val());
+            if (!categoryId) {
+                $('#consoleNumberPreview').text('—');
+                return;
+            }
+            let cats = readList(KEY_CATEGORIES);
+            let cat = cats.find(function (c) { return c.id === categoryId && !c.isDeleted; });
+            if (!cat) {
+                $('#consoleNumberPreview').text('—');
+                return;
+            }
+            let allConsoles = readList(KEY_CONSOLES);
+            $('#consoleNumberPreview').text(nextConsoleNumber(cat.name, allConsoles));
+        }
+
+        function resetForm() {
+            editId = null;
+            $('#categoryId').val('');
+            $('#consoleNumber').val('');
+            $('#currentStatus').val('Available');
+            $('#previewWrap').removeClass('hidden');
+            $('#editOnlyFields').addClass('hidden');
+            $('#formTitle').text('Add Console');
+            $('#btnSave').text('Add Console');
+            $('#formCard').addClass('hidden');
+            updatePreview();
+        }
+
+        $('#btnOpenForm').click(function () {
+            clearAlert();
+            resetForm();
+            $('#formCard').removeClass('hidden');
+        });
+
+        function statusPill(status) {
+            if (status === 'Available') {
+                return '<span class="inline-flex items-center rounded-full border border-[#22C55E] bg-white px-2.5 py-0.5 text-xs font-medium text-[#15803D]">Available</span>';
+            }
+            if (status === 'Taken') {
+                return '<span class="inline-flex items-center rounded-full border border-[#EAB308] bg-white px-2.5 py-0.5 text-xs font-medium text-[#A16207]">Taken</span>';
+            }
+            return '<span class="inline-flex items-center rounded-full border border-[#F97316] bg-white px-2.5 py-0.5 text-xs font-medium text-[#C2410C]">Unavailable</span>';
+        }
+
+        function loadData() {
+            let cats = readList(KEY_CATEGORIES);
+            let consoles = readList(KEY_CONSOLES).filter(function (c) { return !c.isDeleted; });
+            $('#recordCount').text(consoles.length + (consoles.length === 1 ? ' item' : ' items'));
+            $('#consoleGrid').html('');
+
+            if (consoles.length === 0) {
+                $('#consoleGrid').append('<div class="col-span-full rounded-2xl border border-[#E5E7EB] bg-white px-5 py-10 text-center text-[13px] text-[#6B7280]">No consoles yet. Click Add Console to create one.</div>');
+                return;
+            }
+
+            for (let i = 0; i < consoles.length; i++) {
+                let c = consoles[i];
+                let cat = cats.find(function (x) { return x.id === c.categoryId; });
+                let catLabel = cat ? cat.name : ('Category #' + c.categoryId);
+                let rateText = cat ? Number(cat.hourlyPrice).toLocaleString() + ' MMK / hr' : '';
+                let card = `
+                    <article class="flex flex-col rounded-2xl border border-[#E5E7EB] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D1D5DB] hover:shadow-md">
+                        <div class="p-5">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <h3 class="text-[15px] font-semibold tabular-nums text-[#111111]">${escapeHtml(c.consoleNumber)}</h3>
+                                    <p class="mt-0.5 text-[13px] text-[#4B5563]">${escapeHtml(catLabel)}</p>
+                                    ${rateText ? `<p class="mt-0.5 text-xs tabular-nums text-[#6B7280]">${rateText}</p>` : ''}
+                                </div>
+                                ${statusPill(c.currentStatus)}
+                            </div>
+                        </div>
+                        <div class="mt-auto flex items-center justify-end gap-2 border-t border-[#E5E7EB] px-5 py-3">
+                            <button type="button" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-1.5 text-[13px] font-medium text-[#111111] transition-colors duration-300 hover:border-[#111111] hover:bg-[#111111] hover:text-white" onclick="editItem(${c.id})">Edit</button>
+                            <button type="button" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-1.5 text-[13px] font-medium text-[#4B5563] transition-colors duration-300 hover:border-[#111111] hover:bg-[#111111] hover:text-white" onclick="deleteItem(${c.id})">Delete</button>
+                        </div>
+                    </article>`;
+                $('#consoleGrid').append(card);
+            }
+        }
+
+        $('#btnSave').click(function () {
+            clearAlert();
+            let categoryId = Number($('#categoryId').val());
+            if (!categoryId || categoryId < 1) {
+                showAlert("Please select a valid category.");
+                return;
+            }
+
+            let cats = readList(KEY_CATEGORIES);
+            let validCategory = cats.find(function (c) { return c.id === categoryId && !c.isDeleted; });
+            if (!validCategory) {
+                showAlert("Invalid category.");
+                return;
+            }
+
+            let list = readList(KEY_CONSOLES);
+
+            if (editId === null) {
+                list.push({
+                    id: nextId(list),
+                    categoryId: validCategory.id,
+                    consoleNumber: nextConsoleNumber(validCategory.name, list),
+                    currentStatus: 'Available',
+                    isDeleted: false
+                });
+            } else {
+                let idx = list.findIndex(function (c) { return c.id === editId; });
+                if (idx === -1) {
+                    showAlert("Console not found.");
+                    return;
+                }
+                let target = list[idx];
+                let num = $('#consoleNumber').val().trim();
+                let status = $('#currentStatus').val();
+
+                if (!num || num.length > 20) {
+                    showAlert("Console number must contain 1 to 20 characters.");
+                    return;
+                }
+                let dup = list.some(function (c) { return c.id !== editId && c.consoleNumber === num; });
+                if (dup) {
+                    showAlert("Console number already exists.");
+                    return;
+                }
+
+                target.consoleNumber = num;
+                target.currentStatus = status;
+
+                if (validCategory.id !== target.categoryId) {
+                    target.categoryId = validCategory.id;
+                    target.consoleNumber = nextConsoleNumber(validCategory.name, list);
+                }
+            }
+
+            writeList(KEY_CONSOLES, list);
+            resetForm();
+            loadData();
+        });
+
+        $('#btnCancel').click(function () {
+            clearAlert();
+            resetForm();
+        });
+
+        $('#categoryId').change(updatePreview);
+
+        function editItem(id) {
+            clearAlert();
+            let list = readList(KEY_CONSOLES);
+            let item = list.find(function (c) { return c.id === id && !c.isDeleted; });
+            if (!item) return;
+
+            editId = item.id;
+            $('#categoryId').val(item.categoryId);
+            $('#consoleNumber').val(item.consoleNumber);
+            $('#currentStatus').val(item.currentStatus);
+            $('#previewWrap').addClass('hidden');
+            $('#editOnlyFields').removeClass('hidden');
+            $('#formTitle').text('Edit Console #' + item.id);
+            $('#btnSave').text('Update Console');
+            $('#formCard').removeClass('hidden');
+        }
+
+        function deleteItem(id) {
+            clearAlert();
+            let list = readList(KEY_CONSOLES);
+            let idx = list.findIndex(function (c) { return c.id === id && !c.isDeleted; });
+            if (idx === -1) return;
+
+            let bookings = readList(KEY_BOOKINGS);
+            let sessions = readList(KEY_SESSIONS);
+            let hasBookings = bookings.some(function (b) { return b.consoleId === id && !b.isDeleted; });
+            let hasSessions = sessions.some(function (s) { return s.consoleId === id && !s.isDeleted; });
+
+            if (hasBookings || hasSessions) {
+                showAlert("Console '" + list[idx].consoleNumber + "' has active bookings or sessions. Remove them first.");
+                return;
+            }
+
+            if (!confirm("Delete console '" + list[idx].consoleNumber + "'?")) return;
+            list[idx].isDeleted = true;
+            writeList(KEY_CONSOLES, list);
+            if (editId === id) resetForm();
+            loadData();
+        }
+
+        loadCategories();
+        loadData();
+
+        function applySidebarState() {
+            let collapsed = localStorage.getItem('gs_sidebar_collapsed') === '1';
+            $('#sidebar').toggleClass('md:w-16', collapsed).toggleClass('md:w-60', !collapsed);
+            $('.sidebar-brand, .nav-label').toggleClass('md:hidden', collapsed);
+            $('.sidebar-link').toggleClass('md:justify-center md:px-0', collapsed);
+            $('#sidebar > div').first().toggleClass('md:justify-center md:px-0', collapsed);
+        }
+        $('#btnToggleSidebar').click(function () {
+            if (window.innerWidth < 768) {
+                $('#sidebarNav').toggleClass('hidden');
+                return;
+            }
+            let next = localStorage.getItem('gs_sidebar_collapsed') === '1' ? '0' : '1';
+            localStorage.setItem('gs_sidebar_collapsed', next);
+            applySidebarState();
+        });
+        applySidebarState();
+    </script>
+</body>
+
+</html>

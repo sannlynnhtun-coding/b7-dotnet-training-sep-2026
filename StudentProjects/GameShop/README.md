@@ -34,3 +34,18 @@ For deployment use `ConnectionStrings__DefaultConnection`, `LoyaltyPointSystem__
 Rotate the database password and loyalty API key exposed in the original pull request before enabling the integration. Removing credentials from source does not revoke them.
 
 Run the SQL regression suite with `dotnet run --project tests/GameShop.Regression` from the repository root. It creates and removes a uniquely named test database; `GAMESHOP_TEST_SQL` overrides the default local Windows authentication connection.
+
+## Frontend (`Html/` module)
+
+Standalone `localStorage` CRUD frontend using **Tailwind CSS v4** (browser CDN), **jQuery 4.1.0** (`Html/scripts/jquery-4.1.0.min.js`), and **Hugeicons**. No build step or backend server is required—open [Html/index.html](Html/index.html) directly in a browser (or via Live Server) and click **Load Mock Data** to seed sample records.
+
+| File | Description |
+|---|---|
+| [Html/index.html](Html/index.html) | Overview hub with active record counts, **Load Mock Data**, and **Clear All Data** |
+| [Html/console-categories.html](Html/console-categories.html) | Console categories and hourly pricing |
+| [Html/game-consoles.html](Html/game-consoles.html) | Card grid of auto-numbered consoles (`PS4-1`, `PS5-1`, etc.) and status badges |
+| [Html/games.html](Html/games.html) | Card grid of games with stock tracking |
+| [Html/customers.html](Html/customers.html) | Customer directory with row-click Bookings and Game Sessions lookup |
+| [Html/bookings.html](Html/bookings.html) | Bookings table, **Check Slot** overlap tab, and floating create/edit modal |
+| [Html/game-sessions.html](Html/game-sessions.html) | Walk-in and booking-linked sessions with detail overlay modal |
+| [Html/loyalty-points.html](Html/loyalty-points.html) | Bookmark-tabbed Rewards Catalog, Point Events, and Claimed Rewards |
