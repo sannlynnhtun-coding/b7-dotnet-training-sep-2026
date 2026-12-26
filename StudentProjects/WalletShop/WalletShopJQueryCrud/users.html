@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="p-4">
+
+    <!-- User create/edit form -->
+    <label class="form-label mb-2">Full Name</label>
+    <input type="text" class="border px-2 py-1 mb-2 block" id="fullName" placeholder="Enter full name">
+
+    <label class="form-label mb-2">Mobile</label>
+    <input type="text" class="border px-2 py-1 mb-2 block" id="mobile" placeholder="Enter mobile">
+
+    <label class="form-label mb-2">Email</label>
+    <input type="email" class="border px-2 py-1 mb-2 block" id="email" placeholder="Enter email">
+
+    <label class="form-label mb-2">Password</label>
+    <input type="password" class="border px-2 py-1 mb-4 block" id="password" placeholder="Enter password">
+
+    <button type="button" class="bg-blue-500 text-white px-4 py-1" id="btnSave">Save</button>
+
+    <!-- User list -->
+    <table class="table-auto border-collapse border mt-4 w-full">
+        <thead>
+            <tr>
+                <th class="border px-3 py-2"></th>
+                <th class="border px-3 py-2">No.</th>
+                <th class="border px-3 py-2">Code</th>
+                <th class="border px-3 py-2">Full Name</th>
+                <th class="border px-3 py-2">Mobile</th>
+                <th class="border px-3 py-2">Email</th>
+            </tr>
+        </thead>
+        <tbody id="tbUsers"></tbody>
+    </table>
+
+    <script src="js/jquery-4.1.0.min.js"></script>
+    <script src="js/common.js"></script>
+    <script>
+        // user object shape: { userCode, fullName, mobile, email, password }
+        // saved as a list under localStorage key TableNames.users
+
+        // null = creating new user, number = row being edited
+        let editIndex = null;
+
+        loadData();
+
+        // Save button: create when no row is being edited, update otherwise
+        $('#btnSave').click(function () {
+            const user = readUserForm();
+
+            if (editIndex == null)
+                createUser(user);
+            else
+                updateUser(editIndex, user);
+
+            resetForm();
+            loadData();
+        });
+
+        // collect form inputs into a user object
+        function readUserForm() {
+            return {
+                fullName: $('#fullName').val(),
+                mobile:   $('#mobile').val(),
+                email:    $('#email').val(),
+                password: $('#password').val()
+            };
+        }
+
+        // append a new user with the next user code (USR-xxxx)
+        function createUser(user) {
+            let users = getFromStorage(TableNames.users);
+
+            user.userCode = makeCode(CodePrefixes.user, users.length + 1);
+
+            users.push(user);
+            saveToStorage(TableNames.users, users);
+        }
+
+        // replace the edited row, keeping its original user code
+        function updateUser(index, user) {
+            let users = getFromStorage(TableNames.users);
+
+            user.userCode = users[index].userCode;
+
+            users[index] = user;
+            saveToStorage(TableNames.users, users);
+        }
+
+        // rebuild the table body from saved users
+        function loadData() {
+            let users = getFromStorage(TableNames.users);
+
+            $('#tbUsers').html('');
+
+            for (let i = 0; i < users.length; i++) {
+                const u = users[i];
+
+                let trRow = `
+                    <tr>
+                        <td class="border px-3 py-1">
+                            <button type="button" class="bg-yellow-400 text-white px-2 py-1" onclick="editUser(${i})">Edit</button>
+                            <button type="button" class="bg-red-500 text-white px-2 py-1" onclick="deleteUser(${i})">Delete</button>
+                        </td>
+                        <td class="border px-3 py-1">${i + 1}</td>
+                        <td class="border px-3 py-1">${u.userCode}</td>
+                        <td class="border px-3 py-1">${u.fullName}</td>
+                        <td class="border px-3 py-1">${u.mobile}</td>
+                        <td class="border px-3 py-1">${u.email}</td>
+                    </tr>`;
+
+                $('#tbUsers').append(trRow);
+            }
+        }
+
+        // put the chosen row back into the form for editing
+        function editUser(index) {
+            const user = getFromStorage(TableNames.users)[index];
+
+            fillUserForm(user);
+            editIndex = index;
+        }
+
+        // write a user object back into the form inputs
+        function fillUserForm(user) {
+            $('#fullName').val(user.fullName);
+            $('#mobile').val(user.mobile);
+            $('#email').val(user.email);
+            $('#password').val(user.password);
+        }
+
+        // clear the form and go back to create mode
+        function resetForm() {
+            $('#fullName').val('');
+            $('#mobile').val('');
+            $('#email').val('');
+            $('#password').val('');
+
+            editIndex = null;
+        }
+
+        // delete one row after confirmation
+        function deleteUser(index) {
+            const isDeleted = deleteFromStorage(TableNames.users, index);
+            if (!isDeleted) return;
+
+            loadData();
+        }
+    </script>
+
+</body>
+
+</html>

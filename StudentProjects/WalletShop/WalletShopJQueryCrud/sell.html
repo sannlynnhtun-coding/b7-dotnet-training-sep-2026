@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="p-4">
+
+    <!-- Sell form: find a wallet by name/code, enter qty, optional buyer -->
+    <label class="form-label mb-2">Wallet Name or Code</label>
+    <input type="text" class="border px-2 py-1 mb-2 block" id="nameOrCode" placeholder="Enter wallet name or code">
+
+    <label class="form-label mb-2">Quantity</label>
+    <input type="number" class="border px-2 py-1 mb-2 block" id="qty" value="1" min="1">
+
+    <label class="form-label mb-2">User (optional)</label>
+    <select class="border px-2 py-1 mb-4 block" id="userId">
+        <option value="">-- Walk-in customer --</option>
+    </select>
+
+    <button type="button" class="bg-blue-500 text-white px-4 py-1" id="btnSell">Sell</button>
+
+    <p id="message" class="mt-3"></p>
+
+    <script src="js/jquery-4.1.0.min.js"></script>
+    <script src="js/common.js"></script>
+    <script>
+        // selling flow: find wallet -> check stock -> deduct stock -> save a sale record
+        // wallet stock lives in TableNames.wallets, sale records in TableNames.sales
+
+        const _walletsKey = TableNames.wallets;
+        const _salesKey   = TableNames.sales;
+
+        appendUserOptions('#userId');
+
+        $('#btnSell').click(function () {
+            const _nameOrCode = $('#nameOrCode').val();
+            const _qty        = parseInt($('#qty').val());
+            const _userCode   = $('#userId').val();
+
+            let wallets     = getFromStorage(_walletsKey);
+            const walletIdx = findWalletIndex(wallets, _nameOrCode);
+
+            if (walletIdx === -1) {
+                showMessage('Wallet not found.');
+                return;
+            }
+
+            const wallet = wallets[walletIdx];
+
+            if (wallet.stockQuantity < _qty) {
+                showMessage('Insufficient stock. Available: ' + wallet.stockQuantity);
+                return;
+            }
+
+            deductStock(wallets, walletIdx, _qty);
+            saveSale(wallet, _qty, _userCode);
+
+            $('#nameOrCode').val('');
+            $('#qty').val('1');
+            $('#userId').val('');
+
+            showMessage('Selling Successful.');
+        });
+
+        // match by wallet name or product code (case-insensitive)
+        function findWalletIndex(wallets, nameOrCode) {
+            return wallets.findIndex(w =>
+                w.name.toLowerCase() === nameOrCode.toLowerCase() ||
+                w.productCode.toLowerCase() === nameOrCode.toLowerCase()
+            );
+        }
+
+        // reduce the wallet stock by the sold qty and save back
+        function deductStock(wallets, index, qty) {
+            wallets[index].stockQuantity -= qty;
+            saveToStorage(_walletsKey, wallets);
+        }
+
+        // sale shape: { saleId, productCode, walletName, userCode, soldQty, totalAmount, saleDate }
+        function saveSale(wallet, qty, userCode) {
+            let sales   = getFromStorage(_salesKey);
+            const saleId = sales.length + 1;
+
+            sales.push({
+                saleId:      saleId,
+                productCode: wallet.productCode,
+                walletName:  wallet.name,
+                userCode:    userCode || '',
+                soldQty:     qty,
+                totalAmount: wallet.price * qty,
+                saleDate:    new Date().toISOString()
+            });
+            saveToStorage(_salesKey, sales);
+        }
+
+        // show sell result / error text under the button
+        function showMessage(text) {
+            $('#message').text(text);
+        }
+    </script>
+
+</body>
+
+</html>
