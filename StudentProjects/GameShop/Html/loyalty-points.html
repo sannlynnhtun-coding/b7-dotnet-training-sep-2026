@@ -371,9 +371,7 @@
                 if (r.isActive && r.stockQuantity > 0) {
                     $('#claimRewardId').append(`<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)} (${r.pointCost} pts)</option>`);
                 }
-                let statusBadge = r.isActive
-                    ? '<span class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium text-[#111111]"><span class="h-1.5 w-1.5 rounded-full bg-[#EAB308]"></span>Active</span>'
-                    : '<span class="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-0.5 text-xs font-medium text-[#6B7280]">Inactive</span>';
+                let statusBadge = '<span class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium text-[#111111]"><span class="h-1.5 w-1.5 rounded-full bg-[#EAB308]"></span>Active</span>';
 
                 let row = `
                     <tr class="hover:bg-[#F9FAFB]">
