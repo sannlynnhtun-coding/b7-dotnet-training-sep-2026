@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Showcase — B7 .NET Training (Sep 2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- Background glow -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="absolute -top-40 left-1/2 h-96 w-[44rem] -translate-x-1/2 rounded-full bg-indigo-500/15 blur-3xl"></div>
+    <div class="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl"></div>
+  </div>
+
+  <div class="relative mx-auto flex min-h-screen max-w-6xl flex-col px-6 py-12 sm:px-8 lg:px-10">
+    <!-- Header -->
+    <header class="mb-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-3">
+        <div class="inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-indigo-400"></span>
+          Batch 7 · .NET Training (Sep 2026)
+        </div>
+        <h1 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          Student Showcase
+        </h1>
+        <p class="max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
+          Interactive HTML, Tailwind CSS, and jQuery web projects built by students in the B7 .NET Training cohort.
+        </p>
+      </div>
+
+      <a
+        href="https://github.com/sannlynnhtun-coding/b7-dotnet-training-sep-2026"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-700 hover:bg-slate-800/80 sm:self-auto"
+      >
+        <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+        </svg>
+        View Repository
+      </a>
+    </header>
+
+    <!-- Search & Count -->
+    <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="relative w-full sm:max-w-sm">
+        <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search projects, students, or tags..."
+          class="w-full rounded-xl border border-slate-800 bg-slate-900/70 py-2.5 pl-10 pr-4 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-indigo-500/60 focus:ring-2 focus:ring-indigo-500/20"
+        />
+      </div>
+      <p id="projectCount" class="text-sm text-slate-400"></p>
+    </div>
+
+    <!-- Project Grid -->
+    <main id="projectGrid" class="grid flex-1 grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"></main>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 py-16 text-center">
+      <p class="text-base font-medium text-slate-300">No matching projects found</p>
+      <p class="mt-1 text-sm text-slate-500">Try a different keyword or clear the search filter.</p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-16 border-t border-slate-800/80 pt-6 text-center text-xs text-slate-500">
+      Hosted with GitHub Pages ·
+      <a href="https://github.com/sannlynnhtun-coding/b7-dotnet-training-sep-2026" target="_blank" rel="noopener noreferrer" class="text-slate-400 underline-offset-4 hover:text-slate-200 hover:underline">
+        sannlynnhtun-coding/b7-dotnet-training-sep-2026
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    const REPO_BASE = 'https://github.com/sannlynnhtun-coding/b7-dotnet-training-sep-2026/tree/master/';
+
+    const PROJECTS = [
+      {
+        title: 'Battleship',
+        student: 'Nan Hsu Thet Paing',
+        github: 'nanhsuthetpaing',
+        description: 'Interactive Battleship web game interface built with HTML, Tailwind CSS, and jQuery.',
+        tags: ['HTML', 'Tailwind CSS', 'jQuery'],
+        accent: 'from-sky-500 to-indigo-500',
+        demoPath: './StudentProjects/Battleship/Html%20Project/',
+        sourcePath: 'StudentProjects/Battleship/Html%20Project',
+      },
+      {
+        title: 'WalletShop',
+        student: 'Swan Htet Soe',
+        github: 'swanhtetsoe-dev',
+        description: 'Multi-page WalletShop CRUD application with Wallets, Users, Sell, and Sales Report modules.',
+        tags: ['HTML', 'Tailwind CSS', 'jQuery', 'CRUD'],
+        accent: 'from-emerald-500 to-teal-500',
+        demoPath: './StudentProjects/WalletShop/WalletShopJQueryCrud/',
+        sourcePath: 'StudentProjects/WalletShop/WalletShopJQueryCrud',
+      },
+      {
+        title: 'GameShop',
+        student: 'Kaung Paing Hein',
+        github: 'kaungpainghein-dev',
+        description: 'GameShop dashboard featuring Consoles, Games, Bookings, Sessions, Customers, and Loyalty Points with localStorage CRUD.',
+        tags: ['HTML', 'Tailwind v4', 'jQuery', 'localStorage'],
+        accent: 'from-violet-500 to-fuchsia-500',
+        demoPath: './StudentProjects/GameShop/Html/',
+        sourcePath: 'StudentProjects/GameShop/Html',
+      },
+    ];
+
+    const grid = document.getElementById('projectGrid');
+    const emptyState = document.getElementById('emptyState');
+    const projectCount = document.getElementById('projectCount');
+    const searchInput = document.getElementById('searchInput');
+
+    function render(items) {
+      projectCount.textContent = `${items.length} ${items.length === 1 ? 'project' : 'projects'}`;
+
+      if (!items.length) {
+        grid.innerHTML = '';
+        grid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      emptyState.classList.remove('flex');
+      grid.classList.remove('hidden');
+
+      grid.innerHTML = items.map((p) => `
+        <article class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/60 transition duration-200 hover:-translate-y-0.5 hover:border-slate-700 hover:bg-slate-900/90 hover:shadow-xl hover:shadow-black/30">
+          <div class="h-1.5 w-full bg-gradient-to-r ${p.accent}"></div>
+
+          <div class="flex flex-1 flex-col p-6">
+            <div class="mb-3 flex items-start justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-semibold text-white group-hover:text-indigo-300 transition">
+                  ${p.title}
+                </h2>
+                <a
+                  href="https://github.com/${p.github}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-0.5 inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 transition"
+                >
+                  <span>${p.student}</span>
+                  <span class="text-slate-600">·</span>
+                  <span class="text-slate-500">@${p.github}</span>
+                </a>
+              </div>
+            </div>
+
+            <p class="mb-5 flex-1 text-sm leading-relaxed text-slate-400">
+              ${p.description}
+            </p>
+
+            <div class="mb-6 flex flex-wrap gap-1.5">
+              ${p.tags.map((tag) => `
+                <span class="rounded-md border border-slate-800 bg-slate-950/70 px-2.5 py-0.5 text-xs font-medium text-slate-300">
+                  ${tag}
+                </span>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center gap-2.5 pt-2">
+              <a
+                href="${p.demoPath}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-400"
+              >
+                Live Demo
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                </svg>
+              </a>
+              <a
+                href="${REPO_BASE}${p.sourcePath}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:border-slate-700 hover:text-white"
+              >
+                Source
+              </a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) return render(PROJECTS);
+      const filtered = PROJECTS.filter((p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.student.toLowerCase().includes(q) ||
+        p.github.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        p.tags.some((t) => t.toLowerCase().includes(q))
+      );
+      render(filtered);
+    });
+
+    render(PROJECTS);
+  </script>
+</body>
+</html>
