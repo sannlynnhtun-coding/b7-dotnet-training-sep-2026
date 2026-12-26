@@ -6,14 +6,14 @@ using Sep2026.WalletShop.Domain.Models.PointApi;
 
 namespace Sep2026.WalletShop.Domain.Features.PointFeature;
 
-public class PointApiClient : IPointApiClient
+public class PointApiService : IPointApiService
 {
     private readonly HttpClient _client;
     private readonly IOptionsMonitor<PointApiSettings> _settings;
 
     private readonly JsonSerializerOptions _options = new() { PropertyNameCaseInsensitive = true };
 
-    public PointApiClient(IHttpClientFactory httpClientFactory, IOptionsMonitor<PointApiSettings> settings)
+    public PointApiService(IHttpClientFactory httpClientFactory, IOptionsMonitor<PointApiSettings> settings)
     {
         _client   = httpClientFactory.CreateClient(PointApiConstants.ClientName);
         _settings = settings;

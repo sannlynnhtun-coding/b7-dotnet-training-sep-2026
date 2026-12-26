@@ -12,12 +12,12 @@ namespace Sep2026.SwanHtetSoe.WalletShop.Controllers;
 [Route("api/[controller]")]
 public class PointController : ControllerBase
 {
-    private readonly IPointApiClient    _pointApiClient;
+    private readonly IPointApiService    _pointApiClient;
     private readonly IUserService       _userService;
     private readonly IDailyClaimService _dailyClaimService;
 
     public PointController(
-        IPointApiClient    pointApiClient,
+        IPointApiService    pointApiClient,
         IUserService       userService,
         IDailyClaimService dailyClaimService)
     {
