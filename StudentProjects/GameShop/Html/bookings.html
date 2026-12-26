@@ -372,7 +372,8 @@
             }
         }
 
-        function findOverlaps(start, end, consoleId, excludeBookingId) {
+        function findOverlaps(start, end, consoleId, excludeBookingId, onlyTakenConsole) {
+            let consoles = readList(KEY_CONSOLES);
             let bookings = readList(KEY_BOOKINGS).filter(function (b) {
                 if (b.isDeleted) return false;
                 if (excludeBookingId !== null && b.id === excludeBookingId) return false;
@@ -386,6 +387,10 @@
                 if (s.isDeleted || !s.isActive) return false;
                 if (consoleId !== null && s.consoleId !== consoleId) return false;
                 if (excludeBookingId !== null && s.bookingId === excludeBookingId) return false;
+                if (onlyTakenConsole) {
+                    let con = consoles.find(function (c) { return c.id === s.consoleId; });
+                    if (!con || con.currentStatus.toLowerCase() !== 'taken') return false;
+                }
                 return new Date(s.startTime) < end && new Date(s.endTime) > start;
             });
 
@@ -460,7 +465,7 @@
                     return;
                 }
 
-                let overlaps = findOverlaps(start, end, consoleId, null);
+                let overlaps = findOverlaps(start, end, consoleId, null, true);
                 if (overlaps.bookings.length > 0 || overlaps.sessions.length > 0) {
                     showAlert("Time schedule conflict with " + overlaps.sessions.length + " session(s) and " + overlaps.bookings.length + " booking(s).");
                     return;
@@ -484,7 +489,7 @@
                     customerId: customerId,
                     startTime: sVal,
                     endTime: eVal,
-                    totalHours: round2(totalHours),
+                    totalHours: totalHours,
                     totalAmount: totalAmount,
                     depositAmount: deposit,
                     bookingStatus: status,
@@ -515,7 +520,7 @@
                     return;
                 }
 
-                let overlaps = findOverlaps(start, end, target.consoleId, target.id);
+                let overlaps = findOverlaps(start, end, target.consoleId, target.id, false);
                 if (overlaps.bookings.length > 0 || overlaps.sessions.length > 0) {
                     showAlert("Cannot update booking time. Conflict with " + overlaps.bookings.length + " booking(s) and " + overlaps.sessions.length + " session(s).");
                     return;
@@ -536,7 +541,7 @@
                 target.customerId = customerId;
                 target.startTime = sVal;
                 target.endTime = eVal;
-                target.totalHours = round2(totalHours);
+                target.totalHours = totalHours;
                 target.totalAmount = totalAmount;
                 target.depositAmount = deposit;
                 target.bookingStatus = $('#bookingStatus').val();

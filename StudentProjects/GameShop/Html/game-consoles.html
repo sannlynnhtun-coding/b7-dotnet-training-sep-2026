@@ -79,6 +79,10 @@
                         <label for="categoryId" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Category</label>
                         <select id="categoryId" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
                     </div>
+                    <div id="previewWrap" class="flex items-center justify-between border-y border-[#E5E7EB] py-2.5 text-[13px]">
+                        <span class="text-[#6B7280]">Next Console Number</span>
+                        <span id="consoleNumberPreview" class="font-semibold tabular-nums text-[#111111]">—</span>
+                    </div>
                     <div id="editOnlyFields" class="hidden space-y-4">
                         <div>
                             <label for="consoleNumber" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Console Number</label>
@@ -110,7 +114,7 @@
                         <thead>
                             <tr class="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
                                 <th class="px-5 py-3">ID</th>
-                                <th class="px-5 py-3">Console #</th>
+                                <th class="px-5 py-3">Console Number</th>
                                 <th class="px-5 py-3">Category</th>
                                 <th class="px-5 py-3">Status</th>
                                 <th class="px-5 py-3 text-right">Actions</th>
@@ -188,15 +192,34 @@
             }
         }
 
+        function updatePreview() {
+            if (editId !== null) return;
+            let categoryId = Number($('#categoryId').val());
+            if (!categoryId) {
+                $('#consoleNumberPreview').text('—');
+                return;
+            }
+            let cats = readList(KEY_CATEGORIES);
+            let cat = cats.find(function (c) { return c.id === categoryId && !c.isDeleted; });
+            if (!cat) {
+                $('#consoleNumberPreview').text('—');
+                return;
+            }
+            let allConsoles = readList(KEY_CONSOLES);
+            $('#consoleNumberPreview').text(nextConsoleNumber(cat.name, allConsoles));
+        }
+
         function resetForm() {
             editId = null;
             $('#categoryId').val('');
             $('#consoleNumber').val('');
             $('#currentStatus').val('Available');
+            $('#previewWrap').removeClass('hidden');
             $('#editOnlyFields').addClass('hidden');
             $('#formTitle').text('Add Console');
             $('#btnSave').text('Add Console');
             $('#btnCancel').addClass('hidden');
+            updatePreview();
         }
 
         function statusPill(status) {
@@ -306,6 +329,8 @@
             resetForm();
         });
 
+        $('#categoryId').change(updatePreview);
+
         function editItem(id) {
             clearAlert();
             let list = readList(KEY_CONSOLES);
@@ -316,6 +341,7 @@
             $('#categoryId').val(item.categoryId);
             $('#consoleNumber').val(item.consoleNumber);
             $('#currentStatus').val(item.currentStatus);
+            $('#previewWrap').addClass('hidden');
             $('#editOnlyFields').removeClass('hidden');
             $('#formTitle').text('Edit Console #' + item.id);
             $('#btnSave').text('Update Console');

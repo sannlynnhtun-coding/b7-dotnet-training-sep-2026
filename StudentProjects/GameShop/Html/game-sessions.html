@@ -257,20 +257,20 @@
         }
 
         function awardSimulatedPoints(customerId, totalAmount, eventKey, sessionId) {
-            // Simple local simulation: 1 point per 1,000 MMK spent.
+            // Exact PointSystemModel DTOs: ProcessEventRequest & AccountLookUpResponse.
             let pointsEarned = Math.floor(totalAmount / 1000);
             if (pointsEarned <= 0) return "No loyalty points earned (amount below 1,000 MMK).";
 
-            let accounts = readList(KEY_ACCOUNTS);
+            let customers = readList(KEY_CUSTOMERS);
+            let cu = customers.find(function (c) { return c.id === customerId; });
             let extId = "customer-" + customerId;
+
+            let accounts = readList(KEY_ACCOUNTS);
             let acc = accounts.find(function (a) { return a.externalUserId === extId; });
             if (!acc) {
-                let customers = readList(KEY_CUSTOMERS);
-                let cu = customers.find(function (c) { return c.id === customerId; });
                 acc = {
                     accountId: "acc-" + customerId,
                     externalUserId: extId,
-                    customerId: customerId,
                     fullName: cu && cu.customerName ? cu.customerName : ("Customer #" + customerId),
                     currentBalance: 0,
                     lifetimePoints: 0
@@ -283,18 +283,17 @@
 
             let events = readList(KEY_EVENTS);
             events.push({
-                id: nextId(events),
-                customerId: customerId,
                 externalUserId: extId,
-                eventKey: eventKey || "game_session",
-                customerAmount: totalAmount,
-                pointsEarned: pointsEarned,
-                referenceId: "game-session-" + sessionId,
-                createdAt: new Date().toISOString()
+                fullName: cu ? cu.customerName : null,
+                mobile: cu ? cu.customerPhoneNumber : null,
+                email: cu && cu.customerEmail ? cu.customerEmail : "",
+                eventKey: eventKey || "",
+                customerAmount: Math.trunc(totalAmount),
+                referenceId: "game-session-" + sessionId
             });
             writeList(KEY_EVENTS, events);
 
-            return "Points received: +" + pointsEarned + " (Total: " + acc.currentBalance + " points).";
+            return "Points Received.Total point : " + acc.currentBalance + " points";
         }
 
         function loadDropdowns() {
@@ -420,7 +419,10 @@
                             <div class="inline-flex items-center overflow-hidden rounded-full border border-[#E5E7EB] bg-white">
                                 <button type="button" class="px-2.5 py-1 text-xs font-medium text-[#111111] hover:bg-[#F9FAFB]" onclick="editItem(${s.id})">Edit</button>
                                 <span class="h-4 w-px bg-[#E5E7EB]"></span>
-                                ${s.isActive ? `<button type="button" class="px-2.5 py-1 text-xs font-medium text-[#111111] hover:bg-[#F9FAFB]" onclick="endSession(${s.id})">End</button><span class="h-4 w-px bg-[#E5E7EB]"></span>` : ''}
+                                ${s.isActive
+                                    ? `<button type="button" class="px-2.5 py-1 text-xs font-medium text-[#111111] hover:bg-[#F9FAFB]" onclick="endSession(${s.id})">End</button>`
+                                    : `<button type="button" class="px-2.5 py-1 text-xs font-medium text-[#111111] hover:bg-[#F9FAFB]" onclick="reactivateSession(${s.id})">Activate</button>`}
+                                <span class="h-4 w-px bg-[#E5E7EB]"></span>
                                 <button type="button" class="px-2.5 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111111]" onclick="deleteItem(${s.id})">Delete</button>
                             </div>
                         </td>
@@ -477,11 +479,7 @@
                 }
                 sVal = toIsoLocal(start);
                 eVal = toIsoLocal(end);
-                if (start >= end) {
-                    showAlert("EndTime should not come first.");
-                    return;
-                }
-
+                // Match GameSessionService: validate booking expiry & override endTime before checking start >= end.
                 let reqGame = null;
                 if (gameId !== null) {
                     reqGame = games.find(function (g) { return g.id === gameId && !g.isDeleted; });
@@ -519,11 +517,11 @@
                     let bStart = new Date(reqBooking.startTime);
                     let bEnd = new Date(reqBooking.endTime);
                     if (bStart - start > 5 * 60 * 1000) {
-                        showAlert("Current session startTime is more than 5 minutes earlier than booked startTime.");
+                        showAlert("Current session startTime is earlier than booked startTime.");
                         return;
                     }
                     if (start >= bEnd) {
-                        showAlert("This booking session is already expired.");
+                        showAlert("This session is already expire");
                         return;
                     }
                     let totalPaid = round2(paid + Number(reqBooking.depositAmount));
@@ -540,8 +538,12 @@
                     totalAmount = Number(reqBooking.totalAmount);
                     finalPaid = totalPaid;
                 } else {
+                    if (start >= end) {
+                        showAlert("EndTime should not come first.");
+                        return;
+                    }
                     if (paid < rate) {
-                        showAlert("Insufficient amount. Walk-in requires at least " + rate.toLocaleString() + " MMK.");
+                        showAlert("Insufficient amount. Required amount is " + rate.toLocaleString() + "mmk per hour.");
                         return;
                     }
                 }
@@ -591,7 +593,7 @@
                     gameId: gameId,
                     startTime: sVal,
                     endTime: eVal,
-                    totalHours: round2(totalHours),
+                    totalHours: totalHours,
                     totalAmount: totalAmount,
                     paidAmount: finalPaid,
                     isActive: true,
@@ -626,57 +628,62 @@
                     showAlert("EndTime should not come first.");
                     return;
                 }
-                if (!isWithinBusinessHours(start, end)) {
-                    showAlert("Requested time interval should be inside business hour range 09:00 AM to 05:00 PM.");
-                    return;
-                }
-
-                let overlapBooking = bookings.some(function (b) {
-                    if (b.isDeleted || b.consoleId !== target.consoleId) return false;
-                    if (b.bookingStatus === 'Completed' || b.bookingStatus === 'Cancelled') return false;
-                    return new Date(b.startTime) < end && new Date(b.endTime) > start;
-                });
-                let overlapSession = sessions.some(function (s) {
-                    if (s.isDeleted || !s.isActive || s.id === target.id || s.consoleId !== target.consoleId) return false;
-                    return new Date(s.startTime) < end && new Date(s.endTime) > start;
-                });
-                if (overlapBooking || overlapSession) {
-                    showAlert("Cannot update session time. Conflict with bookings or sessions.");
-                    return;
-                }
-
-                // Swap game stock if changed while active.
-                if (gameId !== target.gameId) {
-                    if (target.isActive) {
-                        if (gameId !== null) {
-                            let newGame = games.find(function (g) { return g.id === gameId && !g.isDeleted; });
-                            if (!newGame) {
-                                showAlert("Game is not found.");
-                                return;
-                            }
-                            if (newGame.availableStock <= 0) {
-                                showAlert("'" + newGame.title + "' is currently out of stock.");
-                                return;
-                            }
-                            newGame.availableStock--;
-                        }
-                        if (target.gameId !== null) {
-                            let oldGame = games.find(function (g) { return g.id === target.gameId; });
-                            if (oldGame && oldGame.availableStock < oldGame.totalStock) {
-                                oldGame.availableStock++;
-                            }
-                        }
+                let timeChanged = sVal !== target.startTime || eVal !== target.endTime;
+                if (timeChanged) {
+                    if (!isWithinBusinessHours(start, end)) {
+                        showAlert("Requested time interval should be inside business hour range 09:00 AM to 05:00 PM.");
+                        return;
                     }
-                    target.gameId = gameId;
+
+                    let overlapBooking = bookings.some(function (b) {
+                        if (b.isDeleted || b.consoleId !== target.consoleId) return false;
+                        if (b.bookingStatus === 'Completed' || b.bookingStatus === 'Cancelled') return false;
+                        return new Date(b.startTime) < end && new Date(b.endTime) > start;
+                    });
+                    let overlapSession = sessions.some(function (s) {
+                        if (s.isDeleted || !s.isActive || s.id === target.id || s.consoleId !== target.consoleId) return false;
+                        return new Date(s.startTime) < end && new Date(s.endTime) > start;
+                    });
+                    if (overlapBooking || overlapSession) {
+                        showAlert("Cannot update session time. Conflict with bookings or sessions.");
+                        return;
+                    }
                 }
 
-                let rate = getConsoleRate(target.consoleId);
-                let totalHours = (end - start) / 3600000;
+                // Exact GameSessionService behavior: always swap game stock when gameId changes.
+                if (gameId !== null && gameId !== target.gameId) {
+                    let newGame = games.find(function (g) { return g.id === gameId && !g.isDeleted; });
+                    if (!newGame) {
+                        showAlert("Game is not found.");
+                        return;
+                    }
+                    if (newGame.availableStock <= 0) {
+                        showAlert("'" + newGame.title + "' is currently out of stock.");
+                        return;
+                    }
+                    if (target.gameId !== null) {
+                        let oldGame = games.find(function (g) { return g.id === target.gameId; });
+                        if (oldGame) oldGame.availableStock++;
+                    }
+                    newGame.availableStock--;
+                    target.gameId = newGame.id;
+                }
+
+                // Exact GameSessionService behavior: only recalc totalHours/totalAmount when time changed.
+                if (timeChanged) {
+                    let rate = getConsoleRate(target.consoleId);
+                    let totalHours = (end - start) / 3600000;
+                    if (round2(totalHours) > 99.99) {
+                        showAlert("Duration exceeds the supported 99.99 hours.");
+                        return;
+                    }
+                    target.startTime = sVal;
+                    target.endTime = eVal;
+                    target.totalHours = totalHours;
+                    target.totalAmount = round2(totalHours * rate);
+                }
+
                 target.customerId = customerId;
-                target.startTime = sVal;
-                target.endTime = eVal;
-                target.totalHours = round2(totalHours);
-                target.totalAmount = round2(totalHours * rate);
                 target.paidAmount = paid;
                 target.updatedAt = now;
 
@@ -739,6 +746,34 @@
 
             writeList(KEY_SESSIONS, sessions);
             writeList(KEY_CONSOLES, consoles);
+            writeList(KEY_GAMES, games);
+            loadDropdowns();
+            loadData();
+        }
+
+        function reactivateSession(id) {
+            clearAlert();
+            let sessions = readList(KEY_SESSIONS);
+            let games = readList(KEY_GAMES);
+            let s = sessions.find(function (x) { return x.id === id && !x.isDeleted; });
+            if (!s || s.isActive) return;
+
+            // Exact GameSessionService behavior: reactivate requires gameId and availableStock > 0.
+            let g = s.gameId !== null ? games.find(function (x) { return x.id === s.gameId && !x.isDeleted; }) : null;
+            if (!g) {
+                showAlert("Game is not found.");
+                return;
+            }
+            if (g.availableStock <= 0) {
+                showAlert("'" + g.title + "' is currently out of stock.");
+                return;
+            }
+
+            g.availableStock--;
+            s.isActive = true;
+            s.updatedAt = new Date().toISOString();
+
+            writeList(KEY_SESSIONS, sessions);
             writeList(KEY_GAMES, games);
             loadDropdowns();
             loadData();
