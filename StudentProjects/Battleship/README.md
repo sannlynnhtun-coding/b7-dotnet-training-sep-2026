@@ -10,6 +10,7 @@ Open [Battleship.slnx](Battleship.slnx).
 |---|---|
 | `Database` | [Sep2026.NanHsuThetPaing.Battleship.Database.csproj](Database/Sep2026.NanHsuThetPaing.Battleship.Database.csproj) |
 | `WebApi` | [Sep2026.NanHsuThetPaing.Battleship.csproj](WebApi/Sep2026.NanHsuThetPaing.Battleship.csproj) |
+| `Html Project` | [index.html](Html%20Project/index.html) (Html, Tailwind, jQuery; saves to local storage, does not need the Web API) |
 
 Project filenames, assemblies, namespaces, application source, configuration values, and database content retain their existing names and behavior. Only folder/solution organization, file references, and documentation are changed.
 

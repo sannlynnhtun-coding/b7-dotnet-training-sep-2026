@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battleship</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"
+        integrity="sha384-t+qLIxS5zM/KF99/doWY+dxTsavdvgayaZt8A9ntLsUjEkiXzYl5M3Ij8zVFPL9j"
+        crossorigin="anonymous"></script>
+
+    <style type="text/tailwindcss">
+        @theme {
+            --color-paper: #f6f8f7;
+            --color-water: #cfe3e6;
+            --color-buff: #e9cf8f;
+            --color-ink: #17323f;
+            --color-hit: #c81e1e;
+        }
+
+        @layer components {
+            .btn { @apply cursor-pointer rounded border border-ink px-4 py-2 font-medium text-ink hover:bg-water focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50; }
+            .btn-main { @apply bg-ink text-white hover:bg-ink/85; }
+            .btn-danger { @apply border-hit text-hit hover:bg-hit/10; }
+            .btn[aria-pressed="true"] { @apply bg-ink text-white; }
+            .cell { @apply flex aspect-square items-center justify-center text-sm font-bold sm:text-base; }
+            .cell-open { @apply cursor-pointer hover:bg-white focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-ink; }
+        }
+
+        .cell-ok { @apply bg-buff ring-2 ring-inset ring-ink; }
+        .cell-bad { @apply ring-2 ring-inset ring-hit; }
+        .cell-start { @apply ring-4; }
+    </style>
+</head>
+
+<body class="bg-paper text-ink">
+    <div class="mx-auto max-w-5xl px-4 py-6 sm:py-8">
+
+        <header class="flex flex-wrap items-center justify-between gap-4">
+            <h1 class="text-3xl font-bold">Battleship</h1>
+            <button type="button" class="btn btn-main" id="btnNewGame">New game</button>
+        </header>
+
+        <p id="noGame" class="mt-8">No game is open. Choose New game to start.</p>
+
+        <main id="gamePanel" class="mt-6" hidden>
+            <div class="flex flex-wrap items-center justify-between gap-3 border-y border-ink/20 py-3">
+                <strong id="gameTitle"></strong>
+                <div class="flex gap-2">
+                    <button type="button" class="btn" id="btnRestart">Restart</button>
+                    <button type="button" class="btn btn-danger" id="btnGiveUp">Give up</button>
+                </div>
+            </div>
+
+            <h2 id="result" class="mt-4 rounded py-6 text-center text-4xl font-bold text-white" role="status" hidden></h2>
+            <p id="message" class="battle mt-4 min-h-12 text-lg" role="status"></p>
+
+            <div class="mt-5 grid grid-cols-1 gap-8 md:grid-cols-2">
+                <section class="placing">
+                    <h2 class="text-xl font-semibold">Place your ships</h2>
+
+                    <table class="mt-3 w-full text-left">
+                        <tbody id="tbShips"></tbody>
+                    </table>
+
+                    <div class="mt-5 flex flex-wrap items-center gap-2">
+                        <span class="mr-2">Direction</span>
+                        <button type="button" class="btn" id="btnRight" aria-pressed="true" onclick="setDirection(true)">→ Right</button>
+                        <button type="button" class="btn" id="btnDown" aria-pressed="false" onclick="setDirection(false)">↓ Down</button>
+                    </div>
+
+                    <button type="button" class="btn mt-6" id="btnRandom">Place all ships at random and start</button>
+                </section>
+
+                <section class="battle">
+                    <h2 class="text-xl font-semibold">Enemy board</h2>
+                    <p id="enemyHint" class="mt-1"></p>
+                    <div id="enemyBoard" class="mt-3 grid grid-cols-11 gap-px"></div>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-semibold">Your board</h2>
+                    <p id="yourHint" class="battle mt-1"></p>
+                    <p id="previewHint" class="placing mt-1 min-h-12 md:min-h-6" role="status"></p>
+                    <div id="yourBoard" class="mt-3 grid grid-cols-11 gap-px"></div>
+                    <div class="placing mt-4 flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-main" id="btnSave">Save ship</button>
+                        <button type="button" class="btn" id="btnCancelEdit">Cancel</button>
+                        <button type="button" class="btn btn-main" id="btnStart">Start battle</button>
+                    </div>
+                </section>
+            </div>
+
+            <ul class="battle mt-6 flex flex-wrap gap-x-5 gap-y-2" aria-label="Board legend">
+                <li class="flex items-center gap-2"><span class="cell size-6 bg-water"></span>Unknown</li>
+                <li class="flex items-center gap-2"><span class="cell size-6 bg-water">•</span>Miss</li>
+                <li class="flex items-center gap-2"><span class="cell size-6 bg-buff"></span>Ship</li>
+                <li class="flex items-center gap-2"><span class="cell size-6 bg-hit text-white">×</span>Hit</li>
+                <li class="flex items-center gap-2"><span class="cell size-6 bg-ink text-white">×</span>Sunk</li>
+            </ul>
+        </main>
+
+        <section id="gamesPanel" class="mt-12" hidden>
+            <h2 class="text-xl font-semibold">Your games</h2>
+            <table class="mt-2 w-full text-left">
+                <thead class="border-b border-ink/30">
+                    <tr>
+                        <th class="p-2">No.</th>
+                        <th class="p-2">Status</th>
+                        <th class="p-2">Shots</th>
+                        <th class="p-2"></th>
+                    </tr>
+                </thead>
+                <tbody id="tbDataTable"></tbody>
+            </table>
+        </section>
+    </div>
+
+    <script src="js/jquery-4.1.0.min.js"></script>
+
+    <script>
+        const _tableName = "battleship";
+        const _boardSize = 10;
+        const _fleet = [
+            { type: "Carrier", size: 5 },
+            { type: "Battleship", size: 4 },
+            { type: "Cruiser", size: 3 },
+            { type: "Submarine", size: 3 },
+            { type: "Destroyer", size: 2 }
+        ];
+
+        let gameIndex = getGames().length - 1;
+        let editIndex = null;
+        let selectedType = null;
+        let selectedRow = null;
+        let selectedCol = null;
+        let isHorizontal = true;
+
+        loadData();
+
+        $('#btnNewGame').click(function () {
+            let games = getGames();
+            games.push(newGame());
+            saveGames(games);
+
+            openGame(games.length - 1);
+        })
+
+        $('#btnSave').click(function () {
+            let game = getCurrentGame();
+            let ship = newShip(selectedType, selectedRow, selectedCol, isHorizontal);
+
+            if (editIndex == null) {
+                game.playerShips.push(ship);
+            } else {
+                game.playerShips[editIndex] = ship;
+            }
+
+            saveGame(game);
+            clearShipForm();
+            loadData();
+        })
+
+        $('#btnCancelEdit').click(function () {
+            clearShipForm();
+            loadData();
+        })
+
+        $('#btnStart').click(function () {
+            startBattle(getCurrentGame());
+        })
+
+        $('#btnRandom').click(function () {
+            let game = getCurrentGame();
+            game.playerShips = placeShipsRandomly();
+            startBattle(game);
+        })
+
+        $('#btnRestart').click(function () {
+            let isRestart = confirm("Restart this game? All ships and shots will be cleared.");
+            if (!isRestart) {
+                return;
+            }
+
+            saveGame(newGame());
+            clearShipForm();
+            loadData();
+        })
+
+        $('#btnGiveUp').click(function () {
+            let isGiveUp = confirm("Give up this game? The enemy ships will be shown.");
+            if (!isGiveUp) {
+                return;
+            }
+
+            let game = getCurrentGame();
+            game.status = "Gave up";
+            game.message = "You gave up. The enemy board now shows where the ships were.";
+            saveGame(game);
+            loadData();
+        })
+
+        function loadData() {
+            loadGames();
+
+            let game = getCurrentGame();
+            $('#noGame').prop('hidden', game != null);
+            $('#gamePanel').prop('hidden', game == null);
+            if (game == null) {
+                return;
+            }
+
+            const isPlacing = game.status == "Placing";
+            const isPlaying = game.status == "Playing";
+            const isFinished = !isPlacing && !isPlaying;
+
+            $('.placing').prop('hidden', !isPlacing);
+            $('.battle').prop('hidden', isPlacing);
+            $('#btnGiveUp').prop('hidden', !isPlaying);
+
+            $('#gameTitle').text(`Game ${gameIndex + 1}: ${game.status}`);
+            $('#message').text(game.message);
+
+            const isWon = game.status == "Won";
+            const isLost = game.status == "Lost";
+            $('#result').prop('hidden', !isWon && !isLost);
+            $('#result').text(isWon ? "You win!" : "You lose!");
+            $('#result').toggleClass("bg-ink", isWon).toggleClass("bg-hit", isLost);
+
+            $('#enemyHint').text(`${shipsLeft(game.computerShips)} of 5 ships left. Shots used: ${game.playerShots.length}`);
+            $('#yourHint').text(`${shipsLeft(game.playerShips)} of 5 ships left`);
+
+            drawBoard('enemy', game.computerShips, game.playerShots, isFinished, isPlaying ? "fire" : null);
+            drawBoard('your', game.playerShips, game.computerShots, true, isPlacing ? "chooseCell" : null);
+
+            if (isPlacing) {
+                loadShips(game.playerShips);
+                showPreview();
+            }
+        }
+
+        function loadGames() {
+            let games = getGames();
+
+            $('#gamesPanel').prop('hidden', games.length == 0);
+            $('#tbDataTable').html("");
+
+            for (let i = 0; i < games.length; i++) {
+                const game = games[i];
+
+                let trRow = `
+                            <tr class="border-b border-ink/15 ${i == gameIndex ? 'bg-water/50' : ''}">
+                                <td class="p-2">${i + 1}</td>
+                                <td class="p-2">${game.status}</td>
+                                <td class="p-2">${game.playerShots.length}</td>
+                                <td class="p-2 text-right">
+                                    <button type="button" class="btn px-2 py-1" onclick="openGame(${i})">
+                                        Open
+                                    </button>
+                                    <button type="button" class="btn btn-danger px-2 py-1" onclick="deleteGame(${i})">
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>`;
+
+                $('#tbDataTable').append(trRow);
+            }
+        }
+
+        function loadShips(playerShips) {
+            const nextShip = _fleet.find(f => !playerShips.some(s => s.type == f.type));
+            if (selectedType == null && nextShip != null) {
+                selectedType = nextShip.type;
+            }
+
+            $('#btnSave').prop('hidden', selectedType == null);
+            $('#btnStart').prop('hidden', selectedType != null);
+            $('#btnCancelEdit').prop('hidden', editIndex == null);
+
+            $('#tbShips').html("");
+
+            for (let i = 0; i < _fleet.length; i++) {
+                const type = _fleet[i].type;
+                const isSelected = type == selectedType;
+                const index = playerShips.findIndex(s => s.type == type);
+
+                let buttons = "";
+                if (index != -1 && !isSelected) {
+                    buttons = `
+                                    <button type="button" class="btn px-2 py-1" onclick="editShip(${index})">
+                                        Edit
+                                    </button>
+                                    <button type="button" class="btn btn-danger px-2 py-1" onclick="deleteShip(${index})">
+                                        Delete
+                                    </button>`;
+                }
+
+                let trRow = `
+                            <tr class="h-14 border-y border-ink/15 ${isSelected ? 'bg-ink text-white' : ''}">
+                                <td class="px-3 font-medium">${type}</td>
+                                <td>${`<span class="mr-px inline-block size-4 bg-buff"></span>`.repeat(_fleet[i].size)}</td>
+                                <td class="px-3 text-right">${buttons}</td>
+                            </tr>`;
+
+                $('#tbShips').append(trRow);
+            }
+        }
+
+        function drawBoard(side, ships, shots, showShips, clickFunction) {
+            let html = `<div></div>`;
+            for (let c = 0; c < _boardSize; c++) {
+                html += `<div class="cell font-normal">${c}</div>`;
+            }
+
+            for (let r = 0; r < _boardSize; r++) {
+                html += `<div class="cell font-normal">${r}</div>`;
+
+                for (let c = 0; c < _boardSize; c++) {
+                    const ship = findShip(ships, r, c);
+                    const shotIndex = shots.findIndex(s => s.row == r && s.col == c);
+                    const isShot = shotIndex != -1;
+
+                    let color = "bg-water";
+                    let text = "";
+
+                    if (isShot && ship == null) {
+                        text = "•";
+                    } else if (isShot) {
+                        color = ship.hits == ship.size ? "bg-ink text-white" : "bg-hit text-white";
+                        text = "×";
+                    } else if (showShips && ship != null) {
+                        color = "bg-buff";
+                    }
+
+                    if (isShot && shotIndex == shots.length - 1) {
+                        color += " ring-2 ring-inset ring-ink";
+                    }
+
+                    const click = clickFunction != null && !isShot ? `onclick="${clickFunction}(${r}, ${c})"` : "disabled";
+
+                    html += `<button type="button" id="${side}-${r}-${c}" class="cell ${color} ${click != 'disabled' ? 'cell-open' : ''}"
+                                aria-label="Row ${r}, column ${c} ${text}" ${click}>${text}</button>`;
+                }
+            }
+
+            $(`#${side}Board`).html(html);
+        }
+
+        function getGames() {
+            let games = [];
+
+            let existingGames = localStorage.getItem(_tableName);
+            if (existingGames != null) {
+                games = JSON.parse(existingGames);
+            }
+
+            return games;
+        }
+
+        function saveGames(games) {
+            let jsonStr = JSON.stringify(games);
+            localStorage.setItem(_tableName, jsonStr);
+        }
+
+        function getCurrentGame() {
+            return getGames()[gameIndex];
+        }
+
+        function saveGame(game) {
+            let games = getGames();
+            games[gameIndex] = game;
+            saveGames(games);
+        }
+
+        function newGame() {
+            return {
+                status: "Placing",
+                message: "",
+                playerShips: [],
+                computerShips: placeShipsRandomly(),
+                playerShots: [],
+                computerShots: []
+            };
+        }
+
+        function openGame(index) {
+            gameIndex = index;
+            clearShipForm();
+            loadData();
+        }
+
+        function deleteGame(index) {
+            let isDelete = confirm("Are you sure you want to delete this game?");
+            if (!isDelete) {
+                return;
+            }
+
+            let games = getGames();
+            games.splice(index, 1);
+            saveGames(games);
+
+            openGame(games.length - 1);
+        }
+
+        function startBattle(game) {
+            game.status = "Playing";
+            game.message = "Choose a cell on the enemy board to fire.";
+            saveGame(game);
+            loadData();
+        }
+
+        function setDirection(isRight) {
+            isHorizontal = isRight;
+            $('#btnRight').attr('aria-pressed', isRight);
+            $('#btnDown').attr('aria-pressed', !isRight);
+            showPreview();
+        }
+
+        function chooseCell(row, col) {
+            selectedRow = row;
+            selectedCol = col;
+            showPreview();
+        }
+
+        function showPreview() {
+            $('#yourBoard button').removeClass("cell-ok cell-bad cell-start");
+            $('#btnSave').prop('disabled', true);
+
+            if (selectedType == null) {
+                $('#previewHint').text("All 5 ships are placed. You can start the battle.");
+                return;
+            }
+
+            if (selectedRow == null) {
+                $('#previewHint').text(`Click the cell where the ${selectedType} starts.`);
+                return;
+            }
+
+            const ship = newShip(selectedType, selectedRow, selectedCol, isHorizontal);
+            const otherShips = getCurrentGame().playerShips.filter((s, i) => i != editIndex);
+            const error = checkShip(ship, otherShips);
+
+            for (const cell of getCells(ship)) {
+                $(`#your-${cell.row}-${cell.col}`).addClass(error == null ? "cell-ok" : "cell-bad");
+            }
+            $(`#your-${selectedRow}-${selectedCol}`).addClass("cell-start");
+
+            $('#btnSave').prop('disabled', error != null);
+            $('#previewHint').text(error == null ? `The ${selectedType} fits here. Save it, or click another cell.` : error);
+        }
+
+        function editShip(index) {
+            let ship = getCurrentGame().playerShips[index];
+
+            editIndex = index;
+            selectedType = ship.type;
+            selectedRow = ship.row;
+            selectedCol = ship.col;
+            setDirection(ship.isHorizontal);
+            loadData();
+        }
+
+        function deleteShip(index) {
+            let isDelete = confirm("Are you sure you want to delete this ship?");
+            if (!isDelete) {
+                return;
+            }
+
+            let game = getCurrentGame();
+            game.playerShips.splice(index, 1);
+            saveGame(game);
+
+            clearShipForm();
+            loadData();
+        }
+
+        function clearShipForm() {
+            editIndex = null;
+            selectedType = null;
+            selectedRow = null;
+            selectedCol = null;
+        }
+
+        function fire(row, col) {
+            let game = getCurrentGame();
+
+            game.playerShots.push({ row: row, col: col });
+            game.message = "You " + applyShot(game.computerShips, row, col);
+
+            if (shipsLeft(game.computerShips) == 0) {
+                game.status = "Won";
+                game.message += " All enemy ships are gone.";
+            } else {
+                const target = chooseComputerTarget(game);
+                game.computerShots.push(target);
+                game.message += " Computer " + applyShot(game.playerShips, target.row, target.col);
+
+                if (shipsLeft(game.playerShips) == 0) {
+                    game.status = "Lost";
+                    game.message += " All your ships are gone.";
+                }
+            }
+
+            saveGame(game);
+            loadData();
+
+            if (game.status != "Playing") {
+                $('#result')[0].scrollIntoView({ block: "center" });
+            }
+        }
+
+        function applyShot(ships, row, col) {
+            const ship = findShip(ships, row, col);
+            if (ship == null) {
+                return "missed.";
+            }
+
+            ship.hits++;
+            return ship.hits == ship.size ? `sank the ${ship.type}!` : "hit a ship!";
+        }
+
+        function chooseComputerTarget(game) {
+            const openHits = game.computerShots.filter(s => {
+                const ship = findShip(game.playerShips, s.row, s.col);
+                return ship != null && ship.hits < ship.size;
+            });
+
+            let free = [];
+            let nearHits = [];
+
+            for (let r = 0; r < _boardSize; r++) {
+                for (let c = 0; c < _boardSize; c++) {
+                    if (game.computerShots.some(s => s.row == r && s.col == c)) {
+                        continue;
+                    }
+
+                    free.push({ row: r, col: c });
+                    if (openHits.some(h => Math.abs(h.row - r) + Math.abs(h.col - c) == 1)) {
+                        nearHits.push({ row: r, col: c });
+                    }
+                }
+            }
+
+            const targets = nearHits.length > 0 ? nearHits : free;
+            return targets[randomNumber(targets.length)];
+        }
+
+        function newShip(type, row, col, isHorizontal) {
+            const size = _fleet.find(f => f.type == type).size;
+            return { type: type, size: size, row: row, col: col, isHorizontal: isHorizontal, hits: 0 };
+        }
+
+        function getCells(ship) {
+            let cells = [];
+            for (let i = 0; i < ship.size; i++) {
+                cells.push({
+                    row: ship.isHorizontal ? ship.row : ship.row + i,
+                    col: ship.isHorizontal ? ship.col + i : ship.col
+                });
+            }
+            return cells;
+        }
+
+        function findShip(ships, row, col) {
+            return ships.find(s => getCells(s).some(c => c.row == row && c.col == col));
+        }
+
+        function shipsLeft(ships) {
+            return ships.filter(s => s.hits < s.size).length;
+        }
+
+        function checkShip(ship, otherShips) {
+            for (const cell of getCells(ship)) {
+                if (cell.row >= _boardSize || cell.col >= _boardSize) {
+                    return `The ${ship.type} does not fit here. It goes off the board.`;
+                }
+
+                const other = findShip(otherShips, cell.row, cell.col);
+                if (other != null) {
+                    return `The ${ship.type} does not fit here. It overlaps the ${other.type}.`;
+                }
+            }
+
+            return null;
+        }
+
+        function placeShipsRandomly() {
+            let ships = [];
+
+            for (let i = 0; i < _fleet.length; i++) {
+                let ship;
+                do {
+                    ship = newShip(_fleet[i].type, randomNumber(_boardSize), randomNumber(_boardSize), randomNumber(2) == 0);
+                } while (checkShip(ship, ships) != null);
+
+                ships.push(ship);
+            }
+
+            return ships;
+        }
+
+        function randomNumber(max) {
+            return Math.floor(Math.random() * max);
+        }
+    </script>
+</body>
+
+</html>
