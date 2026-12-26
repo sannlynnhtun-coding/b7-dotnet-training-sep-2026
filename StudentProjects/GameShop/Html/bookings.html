@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookings — GameShop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.hugeicons.com/font/icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #FFFFFF;
+            color: #111111;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-white text-[#111111] antialiased">
+    <div class="flex min-h-screen flex-col md:flex-row">
+        <aside id="sidebar" class="w-full shrink-0 border-b border-[#E5E7EB] bg-white transition-all md:w-60 md:border-r md:border-b-0">
+            <div class="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3.5">
+                <div class="sidebar-brand flex items-center gap-2 overflow-hidden">
+                    <a href="index.html" class="text-base font-semibold tracking-[-0.02em] text-[#111111]">GameShop</a>
+                    <span class="rounded-full border border-[#E5E7EB] px-2 py-0.5 text-[11px] font-medium text-[#6B7280]">local</span>
+                </div>
+                <button type="button" id="btnToggleSidebar" title="Toggle sidebar" aria-label="Toggle sidebar" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-sidebar-left-01 text-[16px]"></i>
+                </button>
+            </div>
+            <nav id="sidebarNav" class="flex flex-wrap gap-1 p-3 md:flex-col">
+                <a href="index.html" title="Overview" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-home-01 shrink-0 text-[16px]"></i><span class="nav-label">Overview</span>
+                </a>
+                <a href="console-categories.html" title="Categories" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-layers-01 shrink-0 text-[16px]"></i><span class="nav-label">Categories</span>
+                </a>
+                <a href="game-consoles.html" title="Consoles" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-game-controller-01 shrink-0 text-[16px]"></i><span class="nav-label">Consoles</span>
+                </a>
+                <a href="games.html" title="Games" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-cd shrink-0 text-[16px]"></i><span class="nav-label">Games</span>
+                </a>
+                <a href="customers.html" title="Customers" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-user-multiple shrink-0 text-[16px]"></i><span class="nav-label">Customers</span>
+                </a>
+                <a href="bookings.html" title="Bookings" class="sidebar-link flex items-center gap-2.5 rounded-[10px] bg-[#111111] px-3 py-2 text-[13px] font-medium text-white">
+                    <i class="hgi-stroke hgi-calendar-03 shrink-0 text-[16px]"></i><span class="nav-label">Bookings</span>
+                </a>
+                <a href="game-sessions.html" title="Sessions" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-clock-01 shrink-0 text-[16px]"></i><span class="nav-label">Sessions</span>
+                </a>
+                <a href="loyalty-points.html" title="Loyalty" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-award-01 shrink-0 text-[16px]"></i><span class="nav-label">Loyalty</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="min-w-0 flex-1 px-5 py-8 md:px-8">
+            <div class="mx-auto max-w-5xl">
+        <div class="mb-6">
+            <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Bookings</h1>
+            <p class="mt-1 text-sm text-[#4B5563]">Shop hours: 9:00 AM – 5:00 PM (same day). On create, deposit &ge; hourly rate sets Confirmed (otherwise Pending). On update, minimum deposit is hourly rate and status does not auto-flip.</p>
+        </div>
+
+        <div id="alertBox" class="mb-5 hidden rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-[13px] text-[#111111]"></div>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <!-- Form Card -->
+            <section class="h-fit rounded-2xl border border-[#E5E7EB] bg-white">
+                <div class="p-5">
+                    <h2 id="formTitle" class="text-[15px] font-semibold text-[#111111]">Create Booking</h2>
+                    <p id="rateHint" class="mt-1 text-[13px] text-[#4B5563]">Select a console to see hourly rate.</p>
+                </div>
+                <div class="space-y-4 border-t border-[#E5E7EB] p-5">
+                    <div>
+                        <label for="consoleId" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Console</label>
+                        <select id="consoleId" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
+                    </div>
+                    <div>
+                        <label for="customerId" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Customer</label>
+                        <select id="customerId" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
+                    </div>
+                    <div>
+                        <label for="startTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Start Time</label>
+                        <input type="text" id="startTime" placeholder="DD/MM/YYYY HH:mm" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                    </div>
+                    <div>
+                        <label for="endTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">End Time</label>
+                        <input type="text" id="endTime" placeholder="DD/MM/YYYY HH:mm" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                        <p class="mt-1 text-xs text-[#6B7280]">Format: DD/MM/YYYY HH:mm (e.g. 26/12/2026 09:00)</p>
+                    </div>
+                    <div class="flex items-center justify-between border-y border-[#E5E7EB] py-2.5 text-[13px]">
+                        <span class="text-[#6B7280]">Estimated total</span>
+                        <span id="estimateText" class="font-semibold tabular-nums text-[#111111]">—</span>
+                    </div>
+                    <div>
+                        <label for="depositAmount" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Deposit Amount (MMK)</label>
+                        <input type="number" id="depositAmount" min="0" step="100" value="0" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                    </div>
+                    <div id="statusWrap" class="hidden">
+                        <label for="bookingStatus" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Booking Status</label>
+                        <select id="bookingStatus" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]">
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button type="button" id="btnSave" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:opacity-90">Save Booking</button>
+                        <button type="button" id="btnCheckOverlap" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB]">Check Slot</button>
+                        <button type="button" id="btnCancel" class="hidden rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4B5563] hover:border-[#D1D5DB]">Cancel</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Table Card -->
+            <section class="rounded-2xl border border-[#E5E7EB] bg-white lg:col-span-2">
+                <div class="flex items-center justify-between p-5">
+                    <h2 class="text-[15px] font-semibold text-[#111111]">Bookings</h2>
+                    <span id="recordCount" class="rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#6B7280]">0 items</span>
+                </div>
+                <div class="overflow-x-auto border-t border-[#E5E7EB]">
+                    <table class="w-full border-collapse text-left">
+                        <thead>
+                            <tr class="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
+                                <th class="px-4 py-3">ID</th>
+                                <th class="px-4 py-3">Console / Customer</th>
+                                <th class="px-4 py-3">Schedule</th>
+                                <th class="px-4 py-3 text-right">Deposit / Total</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbDataTable" class="divide-y divide-[#E5E7EB] text-[13px]"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/jquery-4.1.0.min.js"></script>
+    <script>
+        const KEY_CATEGORIES = "gs_categories";
+        const KEY_CONSOLES = "gs_consoles";
+        const KEY_CUSTOMERS = "gs_customers";
+        const KEY_BOOKINGS = "gs_bookings";
+        const KEY_SESSIONS = "gs_sessions";
+        let editId = null;
+
+        function readList(key) {
+            let raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : [];
+        }
+
+        function writeList(key, list) {
+            localStorage.setItem(key, JSON.stringify(list));
+        }
+
+        function nextId(list) {
+            let max = 0;
+            for (let i = 0; i < list.length; i++) {
+                if (list[i].id > max) max = list[i].id;
+            }
+            return max + 1;
+        }
+
+        function showAlert(msg) {
+            $('#alertBox').text(msg).removeClass('hidden');
+        }
+
+        function clearAlert() {
+            $('#alertBox').addClass('hidden').text('');
+        }
+
+        function escapeHtml(str) {
+            return $('<div>').text(str == null ? '' : String(str)).html();
+        }
+
+        function round2(n) {
+            return Math.round(n * 100) / 100;
+        }
+
+        function getConsoleRate(consoleId) {
+            let consoles = readList(KEY_CONSOLES);
+            let cats = readList(KEY_CATEGORIES);
+            let con = consoles.find(function (c) { return c.id === consoleId; });
+            if (!con) return null;
+            let cat = cats.find(function (x) { return x.id === con.categoryId; });
+            return cat ? Number(cat.hourlyPrice) : null;
+        }
+
+        function isWithinBusinessHours(start, end) {
+            if (start.toDateString() !== end.toDateString()) return false;
+            let open = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 9, 0, 0, 0);
+            let close = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 17, 0, 0, 0);
+            return start >= open && end <= close;
+        }
+
+        function formatShort(dtStr) {
+            if (!dtStr) return '—';
+            let d = new Date(dtStr);
+            if (isNaN(d.getTime())) return dtStr;
+            let dd = String(d.getDate()).padStart(2, '0');
+            let mm = String(d.getMonth() + 1).padStart(2, '0');
+            let yyyy = d.getFullYear();
+            let h = d.getHours();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            let min = String(d.getMinutes()).padStart(2, '0');
+            return `${dd}/${mm}/${yyyy} ${String(h).padStart(2, '0')}:${min} ${ampm}`;
+        }
+
+        function formatInput(dtStr) {
+            if (!dtStr) return '';
+            let d = new Date(dtStr);
+            if (isNaN(d.getTime())) return '';
+            let dd = String(d.getDate()).padStart(2, '0');
+            let mm = String(d.getMonth() + 1).padStart(2, '0');
+            let yyyy = d.getFullYear();
+            let hh = String(d.getHours()).padStart(2, '0');
+            let min = String(d.getMinutes()).padStart(2, '0');
+            return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+        }
+
+        function parseDMY(str) {
+            if (!str) return null;
+            let m = str.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+            if (!m) return null;
+            let dd = parseInt(m[1], 10);
+            let mm = parseInt(m[2], 10);
+            let yyyy = parseInt(m[3], 10);
+            let hh = parseInt(m[4], 10);
+            let min = parseInt(m[5], 10);
+            let ampm = m[6] ? m[6].toUpperCase() : null;
+            if (ampm === 'PM' && hh < 12) hh += 12;
+            if (ampm === 'AM' && hh === 12) hh = 0;
+            if (mm < 1 || mm > 12 || dd < 1 || dd > 31 || hh > 23 || min > 59) return null;
+            let d = new Date(yyyy, mm - 1, dd, hh, min, 0, 0);
+            if (d.getFullYear() !== yyyy || d.getMonth() !== mm - 1 || d.getDate() !== dd) return null;
+            return d;
+        }
+
+        function toIsoLocal(d) {
+            let yyyy = d.getFullYear();
+            let mm = String(d.getMonth() + 1).padStart(2, '0');
+            let dd = String(d.getDate()).padStart(2, '0');
+            let hh = String(d.getHours()).padStart(2, '0');
+            let min = String(d.getMinutes()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+        }
+
+        function updateEstimate() {
+            let consoleId = Number($('#consoleId').val());
+            let rate = consoleId ? getConsoleRate(consoleId) : null;
+            if (rate !== null) {
+                $('#rateHint').text('Hourly rate: ' + rate.toLocaleString() + ' MMK/hr (min deposit on update: ' + rate.toLocaleString() + ' MMK).');
+            } else {
+                $('#rateHint').text('Select a console to see hourly rate.');
+            }
+
+            let s = parseDMY($('#startTime').val());
+            let e = parseDMY($('#endTime').val());
+            if (!rate || !s || !e) {
+                $('#estimateText').text('—');
+                return;
+            }
+            if (s >= e) {
+                $('#estimateText').text('Invalid interval');
+                return;
+            }
+            let hours = (e - s) / 3600000;
+            let total = round2(hours * rate);
+            $('#estimateText').text(round2(hours) + ' hr · ' + total.toLocaleString() + ' MMK');
+        }
+
+        function loadDropdowns() {
+            let consoles = readList(KEY_CONSOLES).filter(function (c) { return !c.isDeleted; });
+            let cats = readList(KEY_CATEGORIES);
+            let customers = readList(KEY_CUSTOMERS).filter(function (c) { return !c.isDeleted; });
+
+            $('#consoleId').html('<option value="">Select console...</option>');
+            for (let i = 0; i < consoles.length; i++) {
+                let c = consoles[i];
+                let cat = cats.find(function (x) { return x.id === c.categoryId; });
+                let rateText = cat ? Number(cat.hourlyPrice).toLocaleString() + ' MMK/hr' : '';
+                $('#consoleId').append(`<option value="${c.id}">${escapeHtml(c.consoleNumber)} — ${c.currentStatus} ${rateText ? '(' + rateText + ')' : ''}</option>`);
+            }
+
+            $('#customerId').html('<option value="">Select customer...</option>');
+            for (let i = 0; i < customers.length; i++) {
+                let cu = customers[i];
+                let label = cu.customerName || ('Customer #' + cu.id);
+                $('#customerId').append(`<option value="${cu.id}">#${cu.id} ${escapeHtml(label)}</option>`);
+            }
+        }
+
+        function statusBadge(status) {
+            if (status === 'Confirmed') {
+                return '<span class="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-2.5 py-0.5 text-xs font-medium text-white">Confirmed</span>';
+            }
+            if (status === 'Pending') {
+                return '<span class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium text-[#111111]"><span class="h-1.5 w-1.5 rounded-full bg-[#EAB308]"></span>Pending</span>';
+            }
+            return `<span class="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-0.5 text-xs font-medium text-[#6B7280]">${escapeHtml(status)}</span>`;
+        }
+
+        function resetForm() {
+            editId = null;
+            $('#consoleId').prop('disabled', false).val('');
+            $('#customerId').val('');
+            $('#startTime').val('');
+            $('#endTime').val('');
+            $('#depositAmount').val('0');
+            $('#bookingStatus').val('Pending');
+            $('#statusWrap').addClass('hidden');
+            $('#formTitle').text('Create Booking');
+            $('#btnSave').text('Save Booking');
+            $('#btnCancel').addClass('hidden');
+            updateEstimate();
+        }
+
+        function loadData() {
+            let bookings = readList(KEY_BOOKINGS).filter(function (b) { return !b.isDeleted; });
+            let consoles = readList(KEY_CONSOLES);
+            let customers = readList(KEY_CUSTOMERS);
+
+            $('#recordCount').text(bookings.length + (bookings.length === 1 ? ' item' : ' items'));
+            $('#tbDataTable').html('');
+
+            if (bookings.length === 0) {
+                $('#tbDataTable').append('<tr><td colspan="6" class="px-4 py-8 text-center text-[13px] text-[#6B7280]">No bookings yet. Create one on the left.</td></tr>');
+                return;
+            }
+
+            for (let i = 0; i < bookings.length; i++) {
+                let b = bookings[i];
+                let con = consoles.find(function (x) { return x.id === b.consoleId; });
+                let cu = customers.find(function (x) { return x.id === b.customerId; });
+                let isClosed = b.bookingStatus === 'Completed' || b.bookingStatus === 'Cancelled';
+                let row = `
+                    <tr class="hover:bg-[#F9FAFB]">
+                        <td class="px-4 py-3.5 tabular-nums text-[#6B7280]">#${b.id}</td>
+                        <td class="px-4 py-3.5">
+                            <div class="font-medium text-[#111111]">${escapeHtml(con ? con.consoleNumber : 'Console #' + b.consoleId)}</div>
+                            <div class="text-xs text-[#6B7280]">${escapeHtml(cu ? (cu.customerName || 'Customer #' + cu.id) : 'Customer #' + b.customerId)}</div>
+                        </td>
+                        <td class="px-4 py-3.5 tabular-nums text-xs text-[#4B5563]">
+                            <div>${formatShort(b.startTime)}</div>
+                            <div class="text-[#6B7280]">&rarr; ${formatShort(b.endTime)} (${round2(b.totalHours)} hr)</div>
+                        </td>
+                        <td class="px-4 py-3.5 text-right tabular-nums">
+                            <div class="font-medium text-[#111111]">${Number(b.depositAmount).toLocaleString()}</div>
+                            <div class="text-xs text-[#6B7280]">of ${Number(b.totalAmount).toLocaleString()} MMK</div>
+                        </td>
+                        <td class="px-4 py-3.5">${statusBadge(b.bookingStatus)}</td>
+                        <td class="px-4 py-3.5 text-right">
+                            <div class="inline-flex items-center overflow-hidden rounded-full border border-[#E5E7EB] bg-white">
+                                <button type="button" class="px-3 py-1 text-xs font-medium ${isClosed ? 'text-[#9CA3AF]' : 'text-[#111111] hover:bg-[#F9FAFB]'}" ${isClosed ? 'disabled' : ''} onclick="editItem(${b.id})">Edit</button>
+                                <span class="h-4 w-px bg-[#E5E7EB]"></span>
+                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111111]" onclick="deleteItem(${b.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>`;
+                $('#tbDataTable').append(row);
+            }
+        }
+
+        function findOverlaps(start, end, consoleId, excludeBookingId) {
+            let bookings = readList(KEY_BOOKINGS).filter(function (b) {
+                if (b.isDeleted) return false;
+                if (excludeBookingId !== null && b.id === excludeBookingId) return false;
+                if (consoleId !== null && b.consoleId !== consoleId) return false;
+                let st = b.bookingStatus.toLowerCase();
+                if (st === 'completed' || st === 'cancelled') return false;
+                return new Date(b.startTime) < end && new Date(b.endTime) > start;
+            });
+
+            let sessions = readList(KEY_SESSIONS).filter(function (s) {
+                if (s.isDeleted || !s.isActive) return false;
+                if (consoleId !== null && s.consoleId !== consoleId) return false;
+                if (excludeBookingId !== null && s.bookingId === excludeBookingId) return false;
+                return new Date(s.startTime) < end && new Date(s.endTime) > start;
+            });
+
+            return { bookings: bookings, sessions: sessions };
+        }
+
+        $('#btnCheckOverlap').click(function () {
+            clearAlert();
+            let s = parseDMY($('#startTime').val());
+            let e = parseDMY($('#endTime').val());
+            if (!s || !e) {
+                showAlert("Use DD/MM/YYYY HH:mm format for Start Time and End Time (e.g. 26/12/2026 09:00).");
+                return;
+            }
+            if (s >= e) {
+                showAlert("Invalid time interval.");
+                return;
+            }
+            let cVal = $('#consoleId').val();
+            let consoleId = cVal ? Number(cVal) : null;
+            let res = findOverlaps(s, e, consoleId, editId);
+            showAlert("Overlap check: " + res.bookings.length + " booking(s) and " + res.sessions.length + " active session(s) conflict with this time slot.");
+        });
+
+        $('#btnSave').click(function () {
+            clearAlert();
+            let consoleId = Number($('#consoleId').val());
+            let customerId = Number($('#customerId').val());
+            let sVal = $('#startTime').val();
+            let eVal = $('#endTime').val();
+            let depositRaw = Number($('#depositAmount').val());
+            let deposit = round2(depositRaw);
+
+            if (!customerId) {
+                showAlert("Please select a customer.");
+                return;
+            }
+            if (!sVal || !eVal) {
+                showAlert("Start time and end time must be defined.");
+                return;
+            }
+            let start = parseDMY(sVal);
+            let end = parseDMY(eVal);
+            if (!start || !end) {
+                showAlert("Use DD/MM/YYYY HH:mm format (e.g. 26/12/2026 09:00).");
+                return;
+            }
+            sVal = toIsoLocal(start);
+            eVal = toIsoLocal(end);
+            if (start >= end) {
+                showAlert("Invalid time interval.");
+                return;
+            }
+            if (!isWithinBusinessHours(start, end)) {
+                showAlert("Requested time interval should be inside business hour range 09:00 AM to 05:00 PM.");
+                return;
+            }
+
+            let list = readList(KEY_BOOKINGS);
+            let now = new Date().toISOString();
+
+            if (editId === null) {
+                let consoles = readList(KEY_CONSOLES);
+                let con = consoles.find(function (c) { return c.id === consoleId && !c.isDeleted; });
+                if (!con || con.currentStatus.toLowerCase() !== 'available') {
+                    showAlert("Selected console is not available.");
+                    return;
+                }
+                let rate = getConsoleRate(consoleId);
+                if (rate === null) {
+                    showAlert("Invalid console category.");
+                    return;
+                }
+
+                let overlaps = findOverlaps(start, end, consoleId, null);
+                if (overlaps.bookings.length > 0 || overlaps.sessions.length > 0) {
+                    showAlert("Time schedule conflict with " + overlaps.sessions.length + " session(s) and " + overlaps.bookings.length + " booking(s).");
+                    return;
+                }
+
+                let totalHours = (end - start) / 3600000;
+                if (round2(totalHours) > 99.99) {
+                    showAlert("Duration exceeds the supported 99.99 hours.");
+                    return;
+                }
+                let totalAmount = round2(totalHours * rate);
+                if (isNaN(depositRaw) || depositRaw < 0 || deposit > totalAmount) {
+                    showAlert("Deposit must be between 0 and " + totalAmount.toLocaleString() + " MMK.");
+                    return;
+                }
+
+                let status = deposit >= rate ? 'Confirmed' : 'Pending';
+                list.push({
+                    id: nextId(list),
+                    consoleId: consoleId,
+                    customerId: customerId,
+                    startTime: sVal,
+                    endTime: eVal,
+                    totalHours: round2(totalHours),
+                    totalAmount: totalAmount,
+                    depositAmount: deposit,
+                    bookingStatus: status,
+                    createdAt: now,
+                    updatedAt: now,
+                    isDeleted: false
+                });
+            } else {
+                let idx = list.findIndex(function (b) { return b.id === editId && !b.isDeleted; });
+                if (idx === -1) {
+                    showAlert("Booking not found.");
+                    return;
+                }
+                let target = list[idx];
+                if (target.bookingStatus === 'Completed' || target.bookingStatus === 'Cancelled') {
+                    showAlert("Booking is already " + target.bookingStatus.toLowerCase() + ".");
+                    return;
+                }
+
+                let rate = getConsoleRate(target.consoleId);
+                if (rate === null) {
+                    showAlert("Invalid console category.");
+                    return;
+                }
+
+                if (isNaN(depositRaw) || depositRaw < 0 || deposit < rate) {
+                    showAlert("Minimum deposit is " + rate.toLocaleString() + " MMK.");
+                    return;
+                }
+
+                let overlaps = findOverlaps(start, end, target.consoleId, target.id);
+                if (overlaps.bookings.length > 0 || overlaps.sessions.length > 0) {
+                    showAlert("Cannot update booking time. Conflict with " + overlaps.bookings.length + " booking(s) and " + overlaps.sessions.length + " session(s).");
+                    return;
+                }
+
+                let totalHours = (end - start) / 3600000;
+                if (round2(totalHours) > 99.99) {
+                    showAlert("Duration exceeds the supported 99.99 hours.");
+                    return;
+                }
+                let totalAmount = round2(totalHours * rate);
+                if (deposit > totalAmount) {
+                    showAlert("Deposit must be between zero and the total amount (" + totalAmount.toLocaleString() + " MMK).");
+                    return;
+                }
+
+                // Exact C# behavior: status does NOT auto-flip when deposit is raised.
+                target.customerId = customerId;
+                target.startTime = sVal;
+                target.endTime = eVal;
+                target.totalHours = round2(totalHours);
+                target.totalAmount = totalAmount;
+                target.depositAmount = deposit;
+                target.bookingStatus = $('#bookingStatus').val();
+                target.updatedAt = now;
+            }
+
+            writeList(KEY_BOOKINGS, list);
+            resetForm();
+            loadData();
+        });
+
+        $('#btnCancel').click(function () {
+            clearAlert();
+            resetForm();
+        });
+
+        $('#consoleId, #startTime, #endTime').on('change input', updateEstimate);
+
+        function editItem(id) {
+            clearAlert();
+            let list = readList(KEY_BOOKINGS);
+            let item = list.find(function (b) { return b.id === id && !b.isDeleted; });
+            if (!item) return;
+            if (item.bookingStatus === 'Completed' || item.bookingStatus === 'Cancelled') {
+                showAlert("Booking is already " + item.bookingStatus.toLowerCase() + ".");
+                return;
+            }
+
+            editId = item.id;
+            $('#consoleId').val(item.consoleId).prop('disabled', true);
+            $('#customerId').val(item.customerId);
+            $('#startTime').val(formatInput(item.startTime));
+            $('#endTime').val(formatInput(item.endTime));
+            $('#depositAmount').val(item.depositAmount);
+            $('#bookingStatus').val(item.bookingStatus);
+            $('#statusWrap').removeClass('hidden');
+            $('#formTitle').text('Edit Booking #' + item.id);
+            $('#btnSave').text('Update Booking');
+            $('#btnCancel').removeClass('hidden');
+            updateEstimate();
+        }
+
+        function deleteItem(id) {
+            clearAlert();
+            let list = readList(KEY_BOOKINGS);
+            let idx = list.findIndex(function (b) { return b.id === id && !b.isDeleted; });
+            if (idx === -1) return;
+
+            let sessions = readList(KEY_SESSIONS);
+            let hasSession = sessions.some(function (s) { return s.bookingId === id && !s.isDeleted; });
+            if (hasSession) {
+                showAlert("Booking #" + id + " has session records. Delete them first.");
+                return;
+            }
+
+            if (!confirm("Delete booking #" + id + "?")) return;
+            list[idx].isDeleted = true;
+            writeList(KEY_BOOKINGS, list);
+            if (editId === id) resetForm();
+            loadData();
+        }
+
+        loadDropdowns();
+        loadData();
+
+        function applySidebarState() {
+            let collapsed = localStorage.getItem('gs_sidebar_collapsed') === '1';
+            $('#sidebar').toggleClass('md:w-16', collapsed).toggleClass('md:w-60', !collapsed);
+            $('.sidebar-brand, .nav-label').toggleClass('md:hidden', collapsed);
+            $('.sidebar-link').toggleClass('md:justify-center md:px-0', collapsed);
+            $('#sidebar > div').first().toggleClass('md:justify-center md:px-0', collapsed);
+        }
+        $('#btnToggleSidebar').click(function () {
+            if (window.innerWidth < 768) {
+                $('#sidebarNav').toggleClass('hidden');
+                return;
+            }
+            let next = localStorage.getItem('gs_sidebar_collapsed') === '1' ? '0' : '1';
+            localStorage.setItem('gs_sidebar_collapsed', next);
+            applySidebarState();
+        });
+        applySidebarState();
+    </script>
+</body>
+
+</html>

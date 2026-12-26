@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameShop — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.hugeicons.com/font/icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #FFFFFF;
+            color: #111111;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-white text-[#111111] antialiased">
+    <div class="flex min-h-screen flex-col md:flex-row">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-full shrink-0 border-b border-[#E5E7EB] bg-white transition-all md:w-60 md:border-r md:border-b-0">
+            <div class="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3.5">
+                <div class="sidebar-brand flex items-center gap-2 overflow-hidden">
+                    <a href="index.html" class="text-base font-semibold tracking-[-0.02em] text-[#111111]">GameShop</a>
+                    <span class="rounded-full border border-[#E5E7EB] px-2 py-0.5 text-[11px] font-medium text-[#6B7280]">local</span>
+                </div>
+                <button type="button" id="btnToggleSidebar" title="Toggle sidebar" aria-label="Toggle sidebar" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-sidebar-left-01 text-[16px]"></i>
+                </button>
+            </div>
+            <nav id="sidebarNav" class="flex flex-wrap gap-1 p-3 md:flex-col">
+                <a href="index.html" title="Overview" class="sidebar-link flex items-center gap-2.5 rounded-[10px] bg-[#111111] px-3 py-2 text-[13px] font-medium text-white">
+                    <i class="hgi-stroke hgi-home-01 shrink-0 text-[16px]"></i><span class="nav-label">Overview</span>
+                </a>
+                <a href="console-categories.html" title="Categories" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-layers-01 shrink-0 text-[16px]"></i><span class="nav-label">Categories</span>
+                </a>
+                <a href="game-consoles.html" title="Consoles" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-game-controller-01 shrink-0 text-[16px]"></i><span class="nav-label">Consoles</span>
+                </a>
+                <a href="games.html" title="Games" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-cd shrink-0 text-[16px]"></i><span class="nav-label">Games</span>
+                </a>
+                <a href="customers.html" title="Customers" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-user-multiple shrink-0 text-[16px]"></i><span class="nav-label">Customers</span>
+                </a>
+                <a href="bookings.html" title="Bookings" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-calendar-03 shrink-0 text-[16px]"></i><span class="nav-label">Bookings</span>
+                </a>
+                <a href="game-sessions.html" title="Sessions" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-clock-01 shrink-0 text-[16px]"></i><span class="nav-label">Sessions</span>
+                </a>
+                <a href="loyalty-points.html" title="Loyalty" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-award-01 shrink-0 text-[16px]"></i><span class="nav-label">Loyalty</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="min-w-0 flex-1 px-5 py-8 md:px-8">
+            <div class="mx-auto max-w-5xl">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Shop Modules</h1>
+                <p class="mt-1 text-sm text-[#4B5563]">Open a page to manage records stored in your browser. Shop hours: 9:00 AM – 5:00 PM.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="btnResetDemo" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-1.5 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F9FAFB]">
+                    Clear All Data
+                </button>
+            </div>
+        </div>
+
+        <!-- Module Cards -->
+        <section id="moduleGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></section>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/jquery-4.1.0.min.js"></script>
+    <script>
+        const modules = [
+            {
+                title: "Console Categories",
+                description: "Manage console tiers and hourly pricing (minimum 5,000 MMK).",
+                href: "console-categories.html",
+                key: "gs_categories",
+                meta: "Catalog",
+                icon: "hgi-layers-01"
+            },
+            {
+                title: "Game Consoles",
+                description: "Auto-numbered stations by category with live Available / Taken status.",
+                href: "game-consoles.html",
+                key: "gs_consoles",
+                meta: "Catalog",
+                icon: "hgi-game-controller-01"
+            },
+            {
+                title: "Games",
+                description: "Track game titles, optional category links, total and available stock.",
+                href: "games.html",
+                key: "gs_games",
+                meta: "Catalog",
+                icon: "hgi-cd"
+            },
+            {
+                title: "Customers",
+                description: "Manage customer contacts and keep booking or session history intact.",
+                href: "customers.html",
+                key: "gs_customers",
+                meta: "People",
+                icon: "hgi-user-multiple"
+            },
+            {
+                title: "Bookings",
+                description: "Schedule 9 AM – 5 PM slots with overlap checks and deposit status rules.",
+                href: "bookings.html",
+                key: "gs_bookings",
+                meta: "Scheduling",
+                icon: "hgi-calendar-03"
+            },
+            {
+                title: "Game Sessions",
+                description: "Run walk-in or booking sessions with console and game stock updates.",
+                href: "game-sessions.html",
+                key: "gs_sessions",
+                meta: "Scheduling",
+                icon: "hgi-clock-01"
+            },
+            {
+                title: "Loyalty Points",
+                description: "Manage rewards, check customer balances, earn points, and claim rewards.",
+                href: "loyalty-points.html",
+                key: "gs_loyalty_rewards",
+                meta: "Rewards",
+                icon: "hgi-award-01"
+            }
+        ];
+
+        function getActiveCount(storageKey) {
+            let raw = localStorage.getItem(storageKey);
+            if (!raw) return 0;
+            try {
+                let items = JSON.parse(raw);
+                if (!Array.isArray(items)) return 0;
+                return items.filter(function (x) { return !x.isDeleted; }).length;
+            } catch {
+                return 0;
+            }
+        }
+
+        function renderModules() {
+            let counts = modules.map(function (m) { return getActiveCount(m.key); });
+            let maxCount = Math.max.apply(null, counts.concat([1]));
+
+            $('#moduleGrid').html("");
+
+            for (let i = 0; i < modules.length; i++) {
+                let mod = modules[i];
+                let count = counts[i];
+                let pct = count === 0 ? 0 : Math.max(6, Math.round((count / maxCount) * 100));
+                let isTop = count > 0 && count === maxCount;
+                let barColor = isTop ? "#EAB308" : "#9CA3AF";
+
+                let card = `
+                    <a href="${mod.href}" class="group flex flex-col rounded-2xl border border-[#E5E7EB] bg-white transition-colors hover:border-[#D1D5DB]">
+                        <div class="p-5">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-2">
+                                    <i class="hgi-stroke ${mod.icon} text-[16px] text-[#4B5563]"></i>
+                                    <h2 class="text-[15px] font-semibold text-[#111111]">${mod.title}</h2>
+                                </div>
+                                <span class="text-xs font-medium text-[#6B7280]">${mod.meta}</span>
+                            </div>
+                            <p class="mt-1.5 line-clamp-2 text-[13px] leading-[1.45] text-[#4B5563]">${mod.description}</p>
+                        </div>
+                        <div class="border-t border-[#E5E7EB] px-5 py-3.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-[#6B7280]">Active records</span>
+                                <span class="font-semibold tabular-nums text-[#111111]">${count}</span>
+                            </div>
+                            <div class="mt-2 h-[3px] w-full rounded-full bg-[#E5E7EB]">
+                                <div class="h-[3px] rounded-full" style="width: ${pct}%; background-color: ${barColor};"></div>
+                            </div>
+                        </div>
+                        <div class="mt-auto flex items-center justify-between border-t border-[#E5E7EB] px-5 py-3">
+                            <span class="text-xs text-[#6B7280]">${mod.href}</span>
+                            <span class="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-medium text-[#111111] group-hover:border-[#D1D5DB]">Open &rarr;</span>
+                        </div>
+                    </a>
+                `;
+                $('#moduleGrid').append(card);
+            }
+        }
+
+        $('#btnResetDemo').click(function () {
+            if (!confirm("Clear all GameShop localStorage data across all 7 modules?")) {
+                return;
+            }
+            const keys = [
+                "gs_categories",
+                "gs_consoles",
+                "gs_games",
+                "gs_customers",
+                "gs_bookings",
+                "gs_sessions",
+                "gs_loyalty_rewards",
+                "gs_loyalty_accounts",
+                "gs_loyalty_events"
+            ];
+            for (let i = 0; i < keys.length; i++) {
+                localStorage.removeItem(keys[i]);
+            }
+            renderModules();
+        });
+
+        renderModules();
+
+        function applySidebarState() {
+            let collapsed = localStorage.getItem('gs_sidebar_collapsed') === '1';
+            $('#sidebar').toggleClass('md:w-16', collapsed).toggleClass('md:w-60', !collapsed);
+            $('.sidebar-brand, .nav-label').toggleClass('md:hidden', collapsed);
+            $('.sidebar-link').toggleClass('md:justify-center md:px-0', collapsed);
+            $('#sidebar > div').first().toggleClass('md:justify-center md:px-0', collapsed);
+        }
+        $('#btnToggleSidebar').click(function () {
+            if (window.innerWidth < 768) {
+                $('#sidebarNav').toggleClass('hidden');
+                return;
+            }
+            let next = localStorage.getItem('gs_sidebar_collapsed') === '1' ? '0' : '1';
+            localStorage.setItem('gs_sidebar_collapsed', next);
+            applySidebarState();
+        });
+        applySidebarState();
+    </script>
+</body>
+
+</html>

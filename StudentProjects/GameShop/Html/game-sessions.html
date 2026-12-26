@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Sessions — GameShop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.hugeicons.com/font/icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #FFFFFF;
+            color: #111111;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-white text-[#111111] antialiased">
+    <div class="flex min-h-screen flex-col md:flex-row">
+        <aside id="sidebar" class="w-full shrink-0 border-b border-[#E5E7EB] bg-white transition-all md:w-60 md:border-r md:border-b-0">
+            <div class="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3.5">
+                <div class="sidebar-brand flex items-center gap-2 overflow-hidden">
+                    <a href="index.html" class="text-base font-semibold tracking-[-0.02em] text-[#111111]">GameShop</a>
+                    <span class="rounded-full border border-[#E5E7EB] px-2 py-0.5 text-[11px] font-medium text-[#6B7280]">local</span>
+                </div>
+                <button type="button" id="btnToggleSidebar" title="Toggle sidebar" aria-label="Toggle sidebar" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-sidebar-left-01 text-[16px]"></i>
+                </button>
+            </div>
+            <nav id="sidebarNav" class="flex flex-wrap gap-1 p-3 md:flex-col">
+                <a href="index.html" title="Overview" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-home-01 shrink-0 text-[16px]"></i><span class="nav-label">Overview</span>
+                </a>
+                <a href="console-categories.html" title="Categories" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-layers-01 shrink-0 text-[16px]"></i><span class="nav-label">Categories</span>
+                </a>
+                <a href="game-consoles.html" title="Consoles" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-game-controller-01 shrink-0 text-[16px]"></i><span class="nav-label">Consoles</span>
+                </a>
+                <a href="games.html" title="Games" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-cd shrink-0 text-[16px]"></i><span class="nav-label">Games</span>
+                </a>
+                <a href="customers.html" title="Customers" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-user-multiple shrink-0 text-[16px]"></i><span class="nav-label">Customers</span>
+                </a>
+                <a href="bookings.html" title="Bookings" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-calendar-03 shrink-0 text-[16px]"></i><span class="nav-label">Bookings</span>
+                </a>
+                <a href="game-sessions.html" title="Sessions" class="sidebar-link flex items-center gap-2.5 rounded-[10px] bg-[#111111] px-3 py-2 text-[13px] font-medium text-white">
+                    <i class="hgi-stroke hgi-clock-01 shrink-0 text-[16px]"></i><span class="nav-label">Sessions</span>
+                </a>
+                <a href="loyalty-points.html" title="Loyalty" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-award-01 shrink-0 text-[16px]"></i><span class="nav-label">Loyalty</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="min-w-0 flex-1 px-5 py-8 md:px-8">
+            <div class="mx-auto max-w-5xl">
+        <div class="mb-6">
+            <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Game Sessions</h1>
+            <p class="mt-1 text-sm text-[#4B5563]">Start a walk-in or convert a booking. Creating marks console Taken, deducts game stock, and awards loyalty points.</p>
+        </div>
+
+        <div id="alertBox" class="mb-5 hidden rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-[13px] text-[#111111]"></div>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <section class="h-fit rounded-2xl border border-[#E5E7EB] bg-white">
+                <div class="p-5">
+                    <h2 id="formTitle" class="text-[15px] font-semibold text-[#111111]">Start Session</h2>
+                    <p id="modeHint" class="mt-1 text-[13px] text-[#4B5563]">Leave Booking empty for a walk-in session.</p>
+                </div>
+                <div class="space-y-4 border-t border-[#E5E7EB] p-5">
+                    <div id="bookingWrap">
+                        <label for="bookingId" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Booking (optional)</label>
+                        <select id="bookingId" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
+                    </div>
+                    <div>
+                        <label for="consoleId" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Console</label>
+                        <select id="consoleId" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
+                    </div>
+                    <div>
+                        <label for="customerId" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Customer</label>
+                        <select id="customerId" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
+                    </div>
+                    <div>
+                        <label for="gameId" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Game (optional)</label>
+                        <select id="gameId" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
+                    </div>
+                    <div>
+                        <label for="startTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Start Time</label>
+                        <input type="text" id="startTime" placeholder="DD/MM/YYYY HH:mm" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                    </div>
+                    <div>
+                        <label for="endTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">End Time</label>
+                        <input type="text" id="endTime" placeholder="DD/MM/YYYY HH:mm" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                    </div>
+                    <div>
+                        <label for="paidAmount" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Paid Amount (MMK)</label>
+                        <input type="number" id="paidAmount" min="0" step="100" value="0" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                        <p id="paidHint" class="mt-1 text-xs text-[#6B7280]">Walk-in requires at least 1 hour rate.</p>
+                    </div>
+                    <div id="eventKeyWrap">
+                        <label for="eventKey" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Loyalty Event Key (optional)</label>
+                        <input type="text" id="eventKey" placeholder="e.g. session_play" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]">
+                    </div>
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="button" id="btnSave" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:opacity-90">Start Session</button>
+                        <button type="button" id="btnCancel" class="hidden rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4B5563] hover:border-[#D1D5DB]">Cancel</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="rounded-2xl border border-[#E5E7EB] bg-white lg:col-span-2">
+                <div class="flex items-center justify-between p-5">
+                    <h2 class="text-[15px] font-semibold text-[#111111]">Sessions</h2>
+                    <span id="recordCount" class="rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#6B7280]">0 items</span>
+                </div>
+                <div class="overflow-x-auto border-t border-[#E5E7EB]">
+                    <table class="w-full border-collapse text-left">
+                        <thead>
+                            <tr class="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
+                                <th class="px-4 py-3">ID</th>
+                                <th class="px-4 py-3">Console / Customer</th>
+                                <th class="px-4 py-3">Game</th>
+                                <th class="px-4 py-3">Time</th>
+                                <th class="px-4 py-3 text-right">Paid / Total</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbDataTable" class="divide-y divide-[#E5E7EB] text-[13px]"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/jquery-4.1.0.min.js"></script>
+    <script>
+        const KEY_CATEGORIES = "gs_categories";
+        const KEY_CONSOLES = "gs_consoles";
+        const KEY_GAMES = "gs_games";
+        const KEY_CUSTOMERS = "gs_customers";
+        const KEY_BOOKINGS = "gs_bookings";
+        const KEY_SESSIONS = "gs_sessions";
+        const KEY_ACCOUNTS = "gs_loyalty_accounts";
+        const KEY_EVENTS = "gs_loyalty_events";
+        let editId = null;
+
+        function readList(key) {
+            let raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : [];
+        }
+
+        function writeList(key, list) {
+            localStorage.setItem(key, JSON.stringify(list));
+        }
+
+        function nextId(list) {
+            let max = 0;
+            for (let i = 0; i < list.length; i++) {
+                if (list[i].id > max) max = list[i].id;
+            }
+            return max + 1;
+        }
+
+        function showAlert(msg) {
+            $('#alertBox').text(msg).removeClass('hidden');
+        }
+
+        function clearAlert() {
+            $('#alertBox').addClass('hidden').text('');
+        }
+
+        function escapeHtml(str) {
+            return $('<div>').text(str == null ? '' : String(str)).html();
+        }
+
+        function round2(n) {
+            return Math.round(n * 100) / 100;
+        }
+
+        function getConsoleRate(consoleId) {
+            let consoles = readList(KEY_CONSOLES);
+            let cats = readList(KEY_CATEGORIES);
+            let con = consoles.find(function (c) { return c.id === consoleId; });
+            if (!con) return null;
+            let cat = cats.find(function (x) { return x.id === con.categoryId; });
+            return cat ? Number(cat.hourlyPrice) : null;
+        }
+
+        function isWithinBusinessHours(start, end) {
+            if (start.toDateString() !== end.toDateString()) return false;
+            let open = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 9, 0, 0, 0);
+            let close = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 17, 0, 0, 0);
+            return start >= open && end <= close;
+        }
+
+        function formatShort(dtStr) {
+            if (!dtStr) return '—';
+            let d = new Date(dtStr);
+            if (isNaN(d.getTime())) return dtStr;
+            let dd = String(d.getDate()).padStart(2, '0');
+            let mm = String(d.getMonth() + 1).padStart(2, '0');
+            let yyyy = d.getFullYear();
+            let h = d.getHours();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            let min = String(d.getMinutes()).padStart(2, '0');
+            return `${dd}/${mm}/${yyyy} ${String(h).padStart(2, '0')}:${min} ${ampm}`;
+        }
+
+        function formatInput(dtStr) {
+            if (!dtStr) return '';
+            let d = new Date(dtStr);
+            if (isNaN(d.getTime())) return '';
+            let dd = String(d.getDate()).padStart(2, '0');
+            let mm = String(d.getMonth() + 1).padStart(2, '0');
+            let yyyy = d.getFullYear();
+            let hh = String(d.getHours()).padStart(2, '0');
+            let min = String(d.getMinutes()).padStart(2, '0');
+            return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+        }
+
+        function parseDMY(str) {
+            if (!str) return null;
+            let m = str.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+            if (!m) return null;
+            let dd = parseInt(m[1], 10);
+            let mm = parseInt(m[2], 10);
+            let yyyy = parseInt(m[3], 10);
+            let hh = parseInt(m[4], 10);
+            let min = parseInt(m[5], 10);
+            let ampm = m[6] ? m[6].toUpperCase() : null;
+            if (ampm === 'PM' && hh < 12) hh += 12;
+            if (ampm === 'AM' && hh === 12) hh = 0;
+            if (mm < 1 || mm > 12 || dd < 1 || dd > 31 || hh > 23 || min > 59) return null;
+            let d = new Date(yyyy, mm - 1, dd, hh, min, 0, 0);
+            if (d.getFullYear() !== yyyy || d.getMonth() !== mm - 1 || d.getDate() !== dd) return null;
+            return d;
+        }
+
+        function toIsoLocal(d) {
+            let yyyy = d.getFullYear();
+            let mm = String(d.getMonth() + 1).padStart(2, '0');
+            let dd = String(d.getDate()).padStart(2, '0');
+            let hh = String(d.getHours()).padStart(2, '0');
+            let min = String(d.getMinutes()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+        }
+
+        function awardSimulatedPoints(customerId, totalAmount, eventKey, sessionId) {
+            // Simple local simulation: 1 point per 1,000 MMK spent.
+            let pointsEarned = Math.floor(totalAmount / 1000);
+            if (pointsEarned <= 0) return "No loyalty points earned (amount below 1,000 MMK).";
+
+            let accounts = readList(KEY_ACCOUNTS);
+            let extId = "customer-" + customerId;
+            let acc = accounts.find(function (a) { return a.externalUserId === extId; });
+            if (!acc) {
+                let customers = readList(KEY_CUSTOMERS);
+                let cu = customers.find(function (c) { return c.id === customerId; });
+                acc = {
+                    accountId: "acc-" + customerId,
+                    externalUserId: extId,
+                    customerId: customerId,
+                    fullName: cu && cu.customerName ? cu.customerName : ("Customer #" + customerId),
+                    currentBalance: 0,
+                    lifetimePoints: 0
+                };
+                accounts.push(acc);
+            }
+            acc.currentBalance += pointsEarned;
+            acc.lifetimePoints += pointsEarned;
+            writeList(KEY_ACCOUNTS, accounts);
+
+            let events = readList(KEY_EVENTS);
+            events.push({
+                id: nextId(events),
+                customerId: customerId,
+                externalUserId: extId,
+                eventKey: eventKey || "game_session",
+                customerAmount: totalAmount,
+                pointsEarned: pointsEarned,
+                referenceId: "game-session-" + sessionId,
+                createdAt: new Date().toISOString()
+            });
+            writeList(KEY_EVENTS, events);
+
+            return "Points received: +" + pointsEarned + " (Total: " + acc.currentBalance + " points).";
+        }
+
+        function loadDropdowns() {
+            let bookings = readList(KEY_BOOKINGS).filter(function (b) {
+                return !b.isDeleted && b.bookingStatus !== 'Completed' && b.bookingStatus !== 'Cancelled';
+            });
+            let consoles = readList(KEY_CONSOLES).filter(function (c) { return !c.isDeleted; });
+            let customers = readList(KEY_CUSTOMERS).filter(function (c) { return !c.isDeleted; });
+            let games = readList(KEY_GAMES).filter(function (g) { return !g.isDeleted; });
+
+            $('#bookingId').html('<option value="">None (Walk-in)</option>');
+            for (let i = 0; i < bookings.length; i++) {
+                let b = bookings[i];
+                let con = consoles.find(function (c) { return c.id === b.consoleId; });
+                $('#bookingId').append(`<option value="${b.id}">Booking #${b.id} — ${escapeHtml(con ? con.consoleNumber : 'Console #' + b.consoleId)} (${b.bookingStatus})</option>`);
+            }
+
+            $('#consoleId').html('<option value="">Select console...</option>');
+            for (let i = 0; i < consoles.length; i++) {
+                let c = consoles[i];
+                $('#consoleId').append(`<option value="${c.id}">${escapeHtml(c.consoleNumber)} — ${c.currentStatus}</option>`);
+            }
+
+            $('#customerId').html('<option value="">Select customer...</option>');
+            for (let i = 0; i < customers.length; i++) {
+                let cu = customers[i];
+                $('#customerId').append(`<option value="${cu.id}">#${cu.id} ${escapeHtml(cu.customerName || 'Customer #' + cu.id)}</option>`);
+            }
+
+            $('#gameId').html('<option value="">None</option>');
+            for (let i = 0; i < games.length; i++) {
+                let g = games[i];
+                $('#gameId').append(`<option value="${g.id}">${escapeHtml(g.title)} (avail: ${g.availableStock})</option>`);
+            }
+        }
+
+        function resetForm() {
+            editId = null;
+            $('#bookingWrap').removeClass('hidden');
+            $('#eventKeyWrap').removeClass('hidden');
+            $('#bookingId').prop('disabled', false).val('');
+            $('#consoleId').prop('disabled', false).val('');
+            $('#customerId').val('');
+            $('#gameId').val('');
+            $('#startTime').val('');
+            $('#endTime').prop('disabled', false).val('');
+            $('#paidAmount').val('0');
+            $('#eventKey').val('');
+            $('#modeHint').text('Leave Booking empty for a walk-in session.');
+            $('#paidHint').text('Walk-in requires at least 1 hour rate.');
+            $('#formTitle').text('Start Session');
+            $('#btnSave').text('Start Session');
+            $('#btnCancel').addClass('hidden');
+            loadDropdowns();
+        }
+
+        $('#bookingId').change(function () {
+            let bId = Number($(this).val());
+            if (!bId) {
+                $('#endTime').prop('disabled', false);
+                $('#paidHint').text('Walk-in requires at least 1 hour rate.');
+                $('#modeHint').text('Leave Booking empty for a walk-in session.');
+                return;
+            }
+            let bookings = readList(KEY_BOOKINGS);
+            let b = bookings.find(function (x) { return x.id === bId && !x.isDeleted; });
+            if (!b) return;
+
+            let remaining = round2(b.totalAmount - b.depositAmount);
+            $('#consoleId').val(b.consoleId);
+            $('#customerId').val(b.customerId);
+            $('#startTime').val(formatInput(b.startTime));
+            $('#endTime').val(formatInput(b.endTime)).prop('disabled', true);
+            $('#paidAmount').val(remaining);
+            $('#paidHint').text('Remaining balance required: ' + remaining.toLocaleString() + ' MMK (deposit: ' + Number(b.depositAmount).toLocaleString() + ' MMK).');
+            $('#modeHint').text('Converting Booking #' + b.id + ' (EndTime locked).');
+        });
+
+        function loadData() {
+            let sessions = readList(KEY_SESSIONS).filter(function (s) { return !s.isDeleted; });
+            let consoles = readList(KEY_CONSOLES);
+            let customers = readList(KEY_CUSTOMERS);
+            let games = readList(KEY_GAMES);
+
+            $('#recordCount').text(sessions.length + (sessions.length === 1 ? ' item' : ' items'));
+            $('#tbDataTable').html('');
+
+            if (sessions.length === 0) {
+                $('#tbDataTable').append('<tr><td colspan="7" class="px-4 py-8 text-center text-[13px] text-[#6B7280]">No game sessions yet. Start one on the left.</td></tr>');
+                return;
+            }
+
+            for (let i = 0; i < sessions.length; i++) {
+                let s = sessions[i];
+                let con = consoles.find(function (x) { return x.id === s.consoleId; });
+                let cu = customers.find(function (x) { return x.id === s.customerId; });
+                let g = s.gameId ? games.find(function (x) { return x.id === s.gameId; }) : null;
+                let badge = s.isActive
+                    ? '<span class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium text-[#111111]"><span class="h-1.5 w-1.5 rounded-full bg-[#EAB308]"></span>Active</span>'
+                    : '<span class="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-0.5 text-xs font-medium text-[#6B7280]">Ended</span>';
+
+                let row = `
+                    <tr class="hover:bg-[#F9FAFB]">
+                        <td class="px-4 py-3.5 tabular-nums text-[#6B7280]">
+                            <div>#${s.id}</div>
+                            ${s.bookingId ? '<div class="text-[11px]">B#' + s.bookingId + '</div>' : ''}
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <div class="font-medium text-[#111111]">${escapeHtml(con ? con.consoleNumber : 'Console #' + s.consoleId)}</div>
+                            <div class="text-xs text-[#6B7280]">${escapeHtml(cu ? (cu.customerName || 'Customer #' + cu.id) : 'Customer #' + s.customerId)}</div>
+                        </td>
+                        <td class="px-4 py-3.5 text-[#4B5563]">${escapeHtml(g ? g.title : '—')}</td>
+                        <td class="px-4 py-3.5 tabular-nums text-xs text-[#4B5563]">
+                            <div>${formatShort(s.startTime)}</div>
+                            <div class="text-[#6B7280]">&rarr; ${formatShort(s.endTime)} (${round2(s.totalHours)} hr)</div>
+                        </td>
+                        <td class="px-4 py-3.5 text-right tabular-nums">
+                            <div class="font-medium text-[#111111]">${Number(s.paidAmount).toLocaleString()}</div>
+                            <div class="text-xs text-[#6B7280]">of ${Number(s.totalAmount).toLocaleString()} MMK</div>
+                        </td>
+                        <td class="px-4 py-3.5">${badge}</td>
+                        <td class="px-4 py-3.5 text-right">
+                            <div class="inline-flex items-center overflow-hidden rounded-full border border-[#E5E7EB] bg-white">
+                                <button type="button" class="px-2.5 py-1 text-xs font-medium text-[#111111] hover:bg-[#F9FAFB]" onclick="editItem(${s.id})">Edit</button>
+                                <span class="h-4 w-px bg-[#E5E7EB]"></span>
+                                ${s.isActive ? `<button type="button" class="px-2.5 py-1 text-xs font-medium text-[#111111] hover:bg-[#F9FAFB]" onclick="endSession(${s.id})">End</button><span class="h-4 w-px bg-[#E5E7EB]"></span>` : ''}
+                                <button type="button" class="px-2.5 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111111]" onclick="deleteItem(${s.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>`;
+                $('#tbDataTable').append(row);
+            }
+        }
+
+        $('#btnSave').click(function () {
+            clearAlert();
+            let consoles = readList(KEY_CONSOLES);
+            let games = readList(KEY_GAMES);
+            let bookings = readList(KEY_BOOKINGS);
+            let sessions = readList(KEY_SESSIONS);
+
+            let customerId = Number($('#customerId').val());
+            let gameVal = $('#gameId').val();
+            let gameId = gameVal ? Number(gameVal) : null;
+            let sVal = $('#startTime').val();
+            let eVal = $('#endTime').val();
+            let paidRaw = Number($('#paidAmount').val());
+            let paid = round2(paidRaw);
+            let now = new Date().toISOString();
+
+            if (!customerId) {
+                showAlert("CustomerId is required.");
+                return;
+            }
+            if (!sVal || !eVal) {
+                showAlert("Time interval must be defined.");
+                return;
+            }
+            if (isNaN(paidRaw) || paidRaw < 0) {
+                showAlert("Paid amount cannot be negative.");
+                return;
+            }
+
+            if (editId === null) {
+                let consoleId = Number($('#consoleId').val());
+                let bVal = $('#bookingId').val();
+                let bookingId = bVal ? Number(bVal) : null;
+
+                let con = consoles.find(function (c) { return c.id === consoleId && !c.isDeleted; });
+                if (!con || con.currentStatus.toLowerCase() !== 'available') {
+                    showAlert("Selected console is currently unavailable.");
+                    return;
+                }
+
+                let start = parseDMY(sVal);
+                let end = parseDMY(eVal);
+                if (!start || !end) {
+                    showAlert("Use DD/MM/YYYY HH:mm format (e.g. 26/12/2026 09:00).");
+                    return;
+                }
+                sVal = toIsoLocal(start);
+                eVal = toIsoLocal(end);
+                if (start >= end) {
+                    showAlert("EndTime should not come first.");
+                    return;
+                }
+
+                let reqGame = null;
+                if (gameId !== null) {
+                    reqGame = games.find(function (g) { return g.id === gameId && !g.isDeleted; });
+                    if (!reqGame) {
+                        showAlert("Game is not found.");
+                        return;
+                    }
+                    if (reqGame.availableStock <= 0) {
+                        showAlert("Game is currently out of stock.");
+                        return;
+                    }
+                }
+
+                let rate = getConsoleRate(consoleId);
+                let totalAmount = 0;
+                let finalPaid = paid;
+                let reqBooking = null;
+
+                if (bookingId !== null) {
+                    reqBooking = bookings.find(function (b) {
+                        return b.id === bookingId && !b.isDeleted && b.bookingStatus !== 'Cancelled' && b.bookingStatus !== 'Completed';
+                    });
+                    if (!reqBooking) {
+                        showAlert("Booking doesn't exist or is already cancelled/completed.");
+                        return;
+                    }
+                    if (reqBooking.consoleId !== consoleId) {
+                        showAlert("Booking didn't register this console.");
+                        return;
+                    }
+                    if (reqBooking.customerId !== customerId) {
+                        showAlert("Booking belongs to a different customer.");
+                        return;
+                    }
+                    let bStart = new Date(reqBooking.startTime);
+                    let bEnd = new Date(reqBooking.endTime);
+                    if (bStart - start > 5 * 60 * 1000) {
+                        showAlert("Current session startTime is more than 5 minutes earlier than booked startTime.");
+                        return;
+                    }
+                    if (start >= bEnd) {
+                        showAlert("This booking session is already expired.");
+                        return;
+                    }
+                    let totalPaid = round2(paid + Number(reqBooking.depositAmount));
+                    if (totalPaid < Number(reqBooking.totalAmount)) {
+                        showAlert("Insufficient amount. Required remaining: " + round2(reqBooking.totalAmount - totalPaid).toLocaleString() + " MMK.");
+                        return;
+                    }
+                    if (totalPaid > Number(reqBooking.totalAmount)) {
+                        showAlert("Exceeded amount by " + round2(totalPaid - reqBooking.totalAmount).toLocaleString() + " MMK.");
+                        return;
+                    }
+                    end = bEnd;
+                    eVal = reqBooking.endTime;
+                    totalAmount = Number(reqBooking.totalAmount);
+                    finalPaid = totalPaid;
+                } else {
+                    if (paid < rate) {
+                        showAlert("Insufficient amount. Walk-in requires at least " + rate.toLocaleString() + " MMK.");
+                        return;
+                    }
+                }
+
+                if (!isWithinBusinessHours(start, end)) {
+                    showAlert("Requested time interval should be inside business hour range 09:00 AM to 05:00 PM.");
+                    return;
+                }
+
+                let overlapBooking = bookings.some(function (b) {
+                    if (b.isDeleted || b.consoleId !== consoleId) return false;
+                    if (bookingId !== null && b.id === bookingId) return false;
+                    if (b.bookingStatus === 'Completed' || b.bookingStatus === 'Cancelled') return false;
+                    return new Date(b.startTime) < end && new Date(b.endTime) > start;
+                });
+                let overlapSession = sessions.some(function (s) {
+                    if (s.isDeleted || !s.isActive || s.consoleId !== consoleId) return false;
+                    return new Date(s.startTime) < end && new Date(s.endTime) > start;
+                });
+                if (overlapBooking || overlapSession) {
+                    showAlert("Cannot create session due to conflict with bookings or sessions.");
+                    return;
+                }
+
+                let totalHours = (end - start) / 3600000;
+                if (round2(totalHours) > 99.99) {
+                    showAlert("Duration exceeds the supported 99.99 hours.");
+                    return;
+                }
+                if (bookingId === null) {
+                    totalAmount = round2(totalHours * rate);
+                }
+
+                con.currentStatus = 'Taken';
+                if (reqGame) reqGame.availableStock--;
+                if (reqBooking) {
+                    reqBooking.bookingStatus = 'Completed';
+                    reqBooking.updatedAt = now;
+                }
+
+                let newSessionId = nextId(sessions);
+                sessions.push({
+                    id: newSessionId,
+                    bookingId: bookingId,
+                    customerId: customerId,
+                    consoleId: consoleId,
+                    gameId: gameId,
+                    startTime: sVal,
+                    endTime: eVal,
+                    totalHours: round2(totalHours),
+                    totalAmount: totalAmount,
+                    paidAmount: finalPaid,
+                    isActive: true,
+                    isDeleted: false,
+                    createdAt: now,
+                    updatedAt: now
+                });
+
+                writeList(KEY_CONSOLES, consoles);
+                writeList(KEY_GAMES, games);
+                writeList(KEY_BOOKINGS, bookings);
+                writeList(KEY_SESSIONS, sessions);
+
+                let msg = awardSimulatedPoints(customerId, totalAmount, $('#eventKey').val().trim(), newSessionId);
+                showAlert("Session #" + newSessionId + " started. " + msg);
+            } else {
+                let idx = sessions.findIndex(function (s) { return s.id === editId && !s.isDeleted; });
+                if (idx === -1) {
+                    showAlert("Game session not found.");
+                    return;
+                }
+                let target = sessions[idx];
+                let start = parseDMY(sVal);
+                let end = parseDMY(eVal);
+                if (!start || !end) {
+                    showAlert("Use DD/MM/YYYY HH:mm format (e.g. 26/12/2026 09:00).");
+                    return;
+                }
+                sVal = toIsoLocal(start);
+                eVal = toIsoLocal(end);
+                if (start >= end) {
+                    showAlert("EndTime should not come first.");
+                    return;
+                }
+                if (!isWithinBusinessHours(start, end)) {
+                    showAlert("Requested time interval should be inside business hour range 09:00 AM to 05:00 PM.");
+                    return;
+                }
+
+                let overlapBooking = bookings.some(function (b) {
+                    if (b.isDeleted || b.consoleId !== target.consoleId) return false;
+                    if (b.bookingStatus === 'Completed' || b.bookingStatus === 'Cancelled') return false;
+                    return new Date(b.startTime) < end && new Date(b.endTime) > start;
+                });
+                let overlapSession = sessions.some(function (s) {
+                    if (s.isDeleted || !s.isActive || s.id === target.id || s.consoleId !== target.consoleId) return false;
+                    return new Date(s.startTime) < end && new Date(s.endTime) > start;
+                });
+                if (overlapBooking || overlapSession) {
+                    showAlert("Cannot update session time. Conflict with bookings or sessions.");
+                    return;
+                }
+
+                // Swap game stock if changed while active.
+                if (gameId !== target.gameId) {
+                    if (target.isActive) {
+                        if (gameId !== null) {
+                            let newGame = games.find(function (g) { return g.id === gameId && !g.isDeleted; });
+                            if (!newGame) {
+                                showAlert("Game is not found.");
+                                return;
+                            }
+                            if (newGame.availableStock <= 0) {
+                                showAlert("'" + newGame.title + "' is currently out of stock.");
+                                return;
+                            }
+                            newGame.availableStock--;
+                        }
+                        if (target.gameId !== null) {
+                            let oldGame = games.find(function (g) { return g.id === target.gameId; });
+                            if (oldGame && oldGame.availableStock < oldGame.totalStock) {
+                                oldGame.availableStock++;
+                            }
+                        }
+                    }
+                    target.gameId = gameId;
+                }
+
+                let rate = getConsoleRate(target.consoleId);
+                let totalHours = (end - start) / 3600000;
+                target.customerId = customerId;
+                target.startTime = sVal;
+                target.endTime = eVal;
+                target.totalHours = round2(totalHours);
+                target.totalAmount = round2(totalHours * rate);
+                target.paidAmount = paid;
+                target.updatedAt = now;
+
+                writeList(KEY_GAMES, games);
+                writeList(KEY_SESSIONS, sessions);
+                showAlert("Session #" + target.id + " updated.");
+            }
+
+            resetForm();
+            loadData();
+        });
+
+        $('#btnCancel').click(function () {
+            clearAlert();
+            resetForm();
+        });
+
+        function editItem(id) {
+            clearAlert();
+            let sessions = readList(KEY_SESSIONS);
+            let s = sessions.find(function (x) { return x.id === id && !x.isDeleted; });
+            if (!s) return;
+
+            editId = s.id;
+            $('#bookingWrap').addClass('hidden');
+            $('#eventKeyWrap').addClass('hidden');
+            $('#consoleId').val(s.consoleId).prop('disabled', true);
+            $('#customerId').val(s.customerId);
+            $('#gameId').val(s.gameId === null ? '' : s.gameId);
+            $('#startTime').val(formatInput(s.startTime));
+            $('#endTime').prop('disabled', false).val(formatInput(s.endTime));
+            $('#paidAmount').val(s.paidAmount);
+            $('#modeHint').text('Editing Session #' + s.id + '. Swapping game adjusts stock automatically.');
+            $('#paidHint').text('Edit total paid amount.');
+            $('#formTitle').text('Edit Session #' + s.id);
+            $('#btnSave').text('Update Session');
+            $('#btnCancel').removeClass('hidden');
+        }
+
+        function endSession(id) {
+            clearAlert();
+            if (!confirm("End session #" + id + "? Console returns to Available and game stock is restored.")) return;
+            let sessions = readList(KEY_SESSIONS);
+            let consoles = readList(KEY_CONSOLES);
+            let games = readList(KEY_GAMES);
+            let s = sessions.find(function (x) { return x.id === id && !x.isDeleted; });
+            if (!s || !s.isActive) return;
+
+            s.isActive = false;
+            s.updatedAt = new Date().toISOString();
+
+            let con = consoles.find(function (c) { return c.id === s.consoleId; });
+            if (con && con.currentStatus.toLowerCase() === 'taken') {
+                con.currentStatus = 'Available';
+            }
+            if (s.gameId !== null) {
+                let g = games.find(function (x) { return x.id === s.gameId; });
+                if (g && g.availableStock < g.totalStock) g.availableStock++;
+            }
+
+            writeList(KEY_SESSIONS, sessions);
+            writeList(KEY_CONSOLES, consoles);
+            writeList(KEY_GAMES, games);
+            loadDropdowns();
+            loadData();
+        }
+
+        function deleteItem(id) {
+            clearAlert();
+            if (!confirm("Delete session #" + id + "?")) return;
+            let sessions = readList(KEY_SESSIONS);
+            let consoles = readList(KEY_CONSOLES);
+            let games = readList(KEY_GAMES);
+            let s = sessions.find(function (x) { return x.id === id && !x.isDeleted; });
+            if (!s) return;
+
+            if (s.isActive) {
+                let con = consoles.find(function (c) { return c.id === s.consoleId; });
+                if (con && con.currentStatus.toLowerCase() === 'taken') {
+                    con.currentStatus = 'Available';
+                }
+                if (s.gameId !== null) {
+                    let g = games.find(function (x) { return x.id === s.gameId; });
+                    if (g && g.availableStock < g.totalStock) g.availableStock++;
+                }
+            }
+
+            s.isActive = false;
+            s.isDeleted = true;
+            s.updatedAt = new Date().toISOString();
+            writeList(KEY_SESSIONS, sessions);
+            writeList(KEY_CONSOLES, consoles);
+            writeList(KEY_GAMES, games);
+            if (editId === id) resetForm();
+            loadDropdowns();
+            loadData();
+        }
+
+        loadDropdowns();
+        loadData();
+
+        function applySidebarState() {
+            let collapsed = localStorage.getItem('gs_sidebar_collapsed') === '1';
+            $('#sidebar').toggleClass('md:w-16', collapsed).toggleClass('md:w-60', !collapsed);
+            $('.sidebar-brand, .nav-label').toggleClass('md:hidden', collapsed);
+            $('.sidebar-link').toggleClass('md:justify-center md:px-0', collapsed);
+            $('#sidebar > div').first().toggleClass('md:justify-center md:px-0', collapsed);
+        }
+        $('#btnToggleSidebar').click(function () {
+            if (window.innerWidth < 768) {
+                $('#sidebarNav').toggleClass('hidden');
+                return;
+            }
+            let next = localStorage.getItem('gs_sidebar_collapsed') === '1' ? '0' : '1';
+            localStorage.setItem('gs_sidebar_collapsed', next);
+            applySidebarState();
+        });
+        applySidebarState();
+    </script>
+</body>
+
+</html>

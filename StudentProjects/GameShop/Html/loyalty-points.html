@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loyalty Points — GameShop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.hugeicons.com/font/icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #FFFFFF;
+            color: #111111;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-white text-[#111111] antialiased">
+    <div class="flex min-h-screen flex-col md:flex-row">
+        <aside id="sidebar" class="w-full shrink-0 border-b border-[#E5E7EB] bg-white transition-all md:w-60 md:border-r md:border-b-0">
+            <div class="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3.5">
+                <div class="sidebar-brand flex items-center gap-2 overflow-hidden">
+                    <a href="index.html" class="text-base font-semibold tracking-[-0.02em] text-[#111111]">GameShop</a>
+                    <span class="rounded-full border border-[#E5E7EB] px-2 py-0.5 text-[11px] font-medium text-[#6B7280]">local</span>
+                </div>
+                <button type="button" id="btnToggleSidebar" title="Toggle sidebar" aria-label="Toggle sidebar" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-sidebar-left-01 text-[16px]"></i>
+                </button>
+            </div>
+            <nav id="sidebarNav" class="flex flex-wrap gap-1 p-3 md:flex-col">
+                <a href="index.html" title="Overview" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-home-01 shrink-0 text-[16px]"></i><span class="nav-label">Overview</span>
+                </a>
+                <a href="console-categories.html" title="Categories" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-layers-01 shrink-0 text-[16px]"></i><span class="nav-label">Categories</span>
+                </a>
+                <a href="game-consoles.html" title="Consoles" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-game-controller-01 shrink-0 text-[16px]"></i><span class="nav-label">Consoles</span>
+                </a>
+                <a href="games.html" title="Games" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-cd shrink-0 text-[16px]"></i><span class="nav-label">Games</span>
+                </a>
+                <a href="customers.html" title="Customers" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-user-multiple shrink-0 text-[16px]"></i><span class="nav-label">Customers</span>
+                </a>
+                <a href="bookings.html" title="Bookings" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-calendar-03 shrink-0 text-[16px]"></i><span class="nav-label">Bookings</span>
+                </a>
+                <a href="game-sessions.html" title="Sessions" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-clock-01 shrink-0 text-[16px]"></i><span class="nav-label">Sessions</span>
+                </a>
+                <a href="loyalty-points.html" title="Loyalty" class="sidebar-link flex items-center gap-2.5 rounded-[10px] bg-[#111111] px-3 py-2 text-[13px] font-medium text-white">
+                    <i class="hgi-stroke hgi-award-01 shrink-0 text-[16px]"></i><span class="nav-label">Loyalty</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="min-w-0 flex-1 px-5 py-8 md:px-8">
+            <div class="mx-auto max-w-5xl">
+        <div class="mb-6">
+            <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Loyalty Points</h1>
+            <p class="mt-1 text-sm text-[#4B5563]">Simulated locally (1 pt per 1,000 MMK spent). Manage rewards, check customer balances, process events, and claim rewards.</p>
+        </div>
+
+        <div id="alertBox" class="mb-5 hidden rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-[13px] text-[#111111]"></div>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <!-- Left Column: Rewards Form & Event Form -->
+            <div class="space-y-6">
+                <section class="rounded-2xl border border-[#E5E7EB] bg-white">
+                    <div class="p-5">
+                        <h2 id="rewardFormTitle" class="text-[15px] font-semibold text-[#111111]">Add Reward</h2>
+                    </div>
+                    <div class="space-y-3.5 border-t border-[#E5E7EB] p-5">
+                        <div>
+                            <label for="rewardName" class="mb-1 block text-[13px] font-medium text-[#111111]">Name</label>
+                            <input type="text" id="rewardName" placeholder="e.g. 1 Free Hour" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]">
+                        </div>
+                        <div>
+                            <label for="rewardDesc" class="mb-1 block text-[13px] font-medium text-[#111111]">Description</label>
+                            <input type="text" id="rewardDesc" placeholder="Redeem for any standard console" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="pointCost" class="mb-1 block text-[13px] font-medium text-[#111111]">Point Cost</label>
+                                <input type="number" id="pointCost" min="1" step="1" placeholder="10" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                            </div>
+                            <div>
+                                <label for="stockQuantity" class="mb-1 block text-[13px] font-medium text-[#111111]">Stock</label>
+                                <input type="number" id="stockQuantity" min="0" step="1" placeholder="20" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                            </div>
+                        </div>
+                        <label class="flex items-center gap-2 text-[13px] text-[#4B5563]">
+                            <input type="checkbox" id="isActive" checked class="h-4 w-4 accent-[#111111]">
+                            Active reward
+                        </label>
+                        <div class="flex items-center gap-2 pt-1">
+                            <button type="button" id="btnSaveReward" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:opacity-90">Save Reward</button>
+                            <button type="button" id="btnCancelReward" class="hidden rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4B5563] hover:border-[#D1D5DB]">Cancel</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rounded-2xl border border-[#E5E7EB] bg-white">
+                    <div class="p-5">
+                        <h2 class="text-[15px] font-semibold text-[#111111]">Process Event / Claim</h2>
+                        <p class="mt-1 text-[13px] text-[#4B5563]">Look up a customer to award points or claim a reward.</p>
+                    </div>
+                    <div class="space-y-3.5 border-t border-[#E5E7EB] p-5">
+                        <div>
+                            <label for="customerId" class="mb-1 block text-[13px] font-medium text-[#111111]">Customer</label>
+                            <select id="customerId" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
+                        </div>
+                        <div id="accountBox" class="flex items-center justify-between border-y border-[#E5E7EB] py-2.5 text-[13px]">
+                            <span class="text-[#6B7280]">Balance / Lifetime</span>
+                            <span id="accountSummary" class="font-semibold tabular-nums text-[#111111]">—</span>
+                        </div>
+                        <div>
+                            <label for="eventKey" class="mb-1 block text-[13px] font-medium text-[#111111]">Event Key</label>
+                            <input type="text" id="eventKey" placeholder="e.g. bonus_visit" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]">
+                        </div>
+                        <div>
+                            <label for="eventAmount" class="mb-1 block text-[13px] font-medium text-[#111111]">Amount (MMK)</label>
+                            <input type="number" id="eventAmount" min="0" step="500" placeholder="5000" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                        </div>
+                        <button type="button" id="btnProcessEvent" class="w-full rounded-full bg-[#111111] px-4 py-2 text-[13px] font-medium text-white hover:opacity-90">Award Points</button>
+                        <div class="border-t border-[#E5E7EB] pt-3.5">
+                            <label for="claimRewardId" class="mb-1 block text-[13px] font-medium text-[#111111]">Reward to Claim</label>
+                            <select id="claimRewardId" class="mb-2.5 w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
+                            <button type="button" id="btnClaimReward" class="w-full rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F9FAFB]">Claim Reward</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Rewards & Events Tables -->
+            <div class="space-y-6 lg:col-span-2">
+                <section class="rounded-2xl border border-[#E5E7EB] bg-white">
+                    <div class="flex items-center justify-between p-5">
+                        <h2 class="text-[15px] font-semibold text-[#111111]">Rewards Catalog</h2>
+                        <span id="rewardCount" class="rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#6B7280]">0 items</span>
+                    </div>
+                    <div class="overflow-x-auto border-t border-[#E5E7EB]">
+                        <table class="w-full border-collapse text-left">
+                            <thead>
+                                <tr class="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
+                                    <th class="px-5 py-3">Reward</th>
+                                    <th class="px-5 py-3 text-right">Cost</th>
+                                    <th class="px-5 py-3 text-right">Stock</th>
+                                    <th class="px-5 py-3">Status</th>
+                                    <th class="px-5 py-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbRewards" class="divide-y divide-[#E5E7EB] text-[13px]"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="rounded-2xl border border-[#E5E7EB] bg-white">
+                    <div class="flex items-center justify-between p-5">
+                        <h2 class="text-[15px] font-semibold text-[#111111]">Recent Point Events</h2>
+                        <span id="eventCount" class="rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#6B7280]">0 items</span>
+                    </div>
+                    <div class="overflow-x-auto border-t border-[#E5E7EB]">
+                        <table class="w-full border-collapse text-left">
+                            <thead>
+                                <tr class="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
+                                    <th class="px-5 py-3">Customer</th>
+                                    <th class="px-5 py-3">Event</th>
+                                    <th class="px-5 py-3">Reference</th>
+                                    <th class="px-5 py-3 text-right">Points</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbEvents" class="divide-y divide-[#E5E7EB] text-[13px]"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/jquery-4.1.0.min.js"></script>
+    <script>
+        const KEY_CUSTOMERS = "gs_customers";
+        const KEY_REWARDS = "gs_loyalty_rewards";
+        const KEY_ACCOUNTS = "gs_loyalty_accounts";
+        const KEY_EVENTS = "gs_loyalty_events";
+        let editRewardId = null;
+
+        function readList(key) {
+            let raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : [];
+        }
+
+        function writeList(key, list) {
+            localStorage.setItem(key, JSON.stringify(list));
+        }
+
+        function nextId(list) {
+            let max = 0;
+            for (let i = 0; i < list.length; i++) {
+                if (typeof list[i].id === 'number' && list[i].id > max) max = list[i].id;
+            }
+            return max + 1;
+        }
+
+        function showAlert(msg) {
+            $('#alertBox').text(msg).removeClass('hidden');
+        }
+
+        function clearAlert() {
+            $('#alertBox').addClass('hidden').text('');
+        }
+
+        function escapeHtml(str) {
+            return $('<div>').text(str == null ? '' : String(str)).html();
+        }
+
+        function loadCustomers() {
+            let customers = readList(KEY_CUSTOMERS).filter(function (c) { return !c.isDeleted; });
+            $('#customerId').html('<option value="">Select customer...</option>');
+            for (let i = 0; i < customers.length; i++) {
+                let c = customers[i];
+                $('#customerId').append(`<option value="${c.id}">#${c.id} ${escapeHtml(c.customerName || 'Customer #' + c.id)}</option>`);
+            }
+            updateAccountSummary();
+        }
+
+        function updateAccountSummary() {
+            let cid = Number($('#customerId').val());
+            if (!cid) {
+                $('#accountSummary').text('—');
+                return;
+            }
+            let accounts = readList(KEY_ACCOUNTS);
+            let acc = accounts.find(function (a) { return a.externalUserId === 'customer-' + cid; });
+            if (!acc) {
+                $('#accountSummary').text('0 / 0 pts');
+                return;
+            }
+            $('#accountSummary').text(acc.currentBalance + ' / ' + acc.lifetimePoints + ' pts');
+        }
+
+        function resetRewardForm() {
+            editRewardId = null;
+            $('#rewardName').val('');
+            $('#rewardDesc').val('');
+            $('#pointCost').val('');
+            $('#stockQuantity').val('');
+            $('#isActive').prop('checked', true);
+            $('#rewardFormTitle').text('Add Reward');
+            $('#btnSaveReward').text('Save Reward');
+            $('#btnCancelReward').addClass('hidden');
+        }
+
+        function loadRewards() {
+            let rewards = readList(KEY_REWARDS).filter(function (r) { return !r.isDeleted; });
+            $('#rewardCount').text(rewards.length + (rewards.length === 1 ? ' item' : ' items'));
+            $('#tbRewards').html('');
+            $('#claimRewardId').html('<option value="">Select reward...</option>');
+
+            if (rewards.length === 0) {
+                $('#tbRewards').append('<tr><td colspan="5" class="px-5 py-8 text-center text-[13px] text-[#6B7280]">No rewards yet. Add one on the left.</td></tr>');
+                return;
+            }
+
+            for (let i = 0; i < rewards.length; i++) {
+                let r = rewards[i];
+                if (r.isActive && r.stockQuantity > 0) {
+                    $('#claimRewardId').append(`<option value="${r.id}">${escapeHtml(r.name)} (${r.pointCost} pts)</option>`);
+                }
+                let statusBadge = r.isActive
+                    ? '<span class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium text-[#111111]"><span class="h-1.5 w-1.5 rounded-full bg-[#EAB308]"></span>Active</span>'
+                    : '<span class="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-0.5 text-xs font-medium text-[#6B7280]">Inactive</span>';
+
+                let row = `
+                    <tr class="hover:bg-[#F9FAFB]">
+                        <td class="px-5 py-3.5">
+                            <div class="font-medium text-[#111111]">${escapeHtml(r.name)}</div>
+                            <div class="text-xs text-[#6B7280]">${escapeHtml(r.description || '—')}</div>
+                        </td>
+                        <td class="px-5 py-3.5 text-right tabular-nums font-medium text-[#111111]">${r.pointCost} pts</td>
+                        <td class="px-5 py-3.5 text-right tabular-nums text-[#4B5563]">${r.stockQuantity}</td>
+                        <td class="px-5 py-3.5">${statusBadge}</td>
+                        <td class="px-5 py-3.5 text-right">
+                            <div class="inline-flex items-center overflow-hidden rounded-full border border-[#E5E7EB] bg-white">
+                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#111111] hover:bg-[#F9FAFB]" onclick="editReward(${r.id})">Edit</button>
+                                <span class="h-4 w-px bg-[#E5E7EB]"></span>
+                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111111]" onclick="deleteReward(${r.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>`;
+                $('#tbRewards').append(row);
+            }
+        }
+
+        function loadEvents() {
+            let events = readList(KEY_EVENTS).slice().reverse();
+            $('#eventCount').text(events.length + (events.length === 1 ? ' item' : ' items'));
+            $('#tbEvents').html('');
+
+            if (events.length === 0) {
+                $('#tbEvents').append('<tr><td colspan="4" class="px-5 py-8 text-center text-[13px] text-[#6B7280]">No point events yet.</td></tr>');
+                return;
+            }
+
+            for (let i = 0; i < events.length; i++) {
+                let ev = events[i];
+                let pts = ev.pointsEarned >= 0 ? ('+' + ev.pointsEarned) : String(ev.pointsEarned);
+                let row = `
+                    <tr class="hover:bg-[#F9FAFB]">
+                        <td class="px-5 py-3.5 tabular-nums text-[#4B5563]">${escapeHtml(ev.externalUserId)}</td>
+                        <td class="px-5 py-3.5 text-[#111111]">${escapeHtml(ev.eventKey)}</td>
+                        <td class="px-5 py-3.5 text-xs text-[#6B7280]">${escapeHtml(ev.referenceId || '—')}</td>
+                        <td class="px-5 py-3.5 text-right tabular-nums font-semibold text-[#111111]">${pts}</td>
+                    </tr>`;
+                $('#tbEvents').append(row);
+            }
+        }
+
+        $('#btnSaveReward').click(function () {
+            clearAlert();
+            let name = $('#rewardName').val().trim();
+            let description = $('#rewardDesc').val().trim();
+            let pointCost = parseInt($('#pointCost').val(), 10);
+            let stockQuantity = parseInt($('#stockQuantity').val(), 10);
+            let isActive = $('#isActive').is(':checked');
+
+            if (!name) {
+                showAlert("Reward name is required.");
+                return;
+            }
+            if (isNaN(pointCost) || pointCost < 1) {
+                showAlert("Point cost must be at least 1.");
+                return;
+            }
+            if (isNaN(stockQuantity) || stockQuantity < 0) {
+                showAlert("Stock quantity cannot be negative.");
+                return;
+            }
+
+            let rewards = readList(KEY_REWARDS);
+            if (editRewardId === null) {
+                rewards.push({
+                    id: nextId(rewards),
+                    name: name,
+                    description: description,
+                    pointCost: pointCost,
+                    stockQuantity: stockQuantity,
+                    isActive: isActive,
+                    isDeleted: false
+                });
+            } else {
+                let idx = rewards.findIndex(function (r) { return r.id === editRewardId && !r.isDeleted; });
+                if (idx === -1) return;
+                rewards[idx].name = name;
+                rewards[idx].description = description;
+                rewards[idx].pointCost = pointCost;
+                rewards[idx].stockQuantity = stockQuantity;
+                rewards[idx].isActive = isActive;
+            }
+
+            writeList(KEY_REWARDS, rewards);
+            resetRewardForm();
+            loadRewards();
+        });
+
+        $('#btnCancelReward').click(function () {
+            clearAlert();
+            resetRewardForm();
+        });
+
+        function editReward(id) {
+            clearAlert();
+            let rewards = readList(KEY_REWARDS);
+            let r = rewards.find(function (x) { return x.id === id && !x.isDeleted; });
+            if (!r) return;
+
+            editRewardId = r.id;
+            $('#rewardName').val(r.name);
+            $('#rewardDesc').val(r.description);
+            $('#pointCost').val(r.pointCost);
+            $('#stockQuantity').val(r.stockQuantity);
+            $('#isActive').prop('checked', r.isActive);
+            $('#rewardFormTitle').text('Edit Reward #' + r.id);
+            $('#btnSaveReward').text('Update Reward');
+            $('#btnCancelReward').removeClass('hidden');
+        }
+
+        function deleteReward(id) {
+            clearAlert();
+            if (!confirm("Delete reward #" + id + "?")) return;
+            let rewards = readList(KEY_REWARDS);
+            let idx = rewards.findIndex(function (x) { return x.id === id && !x.isDeleted; });
+            if (idx === -1) return;
+            rewards[idx].isDeleted = true;
+            writeList(KEY_REWARDS, rewards);
+            if (editRewardId === id) resetRewardForm();
+            loadRewards();
+        }
+
+        $('#customerId').change(updateAccountSummary);
+
+        $('#btnProcessEvent').click(function () {
+            clearAlert();
+            let cid = Number($('#customerId').val());
+            let eventKey = $('#eventKey').val().trim() || 'manual_event';
+            let amount = Number($('#eventAmount').val());
+
+            if (!cid) {
+                showAlert("Select a customer first.");
+                return;
+            }
+            if (isNaN(amount) || amount < 1000) {
+                showAlert("Enter an amount of at least 1,000 MMK to earn points.");
+                return;
+            }
+
+            let pts = Math.floor(amount / 1000);
+            let accounts = readList(KEY_ACCOUNTS);
+            let extId = 'customer-' + cid;
+            let acc = accounts.find(function (a) { return a.externalUserId === extId; });
+            if (!acc) {
+                let customers = readList(KEY_CUSTOMERS);
+                let cu = customers.find(function (c) { return c.id === cid; });
+                acc = {
+                    accountId: 'acc-' + cid,
+                    externalUserId: extId,
+                    customerId: cid,
+                    fullName: cu && cu.customerName ? cu.customerName : ('Customer #' + cid),
+                    currentBalance: 0,
+                    lifetimePoints: 0
+                };
+                accounts.push(acc);
+            }
+            acc.currentBalance += pts;
+            acc.lifetimePoints += pts;
+            writeList(KEY_ACCOUNTS, accounts);
+
+            let events = readList(KEY_EVENTS);
+            events.push({
+                id: nextId(events),
+                customerId: cid,
+                externalUserId: extId,
+                eventKey: eventKey,
+                customerAmount: amount,
+                pointsEarned: pts,
+                referenceId: 'manual-' + Date.now(),
+                createdAt: new Date().toISOString()
+            });
+            writeList(KEY_EVENTS, events);
+
+            $('#eventKey').val('');
+            $('#eventAmount').val('');
+            updateAccountSummary();
+            loadEvents();
+            showAlert("Points received: +" + pts + " (Total: " + acc.currentBalance + " points).");
+        });
+
+        $('#btnClaimReward').click(function () {
+            clearAlert();
+            let cid = Number($('#customerId').val());
+            let rid = Number($('#claimRewardId').val());
+            if (!cid) {
+                showAlert("Select a customer first.");
+                return;
+            }
+            if (!rid) {
+                showAlert("Select a reward to claim.");
+                return;
+            }
+
+            let rewards = readList(KEY_REWARDS);
+            let reward = rewards.find(function (r) { return r.id === rid && !r.isDeleted && r.isActive; });
+            if (!reward || reward.stockQuantity <= 0) {
+                showAlert("Reward is out of stock or inactive.");
+                return;
+            }
+
+            let accounts = readList(KEY_ACCOUNTS);
+            let extId = 'customer-' + cid;
+            let acc = accounts.find(function (a) { return a.externalUserId === extId; });
+            if (!acc || acc.currentBalance < reward.pointCost) {
+                showAlert("Insufficient points. Need " + reward.pointCost + " pts.");
+                return;
+            }
+
+            acc.currentBalance -= reward.pointCost;
+            reward.stockQuantity--;
+            writeList(KEY_ACCOUNTS, accounts);
+            writeList(KEY_REWARDS, rewards);
+
+            let events = readList(KEY_EVENTS);
+            events.push({
+                id: nextId(events),
+                customerId: cid,
+                externalUserId: extId,
+                eventKey: 'claim_reward',
+                customerAmount: 0,
+                pointsEarned: -reward.pointCost,
+                referenceId: 'reward-' + reward.id,
+                createdAt: new Date().toISOString()
+            });
+            writeList(KEY_EVENTS, events);
+
+            updateAccountSummary();
+            loadRewards();
+            loadEvents();
+            showAlert("Claimed '" + reward.name + "'. Remaining balance: " + acc.currentBalance + " pts.");
+        });
+
+        loadCustomers();
+        loadRewards();
+        loadEvents();
+
+        function applySidebarState() {
+            let collapsed = localStorage.getItem('gs_sidebar_collapsed') === '1';
+            $('#sidebar').toggleClass('md:w-16', collapsed).toggleClass('md:w-60', !collapsed);
+            $('.sidebar-brand, .nav-label').toggleClass('md:hidden', collapsed);
+            $('.sidebar-link').toggleClass('md:justify-center md:px-0', collapsed);
+            $('#sidebar > div').first().toggleClass('md:justify-center md:px-0', collapsed);
+        }
+        $('#btnToggleSidebar').click(function () {
+            if (window.innerWidth < 768) {
+                $('#sidebarNav').toggleClass('hidden');
+                return;
+            }
+            let next = localStorage.getItem('gs_sidebar_collapsed') === '1' ? '0' : '1';
+            localStorage.setItem('gs_sidebar_collapsed', next);
+            applySidebarState();
+        });
+        applySidebarState();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers — GameShop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.hugeicons.com/font/icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #FFFFFF;
+            color: #111111;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-white text-[#111111] antialiased">
+    <div class="flex min-h-screen flex-col md:flex-row">
+        <aside id="sidebar" class="w-full shrink-0 border-b border-[#E5E7EB] bg-white transition-all md:w-60 md:border-r md:border-b-0">
+            <div class="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3.5">
+                <div class="sidebar-brand flex items-center gap-2 overflow-hidden">
+                    <a href="index.html" class="text-base font-semibold tracking-[-0.02em] text-[#111111]">GameShop</a>
+                    <span class="rounded-full border border-[#E5E7EB] px-2 py-0.5 text-[11px] font-medium text-[#6B7280]">local</span>
+                </div>
+                <button type="button" id="btnToggleSidebar" title="Toggle sidebar" aria-label="Toggle sidebar" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-sidebar-left-01 text-[16px]"></i>
+                </button>
+            </div>
+            <nav id="sidebarNav" class="flex flex-wrap gap-1 p-3 md:flex-col">
+                <a href="index.html" title="Overview" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-home-01 shrink-0 text-[16px]"></i><span class="nav-label">Overview</span>
+                </a>
+                <a href="console-categories.html" title="Categories" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-layers-01 shrink-0 text-[16px]"></i><span class="nav-label">Categories</span>
+                </a>
+                <a href="game-consoles.html" title="Consoles" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-game-controller-01 shrink-0 text-[16px]"></i><span class="nav-label">Consoles</span>
+                </a>
+                <a href="games.html" title="Games" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-cd shrink-0 text-[16px]"></i><span class="nav-label">Games</span>
+                </a>
+                <a href="customers.html" title="Customers" class="sidebar-link flex items-center gap-2.5 rounded-[10px] bg-[#111111] px-3 py-2 text-[13px] font-medium text-white">
+                    <i class="hgi-stroke hgi-user-multiple shrink-0 text-[16px]"></i><span class="nav-label">Customers</span>
+                </a>
+                <a href="bookings.html" title="Bookings" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-calendar-03 shrink-0 text-[16px]"></i><span class="nav-label">Bookings</span>
+                </a>
+                <a href="game-sessions.html" title="Sessions" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-clock-01 shrink-0 text-[16px]"></i><span class="nav-label">Sessions</span>
+                </a>
+                <a href="loyalty-points.html" title="Loyalty" class="sidebar-link flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                    <i class="hgi-stroke hgi-award-01 shrink-0 text-[16px]"></i><span class="nav-label">Loyalty</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="min-w-0 flex-1 px-5 py-8 md:px-8">
+            <div class="mx-auto max-w-5xl">
+        <div class="mb-6">
+            <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Customers</h1>
+            <p class="mt-1 text-sm text-[#4B5563]">Manage customer profiles. Cannot delete if active bookings or game sessions exist.</p>
+        </div>
+
+        <div id="alertBox" class="mb-5 hidden rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-[13px] text-[#111111]"></div>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <section class="h-fit rounded-2xl border border-[#E5E7EB] bg-white">
+                <div class="p-5">
+                    <h2 id="formTitle" class="text-[15px] font-semibold text-[#111111]">Add Customer</h2>
+                    <p class="mt-1 text-[13px] text-[#4B5563]">All contact fields are optional.</p>
+                </div>
+                <div class="space-y-4 border-t border-[#E5E7EB] p-5">
+                    <div>
+                        <label for="customerName" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Customer Name</label>
+                        <input type="text" id="customerName" maxlength="60" placeholder="e.g. Aung Aung" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]">
+                    </div>
+                    <div>
+                        <label for="customerPhoneNumber" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Phone Number</label>
+                        <input type="text" id="customerPhoneNumber" maxlength="30" placeholder="e.g. 09-123456789" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                    </div>
+                    <div>
+                        <label for="customerEmail" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Email</label>
+                        <input type="email" id="customerEmail" maxlength="120" placeholder="e.g. aung@example.com" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]">
+                    </div>
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="button" id="btnSave" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:opacity-90">Save Customer</button>
+                        <button type="button" id="btnCancel" class="hidden rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB]">Cancel</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="rounded-2xl border border-[#E5E7EB] bg-white lg:col-span-2">
+                <div class="flex items-center justify-between p-5">
+                    <h2 class="text-[15px] font-semibold text-[#111111]">Customer Directory</h2>
+                    <span id="recordCount" class="rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#6B7280]">0 items</span>
+                </div>
+                <div class="overflow-x-auto border-t border-[#E5E7EB]">
+                    <table class="w-full border-collapse text-left">
+                        <thead>
+                            <tr class="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
+                                <th class="px-5 py-3">ID</th>
+                                <th class="px-5 py-3">Name</th>
+                                <th class="px-5 py-3">Phone</th>
+                                <th class="px-5 py-3">Email</th>
+                                <th class="px-5 py-3 text-right">History</th>
+                                <th class="px-5 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbDataTable" class="divide-y divide-[#E5E7EB] text-[13px]"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/jquery-4.1.0.min.js"></script>
+    <script>
+        const KEY_CUSTOMERS = "gs_customers";
+        const KEY_BOOKINGS = "gs_bookings";
+        const KEY_SESSIONS = "gs_sessions";
+        let editId = null;
+
+        function readList(key) {
+            let raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : [];
+        }
+
+        function writeList(key, list) {
+            localStorage.setItem(key, JSON.stringify(list));
+        }
+
+        function nextId(list) {
+            let max = 0;
+            for (let i = 0; i < list.length; i++) {
+                if (list[i].id > max) max = list[i].id;
+            }
+            return max + 1;
+        }
+
+        function showAlert(msg) {
+            $('#alertBox').text(msg).removeClass('hidden');
+        }
+
+        function clearAlert() {
+            $('#alertBox').addClass('hidden').text('');
+        }
+
+        function escapeHtml(str) {
+            return $('<div>').text(str == null ? '' : String(str)).html();
+        }
+
+        function resetForm() {
+            editId = null;
+            $('#customerName').val('');
+            $('#customerPhoneNumber').val('');
+            $('#customerEmail').val('');
+            $('#formTitle').text('Add Customer');
+            $('#btnSave').text('Save Customer');
+            $('#btnCancel').addClass('hidden');
+        }
+
+        function loadData() {
+            let customers = readList(KEY_CUSTOMERS).filter(function (c) { return !c.isDeleted; });
+            let bookings = readList(KEY_BOOKINGS).filter(function (b) { return !b.isDeleted; });
+            let sessions = readList(KEY_SESSIONS).filter(function (s) { return !s.isDeleted; });
+
+            $('#recordCount').text(customers.length + (customers.length === 1 ? ' item' : ' items'));
+            $('#tbDataTable').html('');
+
+            if (customers.length === 0) {
+                $('#tbDataTable').append('<tr><td colspan="6" class="px-5 py-8 text-center text-[13px] text-[#6B7280]">No customers yet. Add one on the left.</td></tr>');
+                return;
+            }
+
+            for (let i = 0; i < customers.length; i++) {
+                let c = customers[i];
+                let bCount = bookings.filter(function (b) { return b.customerId === c.id; }).length;
+                let sCount = sessions.filter(function (s) { return s.customerId === c.id; }).length;
+                let row = `
+                    <tr class="hover:bg-[#F9FAFB]">
+                        <td class="px-5 py-3.5 tabular-nums text-[#6B7280]">#${c.id}</td>
+                        <td class="px-5 py-3.5 font-medium text-[#111111]">${escapeHtml(c.customerName || '—')}</td>
+                        <td class="px-5 py-3.5 tabular-nums text-[#4B5563]">${escapeHtml(c.customerPhoneNumber || '—')}</td>
+                        <td class="px-5 py-3.5 text-[#4B5563]">${escapeHtml(c.customerEmail || '—')}</td>
+                        <td class="px-5 py-3.5 text-right tabular-nums text-xs text-[#6B7280]">${bCount}B / ${sCount}S</td>
+                        <td class="px-5 py-3.5 text-right">
+                            <div class="inline-flex items-center overflow-hidden rounded-full border border-[#E5E7EB] bg-white">
+                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#111111] hover:bg-[#F9FAFB]" onclick="editItem(${c.id})">Edit</button>
+                                <span class="h-4 w-px bg-[#E5E7EB]"></span>
+                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111111]" onclick="deleteItem(${c.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>`;
+                $('#tbDataTable').append(row);
+            }
+        }
+
+        $('#btnSave').click(function () {
+            clearAlert();
+            let name = $('#customerName').val().trim() || null;
+            let phone = $('#customerPhoneNumber').val().trim() || null;
+            let email = $('#customerEmail').val().trim() || null;
+
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showAlert("Please enter a valid email address.");
+                return;
+            }
+
+            let list = readList(KEY_CUSTOMERS);
+            if (editId === null) {
+                list.push({
+                    id: nextId(list),
+                    customerName: name,
+                    customerPhoneNumber: phone,
+                    customerEmail: email,
+                    isDeleted: false
+                });
+            } else {
+                let idx = list.findIndex(function (c) { return c.id === editId && !c.isDeleted; });
+                if (idx === -1) {
+                    showAlert("Customer not found.");
+                    return;
+                }
+                list[idx].customerName = name;
+                list[idx].customerPhoneNumber = phone;
+                list[idx].customerEmail = email;
+            }
+
+            writeList(KEY_CUSTOMERS, list);
+            resetForm();
+            loadData();
+        });
+
+        $('#btnCancel').click(function () {
+            clearAlert();
+            resetForm();
+        });
+
+        function editItem(id) {
+            clearAlert();
+            let list = readList(KEY_CUSTOMERS);
+            let item = list.find(function (c) { return c.id === id && !c.isDeleted; });
+            if (!item) return;
+
+            editId = item.id;
+            $('#customerName').val(item.customerName || '');
+            $('#customerPhoneNumber').val(item.customerPhoneNumber || '');
+            $('#customerEmail').val(item.customerEmail || '');
+            $('#formTitle').text('Edit Customer #' + item.id);
+            $('#btnSave').text('Update Customer');
+            $('#btnCancel').removeClass('hidden');
+        }
+
+        function deleteItem(id) {
+            clearAlert();
+            let list = readList(KEY_CUSTOMERS);
+            let idx = list.findIndex(function (c) { return c.id === id && !c.isDeleted; });
+            if (idx === -1) return;
+
+            let bookings = readList(KEY_BOOKINGS);
+            let sessions = readList(KEY_SESSIONS);
+            let hasBookings = bookings.some(function (b) { return b.customerId === id && !b.isDeleted; });
+            let hasSessions = sessions.some(function (s) { return s.customerId === id && !s.isDeleted; });
+
+            if (hasBookings || hasSessions) {
+                showAlert("Customer has bookings or game sessions. Remove them first.");
+                return;
+            }
+
+            if (!confirm("Delete customer #" + id + "?")) return;
+            list[idx].isDeleted = true;
+            writeList(KEY_CUSTOMERS, list);
+            if (editId === id) resetForm();
+            loadData();
+        }
+
+        loadData();
+
+        function applySidebarState() {
+            let collapsed = localStorage.getItem('gs_sidebar_collapsed') === '1';
+            $('#sidebar').toggleClass('md:w-16', collapsed).toggleClass('md:w-60', !collapsed);
+            $('.sidebar-brand, .nav-label').toggleClass('md:hidden', collapsed);
+            $('.sidebar-link').toggleClass('md:justify-center md:px-0', collapsed);
+            $('#sidebar > div').first().toggleClass('md:justify-center md:px-0', collapsed);
+        }
+        $('#btnToggleSidebar').click(function () {
+            if (window.innerWidth < 768) {
+                $('#sidebarNav').toggleClass('hidden');
+                return;
+            }
+            let next = localStorage.getItem('gs_sidebar_collapsed') === '1' ? '0' : '1';
+            localStorage.setItem('gs_sidebar_collapsed', next);
+            applySidebarState();
+        });
+        applySidebarState();
+    </script>
+</body>
+
+</html>
