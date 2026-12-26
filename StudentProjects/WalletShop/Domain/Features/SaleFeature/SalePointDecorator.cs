@@ -3,10 +3,10 @@ namespace Sep2026.WalletShop.Features.SaleFeature
     public class SalePointDecorator : ISaleService
     {
         private readonly ISaleService    _inner;
-        private readonly IPointApiClient _pointApiClient;
+        private readonly IPointApiService _pointApiClient;
         private readonly IUserService    _userService;
 
-        public SalePointDecorator(ISaleService inner, IPointApiClient pointApiClient, IUserService userService)
+        public SalePointDecorator(ISaleService inner, IPointApiService pointApiClient, IUserService userService)
         {
             _inner          = inner;
             _pointApiClient = pointApiClient;

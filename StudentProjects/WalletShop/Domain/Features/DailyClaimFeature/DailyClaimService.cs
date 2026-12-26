@@ -7,9 +7,9 @@ namespace Sep2026.WalletShop.Domain.Features.DailyClaimFeature;
 public class DailyClaimService : IDailyClaimService
 {
     private readonly WalletShopDbContext _db;
-    private readonly IPointApiClient     _pointApiClient;
+    private readonly IPointApiService     _pointApiClient;
 
-    public DailyClaimService(WalletShopDbContext db, IPointApiClient pointApiClient)
+    public DailyClaimService(WalletShopDbContext db, IPointApiService pointApiClient)
     {
         _db             = db;
         _pointApiClient = pointApiClient;

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="p-4">
+
+    <!-- filter: show all sales, or only one user's sales -->
+    <label class="form-label mb-2">Filter by User</label>
+    <select class="border px-2 py-1 mb-2 block" id="filterUser">
+        <option value="">-- All sales --</option>
+    </select>
+
+    <button type="button" class="bg-blue-500 text-white px-4 py-1 mr-2" id="btnFilter">Filter</button>
+    <button type="button" class="bg-gray-400 text-white px-4 py-1" id="btnReset">Reset</button>
+
+    <!-- sale records -->
+    <table class="table-auto border-collapse border mt-4 w-full">
+        <thead>
+            <tr>
+                <th class="border px-3 py-2">No.</th>
+                <th class="border px-3 py-2">Invoice</th>
+                <th class="border px-3 py-2">Product Code</th>
+                <th class="border px-3 py-2">Wallet Name</th>
+                <th class="border px-3 py-2">User</th>
+                <th class="border px-3 py-2">Qty</th>
+                <th class="border px-3 py-2">Total Amount</th>
+                <th class="border px-3 py-2">Date</th>
+            </tr>
+        </thead>
+        <tbody id="tbSales"></tbody>
+    </table>
+
+    <script src="js/jquery-4.1.0.min.js"></script>
+    <script src="js/common.js"></script>
+    <script>
+        // reads sale records from TableNames.sales (created on the Sell page)
+        // buyer names come from TableNames.users via the shared dropdown helper
+
+        const _salesKey = TableNames.sales;
+
+        let users = appendUserOptions('#filterUser');
+
+        loadData();
+
+        $('#btnFilter').click(function () {
+            const userCode = $('#filterUser').val();
+            loadData(userCode || null);
+        });
+
+        $('#btnReset').click(function () {
+            $('#filterUser').val('');
+            loadData();
+        });
+
+        // rebuild the table; when userCode is given, show only that user's sales
+        function loadData(userCode) {
+            let sales = getFromStorage(_salesKey);
+
+            if (userCode != null) {
+                sales = sales.filter(s => s.userCode == userCode);
+            }
+
+            $('#tbSales').html('');
+
+            for (let i = 0; i < sales.length; i++) {
+                const s = sales[i];
+
+                let trRow = `
+                    <tr>
+                        <td class="border px-3 py-1">${i + 1}</td>
+                        <td class="border px-3 py-1">${getInvoiceNo(s.saleId)}</td>
+                        <td class="border px-3 py-1">${s.productCode}</td>
+                        <td class="border px-3 py-1">${s.walletName}</td>
+                        <td class="border px-3 py-1">${getUserName(s.userCode)}</td>
+                        <td class="border px-3 py-1">${s.soldQty}</td>
+                        <td class="border px-3 py-1">${s.totalAmount}</td>
+                        <td class="border px-3 py-1">${new Date(s.saleDate).toLocaleString()}</td>
+                    </tr>`;
+
+                $('#tbSales').append(trRow);
+            }
+        }
+
+        // invoice number shown from saleId, e.g. INV-00001
+        function getInvoiceNo(saleId) {
+            return makeCode(CodePrefixes.sale, saleId, 5);
+        }
+
+        // buyer name for a sale; '-' when it was a walk-in customer
+        function getUserName(userCode) {
+            const user = users.find(u => u.userCode == userCode);
+            return user ? user.fullName : '-';
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wallets</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="p-4">
+
+    <!-- Wallet create/edit form -->
+    <label class="form-label mb-2">Name</label>
+    <input type="text" class="border px-2 py-1 mb-2 block" id="name" placeholder="Enter wallet name">
+
+    <label class="form-label mb-2">Brand</label>
+    <input type="text" class="border px-2 py-1 mb-2 block" id="brand" placeholder="Enter brand">
+
+    <label class="form-label mb-2">Gender</label>
+    <select class="border px-2 py-1 mb-2 block" id="gender"></select>
+
+    <label class="form-label mb-2">Color</label>
+    <input type="text" class="border px-2 py-1 mb-2 block" id="color" placeholder="Enter color">
+
+    <label class="form-label mb-2">Price</label>
+    <input type="number" class="border px-2 py-1 mb-2 block" id="price" placeholder="Enter price">
+
+    <label class="form-label mb-2">Stock Quantity</label>
+    <input type="number" class="border px-2 py-1 mb-4 block" id="stockQuantity" placeholder="Enter stock quantity">
+
+    <button type="button" class="bg-blue-500 text-white px-4 py-1" id="btnSave">Save</button>
+
+    <!-- Wallet list -->
+    <table class="table-auto border-collapse border mt-4 w-full">
+        <thead>
+            <tr>
+                <th class="border px-3 py-2"></th>
+                <th class="border px-3 py-2">No.</th>
+                <th class="border px-3 py-2">Code</th>
+                <th class="border px-3 py-2">Name</th>
+                <th class="border px-3 py-2">Brand</th>
+                <th class="border px-3 py-2">Gender</th>
+                <th class="border px-3 py-2">Color</th>
+                <th class="border px-3 py-2">Price</th>
+                <th class="border px-3 py-2">Stock</th>
+            </tr>
+        </thead>
+        <tbody id="tbWallets"></tbody>
+    </table>
+
+    <script src="js/jquery-4.1.0.min.js"></script>
+    <script src="js/common.js"></script>
+    <script>
+        // wallet object shape: { productCode, name, brand, gender, color, price, stockQuantity }
+        // saved as a list under localStorage key TableNames.wallets
+
+        // null = creating new wallet, number = row being edited
+        let editIndex = null;
+
+        appendGenderOptions('#gender');
+        loadData();
+
+        // Save button: create when no row is being edited, update otherwise
+        $('#btnSave').click(function () {
+            const wallet = readWalletForm();
+
+            if (editIndex == null)
+                createWallet(wallet);
+            else
+                updateWallet(editIndex, wallet);
+
+            resetForm();
+            loadData();
+        });
+
+        // collect form inputs into a wallet object
+        function readWalletForm() {
+            return {
+                name:          $('#name').val(),
+                brand:         $('#brand').val(),
+                gender:        parseInt($('#gender').val()),
+                color:         $('#color').val(),
+                price:         parseFloat($('#price').val()),
+                stockQuantity: parseInt($('#stockQuantity').val())
+            };
+        }
+
+        // append a new wallet with the next product code (WLT-xxxx)
+        function createWallet(wallet) {
+            let wallets = getFromStorage(TableNames.wallets);
+
+            wallet.productCode = makeCode(CodePrefixes.wallet, wallets.length + 1);
+
+            wallets.push(wallet);
+            saveToStorage(TableNames.wallets, wallets);
+        }
+
+        // replace the edited row, keeping its original product code
+        function updateWallet(index, wallet) {
+            let wallets = getFromStorage(TableNames.wallets);
+
+            wallet.productCode = wallets[index].productCode;
+
+            wallets[index] = wallet;
+            saveToStorage(TableNames.wallets, wallets);
+        }
+
+        // rebuild the table body from saved wallets
+        function loadData() {
+            let wallets = getFromStorage(TableNames.wallets);
+
+            $('#tbWallets').html('');
+
+            for (let i = 0; i < wallets.length; i++) {
+                const w = wallets[i];
+
+                let trRow = `
+                    <tr>
+                        <td class="border px-3 py-1">
+                            <button type="button" class="bg-yellow-400 text-white px-2 py-1" onclick="editWallet(${i})">Edit</button>
+                            <button type="button" class="bg-red-500 text-white px-2 py-1" onclick="deleteWallet(${i})">Delete</button>
+                        </td>
+                        <td class="border px-3 py-1">${i + 1}</td>
+                        <td class="border px-3 py-1">${w.productCode}</td>
+                        <td class="border px-3 py-1">${w.name}</td>
+                        <td class="border px-3 py-1">${w.brand}</td>
+                        <td class="border px-3 py-1">${Genders[w.gender]}</td>
+                        <td class="border px-3 py-1">${w.color}</td>
+                        <td class="border px-3 py-1">${w.price}</td>
+                        <td class="border px-3 py-1">${w.stockQuantity}</td>
+                    </tr>`;
+
+                $('#tbWallets').append(trRow);
+            }
+        }
+
+        // put the chosen row back into the form for editing
+        function editWallet(index) {
+            const wallet = getFromStorage(TableNames.wallets)[index];
+
+            fillWalletForm(wallet);
+            editIndex = index;
+        }
+
+        // write a wallet object back into the form inputs
+        function fillWalletForm(wallet) {
+            $('#name').val(wallet.name);
+            $('#brand').val(wallet.brand);
+            $('#gender').val(wallet.gender);
+            $('#color').val(wallet.color);
+            $('#price').val(wallet.price);
+            $('#stockQuantity').val(wallet.stockQuantity);
+        }
+
+        // clear the form and go back to create mode
+        function resetForm() {
+            $('#name').val('');
+            $('#brand').val('');
+            $('#gender').prop('selectedIndex', 0);
+            $('#color').val('');
+            $('#price').val('');
+            $('#stockQuantity').val('');
+
+            editIndex = null;
+        }
+
+        // delete one row after confirmation
+        function deleteWallet(index) {
+            const isDeleted = deleteFromStorage(TableNames.wallets, index);
+            if (!isDeleted) return;
+
+            loadData();
+        }
+    </script>
+
+</body>
+
+</html>

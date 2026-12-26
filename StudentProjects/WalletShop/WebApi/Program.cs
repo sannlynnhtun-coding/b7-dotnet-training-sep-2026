@@ -33,13 +33,13 @@ builder.Services.AddScoped<IWalletService, WalletService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ISaleReportService, SaleReportService>();
 builder.Services.AddScoped<IDailyClaimService, DailyClaimService>();
-builder.Services.AddScoped<IPointApiClient, PointApiClient>();
+builder.Services.AddScoped<IPointApiService, PointApiService>();
 
 builder.Services.AddScoped<SaleService>();
 builder.Services.AddScoped<ISaleService>(sp =>
     new SalePointDecorator(
         sp.GetRequiredService<SaleService>(),
-        sp.GetRequiredService<IPointApiClient>(),
+        sp.GetRequiredService<IPointApiService>(),
         sp.GetRequiredService<IUserService>()));
 
 var app = builder.Build();
