@@ -16,6 +16,20 @@
             background-color: #FFFFFF;
             color: #111111;
         }
+        input[type="datetime-local"] {
+            color-scheme: light;
+            accent-color: #111111;
+        }
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            opacity: 0.55;
+            border-radius: 6px;
+            padding: 2px;
+        }
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+            background-color: #F3F4F6;
+        }
     </style>
 </head>
 
@@ -61,20 +75,54 @@
 
         <main class="min-w-0 flex-1 px-5 py-8 md:px-8">
             <div class="mx-auto max-w-5xl">
-        <div class="mb-6">
-            <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Bookings</h1>
-            <p class="mt-1 text-sm text-[#4B5563]">Shop hours: 9:00 AM – 5:00 PM (same day). On create, deposit &ge; hourly rate sets Confirmed (otherwise Pending). On update, minimum deposit is hourly rate and status does not auto-flip.</p>
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Bookings</h1>
+                <p class="mt-1 text-sm text-[#4B5563]">Shop hours: 9:00 AM – 5:00 PM (same day). On create, deposit &ge; hourly rate sets Confirmed (otherwise Pending). On update, minimum deposit is hourly rate and status does not auto-flip.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnOpenCheck" class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">
+                    <i class="hgi-stroke hgi-calendar-03 text-[16px]"></i><span>Check Slot</span>
+                </button>
+                <button type="button" id="btnOpenForm" class="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors">
+                    <i class="hgi-stroke hgi-add-01 text-[16px]"></i><span>Add Booking</span>
+                </button>
+            </div>
         </div>
 
-        <div id="alertBox" class="mb-5 hidden rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-[13px] text-[#111111]"></div>
+        <div class="space-y-6">
+            <!-- Dedicated Duration Overlap Check Card -->
+            <div id="checkCard" class="fixed inset-0 z-50 m-0 hidden flex h-full w-full items-center justify-center bg-black/40 p-4">
+                <section class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
+                <div class="p-5">
+                    <h2 class="text-[15px] font-semibold text-[#111111]">Check Time Slot</h2>
+                    <p class="mt-1 text-[13px] text-[#4B5563]">Enter a start and end time to check overlapping bookings and active sessions.</p>
+                </div>
+                <div class="grid grid-cols-1 gap-4 border-t border-[#E5E7EB] p-5">
+                    <div>
+                        <label for="checkStartTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Start Time</label>
+                        <input type="datetime-local" id="checkStartTime" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                    </div>
+                    <div>
+                        <label for="checkEndTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">End Time</label>
+                        <input type="datetime-local" id="checkEndTime" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                    </div>
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="button" id="btnCheckOverlap" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors">Check Availability</button>
+                        <button type="button" id="btnCloseCheckCard" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4B5563] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Cancel</button>
+                    </div>
+                </div>
+            </section>
+            </div>
 
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <!-- Form Card -->
-            <section class="h-fit rounded-2xl border border-[#E5E7EB] bg-white">
+            <div id="formCard" class="fixed inset-0 z-50 m-0 hidden flex h-full w-full items-center justify-center bg-black/40 p-4">
+                <section class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
                 <div class="p-5">
                     <h2 id="formTitle" class="text-[15px] font-semibold text-[#111111]">Create Booking</h2>
                     <p id="rateHint" class="mt-1 text-[13px] text-[#4B5563]">Select a console to see hourly rate.</p>
                 </div>
+                <div id="alertBox" class="mx-5 mb-4 hidden rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-[13px] text-[#111111]"></div>
                 <div class="space-y-4 border-t border-[#E5E7EB] p-5">
                     <div>
                         <label for="consoleId" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Console</label>
@@ -86,14 +134,13 @@
                     </div>
                     <div>
                         <label for="startTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Start Time</label>
-                        <input type="text" id="startTime" placeholder="DD/MM/YYYY HH:mm" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                        <input type="datetime-local" id="startTime" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
                     </div>
                     <div>
                         <label for="endTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">End Time</label>
-                        <input type="text" id="endTime" placeholder="DD/MM/YYYY HH:mm" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
-                        <p class="mt-1 text-xs text-[#6B7280]">Format: DD/MM/YYYY HH:mm (e.g. 26/12/2026 09:00)</p>
+                        <input type="datetime-local" id="endTime" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
                     </div>
-                    <div class="flex items-center justify-between border-y border-[#E5E7EB] py-2.5 text-[13px]">
+                    <div class="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-[13px]">
                         <span class="text-[#6B7280]">Estimated total</span>
                         <span id="estimateText" class="font-semibold tabular-nums text-[#111111]">—</span>
                     </div>
@@ -111,15 +158,15 @@
                         </select>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 pt-1">
-                        <button type="button" id="btnSave" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:opacity-90">Save Booking</button>
-                        <button type="button" id="btnCheckOverlap" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB]">Check Slot</button>
-                        <button type="button" id="btnCancel" class="hidden rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4B5563] hover:border-[#D1D5DB]">Cancel</button>
+                        <button type="button" id="btnSave" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors">Save Booking</button>
+                        <button type="button" id="btnCancel" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4B5563] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Cancel</button>
                     </div>
                 </div>
             </section>
+            </div>
 
             <!-- Table Card -->
-            <section class="rounded-2xl border border-[#E5E7EB] bg-white lg:col-span-2">
+            <section class="rounded-2xl border border-[#E5E7EB] bg-white">
                 <div class="flex items-center justify-between p-5">
                     <h2 class="text-[15px] font-semibold text-[#111111]">Bookings</h2>
                     <span id="recordCount" class="rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#6B7280]">0 items</span>
@@ -127,11 +174,12 @@
                 <div class="overflow-x-auto border-t border-[#E5E7EB]">
                     <table class="w-full border-collapse text-left">
                         <thead>
-                            <tr class="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
+                            <tr class="border-b border-[#E5E7EB] bg-white text-xs font-medium text-[#6B7280]">
                                 <th class="px-4 py-3">ID</th>
-                                <th class="px-4 py-3">Console / Customer</th>
-                                <th class="px-4 py-3">Schedule</th>
-                                <th class="px-4 py-3 text-right">Deposit / Total</th>
+                                <th class="px-4 py-3">Console &amp; Customer</th>
+                                <th class="px-4 py-3">Date</th>
+                                <th class="px-4 py-3">Time</th>
+                                <th class="px-4 py-3 text-right">Deposit</th>
                                 <th class="px-4 py-3">Status</th>
                                 <th class="px-4 py-3 text-right">Actions</th>
                             </tr>
@@ -141,6 +189,18 @@
                 </div>
             </section>
         </div>
+
+        <!-- Overlap Check Results Panel (mirrors GET /api/Booking/check) -->
+        <section id="overlapPanel" class="mt-6 hidden rounded-2xl border border-[#E5E7EB] bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+                <div>
+                    <h2 class="text-[15px] font-semibold text-[#111111]">Overlap Check Results</h2>
+                    <p id="overlapSubtitle" class="mt-0.5 text-[13px] text-[#6B7280]"></p>
+                </div>
+                <button type="button" id="btnCloseOverlap" class="rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Close</button>
+            </div>
+            <div id="overlapBody" class="divide-y divide-[#E5E7EB] border-t border-[#E5E7EB]"></div>
+        </section>
             </div>
         </main>
     </div>
@@ -152,6 +212,7 @@
         const KEY_CUSTOMERS = "gs_customers";
         const KEY_BOOKINGS = "gs_bookings";
         const KEY_SESSIONS = "gs_sessions";
+        const KEY_GAMES = "gs_games";
         let editId = null;
 
         function readList(key) {
@@ -172,6 +233,11 @@
         }
 
         function showAlert(msg) {
+            let modal = $('#formCard, #rewardFormCard').first();
+            if (modal.length && modal.hasClass('hidden')) {
+                window.alert(msg);
+                return;
+            }
             $('#alertBox').text(msg).removeClass('hidden');
         }
 
@@ -201,6 +267,27 @@
             let open = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 9, 0, 0, 0);
             let close = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 17, 0, 0, 0);
             return start >= open && end <= close;
+        }
+
+        function formatDate(dtStr) {
+            if (!dtStr) return '—';
+            let d = new Date(dtStr);
+            if (isNaN(d.getTime())) return dtStr;
+            let dd = String(d.getDate()).padStart(2, '0');
+            let mm = String(d.getMonth() + 1).padStart(2, '0');
+            let yyyy = d.getFullYear();
+            return `${dd}/${mm}/${yyyy}`;
+        }
+
+        function formatTime(dtStr) {
+            if (!dtStr) return '—';
+            let d = new Date(dtStr);
+            if (isNaN(d.getTime())) return dtStr;
+            let h = d.getHours();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            let min = String(d.getMinutes()).padStart(2, '0');
+            return `${String(h).padStart(2, '0')}:${min} ${ampm}`;
         }
 
         function formatShort(dtStr) {
@@ -265,12 +352,14 @@
                 $('#rateHint').text('Select a console to see hourly rate.');
             }
 
-            let s = parseDMY($('#startTime').val());
-            let e = parseDMY($('#endTime').val());
-            if (!rate || !s || !e) {
+            let sVal = $('#startTime').val();
+            let eVal = $('#endTime').val();
+            if (!rate || !sVal || !eVal) {
                 $('#estimateText').text('—');
                 return;
             }
+            let s = new Date(sVal);
+            let e = new Date(eVal);
             if (s >= e) {
                 $('#estimateText').text('Invalid interval');
                 return;
@@ -303,12 +392,18 @@
 
         function statusBadge(status) {
             if (status === 'Confirmed') {
-                return '<span class="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-2.5 py-0.5 text-xs font-medium text-white">Confirmed</span>';
+                return '<span class="inline-flex items-center rounded-full border border-[#2CC9C8] bg-white px-2.5 py-0.5 text-xs font-medium text-[#0F766E]">Confirmed</span>';
             }
             if (status === 'Pending') {
-                return '<span class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium text-[#111111]"><span class="h-1.5 w-1.5 rounded-full bg-[#EAB308]"></span>Pending</span>';
+                return '<span class="inline-flex items-center rounded-full border border-[#EAB308] bg-white px-2.5 py-0.5 text-xs font-medium text-[#A16207]">Pending</span>';
             }
-            return `<span class="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-0.5 text-xs font-medium text-[#6B7280]">${escapeHtml(status)}</span>`;
+            if (status === 'Completed') {
+                return '<span class="inline-flex items-center rounded-full border border-[#22C55E] bg-white px-2.5 py-0.5 text-xs font-medium text-[#15803D]">Completed</span>';
+            }
+            if (status === 'Cancelled') {
+                return '<span class="inline-flex items-center rounded-full border border-[#EF4444] bg-white px-2.5 py-0.5 text-xs font-medium text-[#B91C1C]">Cancelled</span>';
+            }
+            return `<span class="inline-flex items-center rounded-full border border-[#D1D5DB] bg-white px-2.5 py-0.5 text-xs font-medium text-[#4B5563]">${escapeHtml(status)}</span>`;
         }
 
         function resetForm() {
@@ -322,9 +417,26 @@
             $('#statusWrap').addClass('hidden');
             $('#formTitle').text('Create Booking');
             $('#btnSave').text('Save Booking');
-            $('#btnCancel').addClass('hidden');
+            $('#formCard').addClass('hidden');
             updateEstimate();
         }
+
+        $('#btnOpenForm').click(function () {
+            clearAlert();
+            resetForm();
+            $('#checkCard').addClass('hidden');
+            $('#formCard').removeClass('hidden');
+        });
+
+        $('#btnOpenCheck').click(function () {
+            clearAlert();
+            $('#formCard').addClass('hidden');
+            $('#checkCard').removeClass('hidden');
+        });
+
+        $('#btnCloseCheckCard').click(function () {
+            $('#checkCard').addClass('hidden');
+        });
 
         function loadData() {
             let bookings = readList(KEY_BOOKINGS).filter(function (b) { return !b.isDeleted; });
@@ -335,7 +447,7 @@
             $('#tbDataTable').html('');
 
             if (bookings.length === 0) {
-                $('#tbDataTable').append('<tr><td colspan="6" class="px-4 py-8 text-center text-[13px] text-[#6B7280]">No bookings yet. Create one on the left.</td></tr>');
+                $('#tbDataTable').append('<tr><td colspan="7" class="px-4 py-8 text-center text-[13px] text-[#6B7280]">No bookings yet. Create one on the left.</td></tr>');
                 return;
             }
 
@@ -351,20 +463,18 @@
                             <div class="font-medium text-[#111111]">${escapeHtml(con ? con.consoleNumber : 'Console #' + b.consoleId)}</div>
                             <div class="text-xs text-[#6B7280]">${escapeHtml(cu ? (cu.customerName || 'Customer #' + cu.id) : 'Customer #' + b.customerId)}</div>
                         </td>
+                        <td class="px-4 py-3.5 tabular-nums text-xs text-[#111111]">${formatDate(b.startTime)}</td>
                         <td class="px-4 py-3.5 tabular-nums text-xs text-[#4B5563]">
-                            <div>${formatShort(b.startTime)}</div>
-                            <div class="text-[#6B7280]">&rarr; ${formatShort(b.endTime)} (${round2(b.totalHours)} hr)</div>
+                            <div>${formatTime(b.startTime)} &rarr; ${formatTime(b.endTime)}</div>
+                            <div class="text-[#6B7280]">Total : ${round2(b.totalHours)} ${round2(b.totalHours) === 1 ? 'hour' : 'hours'}</div>
                         </td>
-                        <td class="px-4 py-3.5 text-right tabular-nums">
-                            <div class="font-medium text-[#111111]">${Number(b.depositAmount).toLocaleString()}</div>
-                            <div class="text-xs text-[#6B7280]">of ${Number(b.totalAmount).toLocaleString()} MMK</div>
-                        </td>
+                        <td class="px-4 py-3.5 text-right tabular-nums font-medium text-[#111111]">${Number(b.depositAmount).toLocaleString()} / ${Number(b.totalAmount).toLocaleString()} MMK</td>
                         <td class="px-4 py-3.5">${statusBadge(b.bookingStatus)}</td>
                         <td class="px-4 py-3.5 text-right">
                             <div class="inline-flex items-center overflow-hidden rounded-full border border-[#E5E7EB] bg-white">
-                                <button type="button" class="px-3 py-1 text-xs font-medium ${isClosed ? 'text-[#9CA3AF]' : 'text-[#111111] hover:bg-[#F9FAFB]'}" ${isClosed ? 'disabled' : ''} onclick="editItem(${b.id})">Edit</button>
+                                <button type="button" class="px-3 py-1 text-xs font-medium ${isClosed ? 'text-[#9CA3AF]' : 'text-[#111111] hover:bg-[#F3F4F6]'}" ${isClosed ? 'disabled' : ''} onclick="editItem(${b.id})">Edit</button>
                                 <span class="h-4 w-px bg-[#E5E7EB]"></span>
-                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111111]" onclick="deleteItem(${b.id})">Delete</button>
+                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]" onclick="deleteItem(${b.id})">Delete</button>
                             </div>
                         </td>
                     </tr>`;
@@ -399,20 +509,106 @@
 
         $('#btnCheckOverlap').click(function () {
             clearAlert();
-            let s = parseDMY($('#startTime').val());
-            let e = parseDMY($('#endTime').val());
-            if (!s || !e) {
-                showAlert("Use DD/MM/YYYY HH:mm format for Start Time and End Time (e.g. 26/12/2026 09:00).");
+            let sVal = $('#checkStartTime').val();
+            let eVal = $('#checkEndTime').val();
+            if (!sVal || !eVal) {
+                showAlert("StartTime and EndTime must be defined.");
                 return;
             }
+            let s = new Date(sVal);
+            let e = new Date(eVal);
             if (s >= e) {
                 showAlert("Invalid time interval.");
                 return;
             }
-            let cVal = $('#consoleId').val();
-            let consoleId = cVal ? Number(cVal) : null;
-            let res = findOverlaps(s, e, consoleId, editId);
-            showAlert("Overlap check: " + res.bookings.length + " booking(s) and " + res.sessions.length + " active session(s) conflict with this time slot.");
+            let res = findOverlaps(s, e, null, null, false);
+            let consoles = readList(KEY_CONSOLES);
+            let customers = readList(KEY_CUSTOMERS);
+            let games = readList(KEY_GAMES);
+
+            $('#overlapSubtitle').text(formatShort(sVal) + ' → ' + formatShort(eVal));
+
+            let bookingsHtml = '';
+            if (res.bookings.length === 0) {
+                bookingsHtml = '<div class="px-5 py-4 text-[13px] text-[#6B7280]">No conflicting bookings.</div>';
+            } else {
+                let rows = res.bookings.map(function (b) {
+                    let con = consoles.find(function (x) { return x.id === b.consoleId; });
+                    let cu = customers.find(function (x) { return x.id === b.customerId; });
+                    return `
+                        <tr class="hover:bg-[#F9FAFB]">
+                            <td class="px-5 py-2.5 tabular-nums text-[#6B7280]">#${b.id}</td>
+                            <td class="px-5 py-2.5 font-medium text-[#111111]">${escapeHtml(con ? con.consoleNumber : 'Console #' + b.consoleId)}</td>
+                            <td class="px-5 py-2.5 text-[#4B5563]">${escapeHtml(cu ? (cu.customerName || 'Customer #' + cu.id) : 'Customer #' + b.customerId)}</td>
+                            <td class="px-5 py-2.5 tabular-nums text-xs text-[#4B5563]">${formatShort(b.startTime)} &rarr; ${formatShort(b.endTime)}</td>
+                            <td class="px-5 py-2.5">${statusBadge(b.bookingStatus)}</td>
+                        </tr>`;
+                }).join('');
+                bookingsHtml = `
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-left">
+                            <thead>
+                                <tr class="border-b border-[#E5E7EB] bg-white text-xs font-medium text-[#6B7280]">
+                                    <th class="px-5 py-2.5">ID</th>
+                                    <th class="px-5 py-2.5">Console</th>
+                                    <th class="px-5 py-2.5">Customer</th>
+                                    <th class="px-5 py-2.5">Schedule</th>
+                                    <th class="px-5 py-2.5">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#E5E7EB] text-[13px]">${rows}</tbody>
+                        </table>
+                    </div>`;
+            }
+
+            let sessionsHtml = '';
+            if (res.sessions.length === 0) {
+                sessionsHtml = '<div class="px-5 py-4 text-[13px] text-[#6B7280]">No conflicting active sessions.</div>';
+            } else {
+                let rows = res.sessions.map(function (ses) {
+                    let con = consoles.find(function (x) { return x.id === ses.consoleId; });
+                    let cu = customers.find(function (x) { return x.id === ses.customerId; });
+                    let g = ses.gameId ? games.find(function (x) { return x.id === ses.gameId; }) : null;
+                    return `
+                        <tr class="hover:bg-[#F9FAFB]">
+                            <td class="px-5 py-2.5 tabular-nums text-[#6B7280]">#${ses.id}</td>
+                            <td class="px-5 py-2.5 font-medium text-[#111111]">${escapeHtml(con ? con.consoleNumber : 'Console #' + ses.consoleId)}</td>
+                            <td class="px-5 py-2.5 text-[#4B5563]">${escapeHtml(cu ? (cu.customerName || 'Customer #' + cu.id) : 'Customer #' + ses.customerId)}</td>
+                            <td class="px-5 py-2.5 text-[#4B5563]">${escapeHtml(g ? g.title : '—')}</td>
+                            <td class="px-5 py-2.5 tabular-nums text-xs text-[#4B5563]">${formatShort(ses.startTime)} &rarr; ${formatShort(ses.endTime)}</td>
+                        </tr>`;
+                }).join('');
+                sessionsHtml = `
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-left">
+                            <thead>
+                                <tr class="border-b border-[#E5E7EB] bg-white text-xs font-medium text-[#6B7280]">
+                                    <th class="px-5 py-2.5">ID</th>
+                                    <th class="px-5 py-2.5">Console</th>
+                                    <th class="px-5 py-2.5">Customer</th>
+                                    <th class="px-5 py-2.5">Game</th>
+                                    <th class="px-5 py-2.5">Schedule</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#E5E7EB] text-[13px]">${rows}</tbody>
+                        </table>
+                    </div>`;
+            }
+
+            $('#overlapBody').html(`
+                <div>
+                    <div class="px-5 pt-4 pb-2 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Overlap Bookings</div>
+                    ${bookingsHtml}
+                </div>
+                <div>
+                    <div class="px-5 pt-4 pb-2 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Overlap Sessions</div>
+                    ${sessionsHtml}
+                </div>`);
+            $('#overlapPanel').removeClass('hidden');
+        });
+
+        $('#btnCloseOverlap').click(function () {
+            $('#overlapPanel').addClass('hidden');
         });
 
         $('#btnSave').click(function () {
@@ -432,14 +628,8 @@
                 showAlert("Start time and end time must be defined.");
                 return;
             }
-            let start = parseDMY(sVal);
-            let end = parseDMY(eVal);
-            if (!start || !end) {
-                showAlert("Use DD/MM/YYYY HH:mm format (e.g. 26/12/2026 09:00).");
-                return;
-            }
-            sVal = toIsoLocal(start);
-            eVal = toIsoLocal(end);
+            let start = new Date(sVal);
+            let end = new Date(eVal);
             if (start >= end) {
                 showAlert("Invalid time interval.");
                 return;
@@ -573,14 +763,15 @@
             editId = item.id;
             $('#consoleId').val(item.consoleId).prop('disabled', true);
             $('#customerId').val(item.customerId);
-            $('#startTime').val(formatInput(item.startTime));
-            $('#endTime').val(formatInput(item.endTime));
+            $('#startTime').val(item.startTime);
+            $('#endTime').val(item.endTime);
             $('#depositAmount').val(item.depositAmount);
             $('#bookingStatus').val(item.bookingStatus);
             $('#statusWrap').removeClass('hidden');
             $('#formTitle').text('Edit Booking #' + item.id);
             $('#btnSave').text('Update Booking');
-            $('#btnCancel').removeClass('hidden');
+            $('#checkCard').addClass('hidden');
+            $('#formCard').removeClass('hidden');
             updateEstimate();
         }
 

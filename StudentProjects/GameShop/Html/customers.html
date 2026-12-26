@@ -16,6 +16,9 @@
             background-color: #FFFFFF;
             color: #111111;
         }
+        tr.row-selected td:first-child {
+            box-shadow: inset 3px 0 0 #111111;
+        }
     </style>
 </head>
 
@@ -61,19 +64,24 @@
 
         <main class="min-w-0 flex-1 px-5 py-8 md:px-8">
             <div class="mx-auto max-w-5xl">
-        <div class="mb-6">
-            <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Customers</h1>
-            <p class="mt-1 text-sm text-[#4B5563]">Manage customer profiles. Cannot delete if active bookings or game sessions exist.</p>
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Customers</h1>
+                <p class="mt-1 text-sm text-[#4B5563]">Manage customer profiles. Cannot delete if active bookings or game sessions exist.</p>
+            </div>
+            <button type="button" id="btnOpenForm" class="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors">
+                <i class="hgi-stroke hgi-add-01 text-[16px]"></i><span>Add Customer</span>
+            </button>
         </div>
 
-        <div id="alertBox" class="mb-5 hidden rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-[13px] text-[#111111]"></div>
-
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <section class="h-fit rounded-2xl border border-[#E5E7EB] bg-white">
+        <div class="space-y-6">
+            <div id="formCard" class="fixed inset-0 z-50 m-0 hidden flex h-full w-full items-center justify-center bg-black/40 p-4">
+                <section class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
                 <div class="p-5">
                     <h2 id="formTitle" class="text-[15px] font-semibold text-[#111111]">Add Customer</h2>
                     <p class="mt-1 text-[13px] text-[#4B5563]">All contact fields are optional.</p>
                 </div>
+                <div id="alertBox" class="mx-5 mb-4 hidden rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-[13px] text-[#111111]"></div>
                 <div class="space-y-4 border-t border-[#E5E7EB] p-5">
                     <div>
                         <label for="customerName" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Customer Name</label>
@@ -88,13 +96,14 @@
                         <input type="email" id="customerEmail" maxlength="120" placeholder="e.g. aung@example.com" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]">
                     </div>
                     <div class="flex items-center gap-2 pt-1">
-                        <button type="button" id="btnSave" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:opacity-90">Save Customer</button>
-                        <button type="button" id="btnCancel" class="hidden rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB]">Cancel</button>
+                        <button type="button" id="btnSave" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors">Save Customer</button>
+                        <button type="button" id="btnCancel" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Cancel</button>
                     </div>
                 </div>
             </section>
+            </div>
 
-            <section class="rounded-2xl border border-[#E5E7EB] bg-white lg:col-span-2">
+            <section class="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
                 <div class="flex items-center justify-between p-5">
                     <h2 class="text-[15px] font-semibold text-[#111111]">Customer Directory</h2>
                     <span id="recordCount" class="rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#6B7280]">0 items</span>
@@ -102,12 +111,11 @@
                 <div class="overflow-x-auto border-t border-[#E5E7EB]">
                     <table class="w-full border-collapse text-left">
                         <thead>
-                            <tr class="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
+                            <tr class="border-b border-[#E5E7EB] bg-white text-xs font-medium text-[#6B7280]">
                                 <th class="px-5 py-3">ID</th>
                                 <th class="px-5 py-3">Name</th>
                                 <th class="px-5 py-3">Phone</th>
                                 <th class="px-5 py-3">Email</th>
-                                <th class="px-5 py-3 text-right">History</th>
                                 <th class="px-5 py-3 text-right">Actions</th>
                             </tr>
                         </thead>
@@ -116,6 +124,24 @@
                 </div>
             </section>
         </div>
+
+        <!-- Customer Bookings / Sessions Lookup Panel -->
+        <section id="detailPanel" class="mt-6 hidden rounded-2xl border border-[#E5E7EB] bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+                <div>
+                    <h2 id="detailTitle" class="text-[15px] font-semibold text-[#111111]"></h2>
+                    <p id="detailSubtitle" class="mt-0.5 text-[13px] text-[#6B7280]"></p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="inline-flex items-center gap-1 rounded-[10px] border border-[#E5E7EB] bg-white p-1">
+                        <button type="button" id="tabBookings" class="rounded-[8px] bg-[#111111] px-3 py-1 text-xs font-medium text-white">Bookings</button>
+                        <button type="button" id="tabSessions" class="rounded-[8px] px-3 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">Game Sessions</button>
+                    </div>
+                    <button type="button" id="btnCloseDetail" class="rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Close</button>
+                </div>
+            </div>
+            <div id="detailBody" class="overflow-x-auto border-t border-[#E5E7EB]"></div>
+        </section>
             </div>
         </main>
     </div>
@@ -125,7 +151,11 @@
         const KEY_CUSTOMERS = "gs_customers";
         const KEY_BOOKINGS = "gs_bookings";
         const KEY_SESSIONS = "gs_sessions";
+        const KEY_CONSOLES = "gs_consoles";
+        const KEY_GAMES = "gs_games";
         let editId = null;
+        let selectedCustomerId = null;
+        let activeDetailTab = 'bookings';
 
         function readList(key) {
             let raw = localStorage.getItem(key);
@@ -145,6 +175,11 @@
         }
 
         function showAlert(msg) {
+            let modal = $('#formCard, #rewardFormCard').first();
+            if (modal.length && modal.hasClass('hidden')) {
+                window.alert(msg);
+                return;
+            }
             $('#alertBox').text(msg).removeClass('hidden');
         }
 
@@ -163,44 +198,204 @@
             $('#customerEmail').val('');
             $('#formTitle').text('Add Customer');
             $('#btnSave').text('Save Customer');
-            $('#btnCancel').addClass('hidden');
+            $('#formCard').addClass('hidden');
+        }
+
+        $('#btnOpenForm').click(function () {
+            clearAlert();
+            resetForm();
+            $('#formCard').removeClass('hidden');
+            $('#customerName').focus();
+        });
+
+        function formatShort(dtStr) {
+            if (!dtStr) return '—';
+            let d = new Date(dtStr);
+            if (isNaN(d.getTime())) return dtStr;
+            let dd = String(d.getDate()).padStart(2, '0');
+            let mm = String(d.getMonth() + 1).padStart(2, '0');
+            let yyyy = d.getFullYear();
+            let h = d.getHours();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            let min = String(d.getMinutes()).padStart(2, '0');
+            return `${dd}/${mm}/${yyyy} ${String(h).padStart(2, '0')}:${min} ${ampm}`;
         }
 
         function loadData() {
             let customers = readList(KEY_CUSTOMERS).filter(function (c) { return !c.isDeleted; });
-            let bookings = readList(KEY_BOOKINGS).filter(function (b) { return !b.isDeleted; });
-            let sessions = readList(KEY_SESSIONS).filter(function (s) { return !s.isDeleted; });
 
             $('#recordCount').text(customers.length + (customers.length === 1 ? ' item' : ' items'));
             $('#tbDataTable').html('');
 
             if (customers.length === 0) {
-                $('#tbDataTable').append('<tr><td colspan="6" class="px-5 py-8 text-center text-[13px] text-[#6B7280]">No customers yet. Add one on the left.</td></tr>');
+                $('#tbDataTable').append('<tr><td colspan="5" class="px-5 py-8 text-center text-[13px] text-[#6B7280]">No customers yet. Add one on the left.</td></tr>');
                 return;
             }
 
             for (let i = 0; i < customers.length; i++) {
                 let c = customers[i];
-                let bCount = bookings.filter(function (b) { return b.customerId === c.id; }).length;
-                let sCount = sessions.filter(function (s) { return s.customerId === c.id; }).length;
+                let selectedClass = selectedCustomerId === c.id ? 'row-selected' : 'hover:bg-[#F9FAFB]';
                 let row = `
-                    <tr class="hover:bg-[#F9FAFB]">
+                    <tr class="cursor-pointer ${selectedClass}" onclick="selectCustomer(${c.id})">
                         <td class="px-5 py-3.5 tabular-nums text-[#6B7280]">#${c.id}</td>
                         <td class="px-5 py-3.5 font-medium text-[#111111]">${escapeHtml(c.customerName || '—')}</td>
                         <td class="px-5 py-3.5 tabular-nums text-[#4B5563]">${escapeHtml(c.customerPhoneNumber || '—')}</td>
                         <td class="px-5 py-3.5 text-[#4B5563]">${escapeHtml(c.customerEmail || '—')}</td>
-                        <td class="px-5 py-3.5 text-right tabular-nums text-xs text-[#6B7280]">${bCount}B / ${sCount}S</td>
                         <td class="px-5 py-3.5 text-right">
-                            <div class="inline-flex items-center overflow-hidden rounded-full border border-[#E5E7EB] bg-white">
-                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#111111] hover:bg-[#F9FAFB]" onclick="editItem(${c.id})">Edit</button>
+                            <div class="inline-flex items-center overflow-hidden rounded-full border border-[#E5E7EB] bg-white" onclick="event.stopPropagation()">
+                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#111111] hover:bg-[#F3F4F6]" onclick="editItem(${c.id})">Edit</button>
                                 <span class="h-4 w-px bg-[#E5E7EB]"></span>
-                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111111]" onclick="deleteItem(${c.id})">Delete</button>
+                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]" onclick="deleteItem(${c.id})">Delete</button>
                             </div>
                         </td>
                     </tr>`;
                 $('#tbDataTable').append(row);
             }
         }
+
+        function updateDetailTabs() {
+            let isBookings = activeDetailTab === 'bookings';
+            $('#tabBookings')
+                .toggleClass('bg-[#111111] text-white', isBookings)
+                .toggleClass('text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]', !isBookings);
+            $('#tabSessions')
+                .toggleClass('bg-[#111111] text-white', !isBookings)
+                .toggleClass('text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]', isBookings);
+        }
+
+        function selectCustomer(customerId) {
+            selectedCustomerId = customerId;
+            loadData();
+            updateDetailTabs();
+            if (activeDetailTab === 'bookings') {
+                showCustomerBookings(customerId);
+            } else {
+                showCustomerSessions(customerId);
+            }
+        }
+
+        $('#tabBookings').click(function () {
+            if (selectedCustomerId === null) return;
+            activeDetailTab = 'bookings';
+            updateDetailTabs();
+            showCustomerBookings(selectedCustomerId);
+        });
+
+        $('#tabSessions').click(function () {
+            if (selectedCustomerId === null) return;
+            activeDetailTab = 'sessions';
+            updateDetailTabs();
+            showCustomerSessions(selectedCustomerId);
+        });
+
+        function bookingStatusBadge(status) {
+            if (status === 'Confirmed') return '<span class="inline-flex items-center rounded-full border border-[#2CC9C8] bg-white px-2.5 py-0.5 text-xs font-medium text-[#0F766E]">Confirmed</span>';
+            if (status === 'Pending') return '<span class="inline-flex items-center rounded-full border border-[#EAB308] bg-white px-2.5 py-0.5 text-xs font-medium text-[#A16207]">Pending</span>';
+            if (status === 'Completed') return '<span class="inline-flex items-center rounded-full border border-[#22C55E] bg-white px-2.5 py-0.5 text-xs font-medium text-[#15803D]">Completed</span>';
+            if (status === 'Cancelled') return '<span class="inline-flex items-center rounded-full border border-[#EF4444] bg-white px-2.5 py-0.5 text-xs font-medium text-[#B91C1C]">Cancelled</span>';
+            return `<span class="inline-flex items-center rounded-full border border-[#D1D5DB] bg-white px-2.5 py-0.5 text-xs font-medium text-[#4B5563]">${escapeHtml(status)}</span>`;
+        }
+
+        function sessionStatusBadge(isActive) {
+            return isActive
+                ? '<span class="inline-flex items-center rounded-full border border-[#2CC9C8] bg-white px-2.5 py-0.5 text-xs font-medium text-[#0F766E]">Active</span>'
+                : '<span class="inline-flex items-center rounded-full border border-[#D1D5DB] bg-white px-2.5 py-0.5 text-xs font-medium text-[#4B5563]">Ended</span>';
+        }
+
+        function showCustomerBookings(customerId) {
+            let customers = readList(KEY_CUSTOMERS);
+            let cu = customers.find(function (c) { return c.id === customerId && !c.isDeleted; });
+            if (!cu) return;
+            let consoles = readList(KEY_CONSOLES);
+            let list = readList(KEY_BOOKINGS).filter(function (b) { return !b.isDeleted && b.customerId === customerId; });
+
+            $('#detailTitle').text('Bookings — ' + (cu.customerName || ('Customer #' + cu.id)));
+            $('#detailSubtitle').text([cu.customerPhoneNumber, cu.customerEmail].filter(Boolean).join(' · ') || ('Customer #' + cu.id));
+
+            if (list.length === 0) {
+                $('#detailBody').html('<div class="px-5 py-8 text-center text-[13px] text-[#6B7280]">No bookings found for this customer.</div>');
+            } else {
+                let rows = list.map(function (b) {
+                    let con = consoles.find(function (x) { return x.id === b.consoleId; });
+                    return `
+                        <tr class="hover:bg-[#F9FAFB]">
+                            <td class="px-5 py-3 tabular-nums text-[#6B7280]">#${b.id}</td>
+                            <td class="px-5 py-3 font-medium text-[#111111]">${escapeHtml(con ? con.consoleNumber : 'Console #' + b.consoleId)}</td>
+                            <td class="px-5 py-3 tabular-nums text-xs text-[#4B5563]">${formatShort(b.startTime)} &rarr; ${formatShort(b.endTime)}</td>
+                            <td class="px-5 py-3 text-right tabular-nums text-[#111111]">${Number(b.depositAmount).toLocaleString()} / ${Number(b.totalAmount).toLocaleString()} MMK</td>
+                            <td class="px-5 py-3">${bookingStatusBadge(b.bookingStatus)}</td>
+                        </tr>`;
+                }).join('');
+                $('#detailBody').html(`
+                    <table class="w-full border-separate border-spacing-0 text-left">
+                        <thead>
+                            <tr class="border-b border-[#E5E7EB] bg-white text-xs font-medium text-[#6B7280]">
+                                <th class="px-5 py-3">ID</th>
+                                <th class="px-5 py-3">Console</th>
+                                <th class="px-5 py-3">Schedule</th>
+                                <th class="px-5 py-3 text-right">Deposit / Total</th>
+                                <th class="px-5 py-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#E5E7EB] text-[13px]">${rows}</tbody>
+                    </table>`);
+            }
+            $('#detailPanel').removeClass('hidden');
+        }
+
+        function showCustomerSessions(customerId) {
+            let customers = readList(KEY_CUSTOMERS);
+            let cu = customers.find(function (c) { return c.id === customerId && !c.isDeleted; });
+            if (!cu) return;
+            let consoles = readList(KEY_CONSOLES);
+            let games = readList(KEY_GAMES);
+            let list = readList(KEY_SESSIONS).filter(function (s) { return !s.isDeleted && s.customerId === customerId; });
+
+            $('#detailTitle').text('Game Sessions — ' + (cu.customerName || ('Customer #' + cu.id)));
+            $('#detailSubtitle').text([cu.customerPhoneNumber, cu.customerEmail].filter(Boolean).join(' · ') || ('Customer #' + cu.id));
+
+            if (list.length === 0) {
+                $('#detailBody').html('<div class="px-5 py-8 text-center text-[13px] text-[#6B7280]">No game sessions found for this customer.</div>');
+            } else {
+                let rows = list.map(function (s) {
+                    let con = consoles.find(function (x) { return x.id === s.consoleId; });
+                    let g = s.gameId ? games.find(function (x) { return x.id === s.gameId; }) : null;
+                    return `
+                        <tr class="hover:bg-[#F9FAFB]">
+                            <td class="px-5 py-3 tabular-nums text-[#6B7280]">#${s.id}</td>
+                            <td class="px-5 py-3 tabular-nums text-[#4B5563]">${s.bookingId ? '#' + s.bookingId : 'Walk-in'}</td>
+                            <td class="px-5 py-3 font-medium text-[#111111]">${escapeHtml(con ? con.consoleNumber : 'Console #' + s.consoleId)}</td>
+                            <td class="px-5 py-3 text-[#4B5563]">${escapeHtml(g ? g.title : '—')}</td>
+                            <td class="px-5 py-3 tabular-nums text-xs text-[#4B5563]">${formatShort(s.startTime)} &rarr; ${formatShort(s.endTime)}</td>
+                            <td class="px-5 py-3 text-right tabular-nums text-[#111111]">${Number(s.paidAmount).toLocaleString()} / ${Number(s.totalAmount).toLocaleString()} MMK</td>
+                            <td class="px-5 py-3">${sessionStatusBadge(s.isActive)}</td>
+                        </tr>`;
+                }).join('');
+                $('#detailBody').html(`
+                    <table class="w-full border-separate border-spacing-0 text-left">
+                        <thead>
+                            <tr class="border-b border-[#E5E7EB] bg-white text-xs font-medium text-[#6B7280]">
+                                <th class="px-5 py-3">ID</th>
+                                <th class="px-5 py-3">Booking</th>
+                                <th class="px-5 py-3">Console</th>
+                                <th class="px-5 py-3">Game</th>
+                                <th class="px-5 py-3">Schedule</th>
+                                <th class="px-5 py-3 text-right">Paid / Total</th>
+                                <th class="px-5 py-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#E5E7EB] text-[13px]">${rows}</tbody>
+                    </table>`);
+            }
+            $('#detailPanel').removeClass('hidden');
+        }
+
+        $('#btnCloseDetail').click(function () {
+            selectedCustomerId = null;
+            $('#detailPanel').addClass('hidden');
+            loadData();
+        });
 
         $('#btnSave').click(function () {
             clearAlert();
@@ -255,7 +450,7 @@
             $('#customerEmail').val(item.customerEmail || '');
             $('#formTitle').text('Edit Customer #' + item.id);
             $('#btnSave').text('Update Customer');
-            $('#btnCancel').removeClass('hidden');
+            $('#formCard').removeClass('hidden');
         }
 
         function deleteItem(id) {

@@ -61,21 +61,29 @@
 
         <main class="min-w-0 flex-1 px-5 py-8 md:px-8">
             <div class="mx-auto max-w-5xl">
-        <div class="mb-6">
-            <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Loyalty Points</h1>
-            <p class="mt-1 text-sm text-[#4B5563]">Simulated locally (1 pt per 1,000 MMK spent). Manage rewards, check customer balances, process events, and claim rewards.</p>
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Loyalty Points</h1>
+                <p class="mt-1 text-sm text-[#4B5563]">Simulated locally (1 pt per 1,000 MMK spent). Manage rewards, check customer balances, process events, and claim rewards.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnOpenEventForm" class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">
+                    <i class="hgi-stroke hgi-award-01 text-[16px]"></i><span>Event / Claim</span>
+                </button>
+                <button type="button" id="btnOpenRewardForm" class="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors">
+                    <i class="hgi-stroke hgi-add-01 text-[16px]"></i><span>Add Reward</span>
+                </button>
+            </div>
         </div>
 
-        <div id="alertBox" class="mb-5 hidden rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-[13px] text-[#111111]"></div>
-
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <!-- Left Column: Rewards Form & Event Form -->
-            <div class="space-y-6">
-                <section class="rounded-2xl border border-[#E5E7EB] bg-white">
+        <div class="space-y-6">
+            <div id="rewardFormCard" class="fixed inset-0 z-50 m-0 hidden flex h-full w-full items-center justify-center bg-black/40 p-4">
+                <section class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
                     <div class="p-5">
                         <h2 id="rewardFormTitle" class="text-[15px] font-semibold text-[#111111]">Add Reward</h2>
                     </div>
-                    <div class="space-y-3.5 border-t border-[#E5E7EB] p-5">
+                    <div id="alertBox" class="mx-5 mb-4 hidden rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-[13px] text-[#111111]"></div>
+                <div class="space-y-3.5 border-t border-[#E5E7EB] p-5">
                         <div>
                             <label for="rewardName" class="mb-1 block text-[13px] font-medium text-[#111111]">Name</label>
                             <input type="text" id="rewardName" placeholder="e.g. 1 Free Hour" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]">
@@ -94,18 +102,16 @@
                                 <input type="number" id="stockQuantity" min="0" step="1" placeholder="20" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
                             </div>
                         </div>
-                        <label class="flex items-center gap-2 text-[13px] text-[#4B5563]">
-                            <input type="checkbox" id="isActive" checked class="h-4 w-4 accent-[#111111]">
-                            Active reward
-                        </label>
                         <div class="flex items-center gap-2 pt-1">
-                            <button type="button" id="btnSaveReward" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:opacity-90">Save Reward</button>
-                            <button type="button" id="btnCancelReward" class="hidden rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4B5563] hover:border-[#D1D5DB]">Cancel</button>
+                            <button type="button" id="btnSaveReward" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors">Save Reward</button>
+                            <button type="button" id="btnCancelReward" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4B5563] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Cancel</button>
                         </div>
                     </div>
                 </section>
+            </div>
 
-                <section class="rounded-2xl border border-[#E5E7EB] bg-white">
+                <div id="eventFormCard" class="fixed inset-0 z-50 m-0 hidden flex h-full w-full items-center justify-center bg-black/40 p-4">
+                <section class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
                     <div class="p-5">
                         <h2 class="text-[15px] font-semibold text-[#111111]">Process Event / Claim</h2>
                         <p class="mt-1 text-[13px] text-[#4B5563]">Look up a customer to award points or claim a reward.</p>
@@ -127,18 +133,21 @@
                             <label for="eventAmount" class="mb-1 block text-[13px] font-medium text-[#111111]">Amount (MMK)</label>
                             <input type="number" id="eventAmount" min="0" step="500" placeholder="5000" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
                         </div>
-                        <button type="button" id="btnProcessEvent" class="w-full rounded-full bg-[#111111] px-4 py-2 text-[13px] font-medium text-white hover:opacity-90">Award Points</button>
+                        <button type="button" id="btnProcessEvent" class="w-full rounded-full bg-[#111111] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors">Award Points</button>
                         <div class="border-t border-[#E5E7EB] pt-3.5">
                             <label for="claimRewardId" class="mb-1 block text-[13px] font-medium text-[#111111]">Reward to Claim</label>
                             <select id="claimRewardId" class="mb-2.5 w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
-                            <button type="button" id="btnClaimReward" class="w-full rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F9FAFB]">Claim Reward</button>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="btnClaimReward" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Claim Reward</button>
+                                <button type="button" id="btnCloseEventCard" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4B5563] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Close</button>
+                            </div>
                         </div>
                     </div>
                 </section>
             </div>
 
-            <!-- Right Column: Rewards & Events Tables -->
-            <div class="space-y-6 lg:col-span-2">
+            <!-- Rewards & Events Tables -->
+            <div class="space-y-6">
                 <section class="rounded-2xl border border-[#E5E7EB] bg-white">
                     <div class="flex items-center justify-between p-5">
                         <h2 class="text-[15px] font-semibold text-[#111111]">Rewards Catalog</h2>
@@ -147,7 +156,7 @@
                     <div class="overflow-x-auto border-t border-[#E5E7EB]">
                         <table class="w-full border-collapse text-left">
                             <thead>
-                                <tr class="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
+                                <tr class="border-b border-[#E5E7EB] bg-white text-xs font-medium text-[#6B7280]">
                                     <th class="px-5 py-3">Reward</th>
                                     <th class="px-5 py-3 text-right">Cost</th>
                                     <th class="px-5 py-3 text-right">Stock</th>
@@ -168,7 +177,7 @@
                     <div class="overflow-x-auto border-t border-[#E5E7EB]">
                         <table class="w-full border-collapse text-left">
                             <thead>
-                                <tr class="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
+                                <tr class="border-b border-[#E5E7EB] bg-white text-xs font-medium text-[#6B7280]">
                                     <th class="px-5 py-3">External User</th>
                                     <th class="px-5 py-3">Event Key</th>
                                     <th class="px-5 py-3">Reference</th>
@@ -188,7 +197,7 @@
                     <div class="overflow-x-auto border-t border-[#E5E7EB]">
                         <table class="w-full border-collapse text-left">
                             <thead>
-                                <tr class="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
+                                <tr class="border-b border-[#E5E7EB] bg-white text-xs font-medium text-[#6B7280]">
                                     <th class="px-5 py-3">External User</th>
                                     <th class="px-5 py-3">Reward ID</th>
                                     <th class="px-5 py-3">Reference ID</th>
@@ -238,6 +247,11 @@
         }
 
         function showAlert(msg) {
+            let modal = $('#formCard, #rewardFormCard').first();
+            if (modal.length && modal.hasClass('hidden')) {
+                window.alert(msg);
+                return;
+            }
             $('#alertBox').text(msg).removeClass('hidden');
         }
 
@@ -280,11 +294,27 @@
             $('#rewardDesc').val('');
             $('#pointCost').val('');
             $('#stockQuantity').val('');
-            $('#isActive').prop('checked', true);
             $('#rewardFormTitle').text('Add Reward');
             $('#btnSaveReward').text('Save Reward');
-            $('#btnCancelReward').addClass('hidden');
+            $('#rewardFormCard').addClass('hidden');
         }
+
+        $('#btnOpenRewardForm').click(function () {
+            clearAlert();
+            resetRewardForm();
+            $('#eventFormCard').addClass('hidden');
+            $('#rewardFormCard').removeClass('hidden');
+        });
+
+        $('#btnOpenEventForm').click(function () {
+            clearAlert();
+            $('#rewardFormCard').addClass('hidden');
+            $('#eventFormCard').removeClass('hidden');
+        });
+
+        $('#btnCloseEventCard').click(function () {
+            $('#eventFormCard').addClass('hidden');
+        });
 
         function loadRewards() {
             let rewards = readList(KEY_REWARDS);
@@ -310,16 +340,16 @@
                     <tr class="hover:bg-[#F9FAFB]">
                         <td class="px-5 py-3.5">
                             <div class="font-medium text-[#111111]">${escapeHtml(r.name)}</div>
-                            <div class="text-xs text-[#6B7280]">${escapeHtml(r.description || '—')}</div>
+                            ${r.description ? `<div class="text-xs text-[#6B7280]">${escapeHtml(r.description)}</div>` : ''}
                         </td>
                         <td class="px-5 py-3.5 text-right tabular-nums font-medium text-[#111111]">${r.pointCost} pts</td>
                         <td class="px-5 py-3.5 text-right tabular-nums text-[#4B5563]">${r.stockQuantity}</td>
                         <td class="px-5 py-3.5">${statusBadge}</td>
                         <td class="px-5 py-3.5 text-right">
                             <div class="inline-flex items-center overflow-hidden rounded-full border border-[#E5E7EB] bg-white">
-                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#111111] hover:bg-[#F9FAFB]" onclick="editReward('${escapeHtml(r.id)}')">Edit</button>
+                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#111111] hover:bg-[#F3F4F6]" onclick="editReward('${escapeHtml(r.id)}')">Edit</button>
                                 <span class="h-4 w-px bg-[#E5E7EB]"></span>
-                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111111]" onclick="deleteReward('${escapeHtml(r.id)}')">Delete</button>
+                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]" onclick="deleteReward('${escapeHtml(r.id)}')">Delete</button>
                             </div>
                         </td>
                     </tr>`;
@@ -378,7 +408,6 @@
             let description = $('#rewardDesc').val().trim();
             let pointCost = parseInt($('#pointCost').val(), 10);
             let stockQuantity = parseInt($('#stockQuantity').val(), 10);
-            let isActive = $('#isActive').is(':checked');
 
             if (!name) {
                 showAlert("Reward name is required.");
@@ -403,7 +432,7 @@
                     description: description,
                     pointCost: pointCost,
                     stockQuantity: stockQuantity,
-                    isActive: isActive
+                    isActive: true
                 });
             } else {
                 let idx = rewards.findIndex(function (r) { return r.id === editRewardId; });
@@ -412,7 +441,6 @@
                 rewards[idx].description = description;
                 rewards[idx].pointCost = pointCost;
                 rewards[idx].stockQuantity = stockQuantity;
-                rewards[idx].isActive = isActive;
             }
 
             writeList(KEY_REWARDS, rewards);
@@ -436,10 +464,10 @@
             $('#rewardDesc').val(r.description);
             $('#pointCost').val(r.pointCost);
             $('#stockQuantity').val(r.stockQuantity);
-            $('#isActive').prop('checked', r.isActive);
             $('#rewardFormTitle').text('Edit Reward');
             $('#btnSaveReward').text('Update Reward');
-            $('#btnCancelReward').removeClass('hidden');
+            $('#eventFormCard').addClass('hidden');
+            $('#rewardFormCard').removeClass('hidden');
         }
 
         function deleteReward(id) {

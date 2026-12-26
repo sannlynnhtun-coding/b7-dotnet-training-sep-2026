@@ -16,6 +16,23 @@
             background-color: #FFFFFF;
             color: #111111;
         }
+        input[type="datetime-local"] {
+            color-scheme: light;
+            accent-color: #111111;
+        }
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            opacity: 0.55;
+            border-radius: 6px;
+            padding: 2px;
+        }
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+            background-color: #F3F4F6;
+        }
+        tr.row-selected td:first-child {
+            box-shadow: inset 3px 0 0 #111111;
+        }
     </style>
 </head>
 
@@ -60,21 +77,26 @@
         </aside>
 
         <main class="min-w-0 flex-1 px-5 py-8 md:px-8">
-            <div class="mx-auto max-w-5xl">
-        <div class="mb-6">
-            <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Game Sessions</h1>
-            <p class="mt-1 text-sm text-[#4B5563]">Start a walk-in or convert a booking. Creating marks console Taken, deducts game stock, and awards loyalty points.</p>
+            <div class="mx-auto max-w-7xl">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Game Sessions</h1>
+                <p class="mt-1 text-sm text-[#4B5563]">Start a walk-in or convert a booking. Creating marks console Taken, deducts game stock, and awards loyalty points.</p>
+            </div>
+            <button type="button" id="btnOpenForm" class="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors">
+                <i class="hgi-stroke hgi-add-01 text-[16px]"></i><span>Start Session</span>
+            </button>
         </div>
 
-        <div id="alertBox" class="mb-5 hidden rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-[13px] text-[#111111]"></div>
-
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <section class="h-fit rounded-2xl border border-[#E5E7EB] bg-white">
+        <div class="space-y-6">
+            <div id="formCard" class="fixed inset-0 z-50 m-0 hidden flex h-full w-full items-center justify-center bg-black/40 p-4">
+                <section class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
                 <div class="p-5">
                     <h2 id="formTitle" class="text-[15px] font-semibold text-[#111111]">Start Session</h2>
                     <p id="modeHint" class="mt-1 text-[13px] text-[#4B5563]">Leave Booking empty for a walk-in session.</p>
                 </div>
-                <div class="space-y-4 border-t border-[#E5E7EB] p-5">
+                <div id="alertBox" class="mx-5 mb-4 hidden rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-[13px] text-[#111111]"></div>
+                <div class="grid grid-cols-1 gap-4 border-t border-[#E5E7EB] p-5 md:grid-cols-2">
                     <div id="bookingWrap">
                         <label for="bookingId" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Booking (optional)</label>
                         <select id="bookingId" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
@@ -93,11 +115,11 @@
                     </div>
                     <div>
                         <label for="startTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Start Time</label>
-                        <input type="text" id="startTime" placeholder="DD/MM/YYYY HH:mm" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                        <input type="datetime-local" id="startTime" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
                     </div>
                     <div>
                         <label for="endTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">End Time</label>
-                        <input type="text" id="endTime" placeholder="DD/MM/YYYY HH:mm" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                        <input type="datetime-local" id="endTime" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
                     </div>
                     <div>
                         <label for="paidAmount" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Paid Amount (MMK)</label>
@@ -108,14 +130,34 @@
                         <label for="eventKey" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Loyalty Event Key (optional)</label>
                         <input type="text" id="eventKey" placeholder="e.g. session_play" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]">
                     </div>
-                    <div class="flex items-center gap-2 pt-1">
-                        <button type="button" id="btnSave" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:opacity-90">Start Session</button>
-                        <button type="button" id="btnCancel" class="hidden rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4B5563] hover:border-[#D1D5DB]">Cancel</button>
+                    <div class="flex items-center gap-2 pt-1 md:col-span-2">
+                        <button type="button" id="btnSave" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors">Start Session</button>
+                        <button type="button" id="btnCancel" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4B5563] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Cancel</button>
                     </div>
                 </div>
             </section>
+            </div>
 
-            <section class="rounded-2xl border border-[#E5E7EB] bg-white lg:col-span-2">
+            <!-- Session Detail Overlay Modal -->
+            <div id="detailPanel" class="fixed inset-0 z-50 m-0 hidden flex h-full w-full items-center justify-center bg-black/40 p-4">
+                <section class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
+                    <div class="flex items-start justify-between gap-3 p-5">
+                        <div>
+                            <h2 id="detailTitle" class="text-[15px] font-semibold text-[#111111]"></h2>
+                            <p id="detailSubtitle" class="mt-0.5 text-[13px] text-[#6B7280]"></p>
+                        </div>
+                        <button type="button" id="btnCloseDetail" title="Close" aria-label="Close" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                            <i class="hgi-stroke hgi-cancel-01 text-[16px]"></i>
+                        </button>
+                    </div>
+                    <div id="detailBody" class="space-y-3 border-t border-[#E5E7EB] p-5 text-[13px]"></div>
+                    <div class="border-t border-[#E5E7EB] p-4">
+                        <button type="button" id="btnDetailToggleActive" class="w-full rounded-full bg-[#111111] px-4 py-2 text-xs font-medium text-white hover:bg-[#2CC9C8] transition-colors"></button>
+                    </div>
+                </section>
+            </div>
+
+            <section class="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
                 <div class="flex items-center justify-between p-5">
                     <h2 class="text-[15px] font-semibold text-[#111111]">Sessions</h2>
                     <span id="recordCount" class="rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#6B7280]">0 items</span>
@@ -123,12 +165,11 @@
                 <div class="overflow-x-auto border-t border-[#E5E7EB]">
                     <table class="w-full border-collapse text-left">
                         <thead>
-                            <tr class="border-b border-[#E5E7EB] bg-[#F9FAFB] text-xs font-medium text-[#6B7280]">
-                                <th class="px-4 py-3">ID</th>
-                                <th class="px-4 py-3">Console / Customer</th>
-                                <th class="px-4 py-3">Game</th>
+                            <tr class="border-b border-[#E5E7EB] bg-white text-xs font-medium text-[#6B7280]">
+                                <th class="px-4 py-3">Console &amp; Customer</th>
+                                <th class="px-4 py-3">Date</th>
                                 <th class="px-4 py-3">Time</th>
-                                <th class="px-4 py-3 text-right">Paid / Total</th>
+                                <th class="px-4 py-3 text-right">Paid</th>
                                 <th class="px-4 py-3">Status</th>
                                 <th class="px-4 py-3 text-right">Actions</th>
                             </tr>
@@ -153,6 +194,7 @@
         const KEY_ACCOUNTS = "gs_loyalty_accounts";
         const KEY_EVENTS = "gs_loyalty_events";
         let editId = null;
+        let selectedSessionId = null;
 
         function readList(key) {
             let raw = localStorage.getItem(key);
@@ -172,6 +214,11 @@
         }
 
         function showAlert(msg) {
+            let modal = $('#formCard, #rewardFormCard').first();
+            if (modal.length && modal.hasClass('hidden')) {
+                window.alert(msg);
+                return;
+            }
             $('#alertBox').text(msg).removeClass('hidden');
         }
 
@@ -201,6 +248,27 @@
             let open = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 9, 0, 0, 0);
             let close = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 17, 0, 0, 0);
             return start >= open && end <= close;
+        }
+
+        function formatDate(dtStr) {
+            if (!dtStr) return '—';
+            let d = new Date(dtStr);
+            if (isNaN(d.getTime())) return dtStr;
+            let dd = String(d.getDate()).padStart(2, '0');
+            let mm = String(d.getMonth() + 1).padStart(2, '0');
+            let yyyy = d.getFullYear();
+            return `${dd}/${mm}/${yyyy}`;
+        }
+
+        function formatTime(dtStr) {
+            if (!dtStr) return '—';
+            let d = new Date(dtStr);
+            if (isNaN(d.getTime())) return dtStr;
+            let h = d.getHours();
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            let min = String(d.getMinutes()).padStart(2, '0');
+            return `${String(h).padStart(2, '0')}:${min} ${ampm}`;
         }
 
         function formatShort(dtStr) {
@@ -296,25 +364,28 @@
             return "Points Received.Total point : " + acc.currentBalance + " points";
         }
 
-        function loadDropdowns() {
+        function loadDropdowns(includeConsoleId) {
             let bookings = readList(KEY_BOOKINGS).filter(function (b) {
                 return !b.isDeleted && b.bookingStatus !== 'Completed' && b.bookingStatus !== 'Cancelled';
             });
-            let consoles = readList(KEY_CONSOLES).filter(function (c) { return !c.isDeleted; });
+            let allConsoles = readList(KEY_CONSOLES).filter(function (c) { return !c.isDeleted; });
+            let dropdownConsoles = allConsoles.filter(function (c) {
+                return c.currentStatus.toLowerCase() === 'available' || (includeConsoleId && c.id === includeConsoleId);
+            });
             let customers = readList(KEY_CUSTOMERS).filter(function (c) { return !c.isDeleted; });
             let games = readList(KEY_GAMES).filter(function (g) { return !g.isDeleted; });
 
             $('#bookingId').html('<option value="">None (Walk-in)</option>');
             for (let i = 0; i < bookings.length; i++) {
                 let b = bookings[i];
-                let con = consoles.find(function (c) { return c.id === b.consoleId; });
+                let con = allConsoles.find(function (c) { return c.id === b.consoleId; });
                 $('#bookingId').append(`<option value="${b.id}">Booking #${b.id} — ${escapeHtml(con ? con.consoleNumber : 'Console #' + b.consoleId)} (${b.bookingStatus})</option>`);
             }
 
-            $('#consoleId').html('<option value="">Select console...</option>');
-            for (let i = 0; i < consoles.length; i++) {
-                let c = consoles[i];
-                $('#consoleId').append(`<option value="${c.id}">${escapeHtml(c.consoleNumber)} — ${c.currentStatus}</option>`);
+            $('#consoleId').html('');
+            for (let i = 0; i < dropdownConsoles.length; i++) {
+                let c = dropdownConsoles[i];
+                $('#consoleId').append(`<option value="${c.id}">${escapeHtml(c.consoleNumber)}</option>`);
             }
 
             $('#customerId').html('<option value="">Select customer...</option>');
@@ -326,7 +397,7 @@
             $('#gameId').html('<option value="">None</option>');
             for (let i = 0; i < games.length; i++) {
                 let g = games[i];
-                $('#gameId').append(`<option value="${g.id}">${escapeHtml(g.title)} (avail: ${g.availableStock})</option>`);
+                $('#gameId').append(`<option value="${g.id}">${escapeHtml(g.title)} (${g.availableStock} left)</option>`);
             }
         }
 
@@ -343,18 +414,24 @@
             $('#paidAmount').val('0');
             $('#eventKey').val('');
             $('#modeHint').text('Leave Booking empty for a walk-in session.');
-            $('#paidHint').text('Walk-in requires at least 1 hour rate.');
+            $('#paidHint').removeClass('text-[#B45309] font-medium').addClass('text-[#6B7280]').text('Walk-in requires at least 1 hour rate.');
             $('#formTitle').text('Start Session');
             $('#btnSave').text('Start Session');
-            $('#btnCancel').addClass('hidden');
+            $('#formCard').addClass('hidden');
             loadDropdowns();
         }
+
+        $('#btnOpenForm').click(function () {
+            clearAlert();
+            resetForm();
+            $('#formCard').removeClass('hidden');
+        });
 
         $('#bookingId').change(function () {
             let bId = Number($(this).val());
             if (!bId) {
                 $('#endTime').prop('disabled', false);
-                $('#paidHint').text('Walk-in requires at least 1 hour rate.');
+                $('#paidHint').removeClass('text-[#B45309] font-medium').addClass('text-[#6B7280]').text('Walk-in requires at least 1 hour rate.');
                 $('#modeHint').text('Leave Booking empty for a walk-in session.');
                 return;
             }
@@ -365,10 +442,10 @@
             let remaining = round2(b.totalAmount - b.depositAmount);
             $('#consoleId').val(b.consoleId);
             $('#customerId').val(b.customerId);
-            $('#startTime').val(formatInput(b.startTime));
-            $('#endTime').val(formatInput(b.endTime)).prop('disabled', true);
-            $('#paidAmount').val(remaining);
-            $('#paidHint').text('Remaining balance required: ' + remaining.toLocaleString() + ' MMK (deposit: ' + Number(b.depositAmount).toLocaleString() + ' MMK).');
+            $('#startTime').val(b.startTime);
+            $('#endTime').val(b.endTime).prop('disabled', true);
+            $('#paidAmount').val(b.depositAmount);
+            $('#paidHint').removeClass('text-[#6B7280]').addClass('text-[#B45309] font-medium').text('Remaining ' + remaining.toLocaleString() + ' MMK');
             $('#modeHint').text('Converting Booking #' + b.id + ' (EndTime locked).');
         });
 
@@ -382,7 +459,7 @@
             $('#tbDataTable').html('');
 
             if (sessions.length === 0) {
-                $('#tbDataTable').append('<tr><td colspan="7" class="px-4 py-8 text-center text-[13px] text-[#6B7280]">No game sessions yet. Start one on the left.</td></tr>');
+                $('#tbDataTable').append('<tr><td colspan="6" class="px-4 py-8 text-center text-[13px] text-[#6B7280]">No game sessions yet. Click Start Session to add one.</td></tr>');
                 return;
             }
 
@@ -390,46 +467,75 @@
                 let s = sessions[i];
                 let con = consoles.find(function (x) { return x.id === s.consoleId; });
                 let cu = customers.find(function (x) { return x.id === s.customerId; });
-                let g = s.gameId ? games.find(function (x) { return x.id === s.gameId; }) : null;
                 let badge = s.isActive
-                    ? '<span class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] px-2.5 py-0.5 text-xs font-medium text-[#111111]"><span class="h-1.5 w-1.5 rounded-full bg-[#EAB308]"></span>Active</span>'
-                    : '<span class="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-0.5 text-xs font-medium text-[#6B7280]">Ended</span>';
+                    ? '<span class="inline-flex items-center rounded-full border border-[#2CC9C8] bg-white px-2.5 py-0.5 text-xs font-medium text-[#0F766E]">Active</span>'
+                    : '<span class="inline-flex items-center rounded-full border border-[#D1D5DB] bg-white px-2.5 py-0.5 text-xs font-medium text-[#4B5563]">Ended</span>';
+                let selectedClass = selectedSessionId === s.id ? 'row-selected' : 'hover:bg-[#F9FAFB]';
 
                 let row = `
-                    <tr class="hover:bg-[#F9FAFB]">
-                        <td class="px-4 py-3.5 tabular-nums text-[#6B7280]">
-                            <div>#${s.id}</div>
-                            ${s.bookingId ? '<div class="text-[11px]">B#' + s.bookingId + '</div>' : ''}
-                        </td>
+                    <tr class="cursor-pointer ${selectedClass}" onclick="selectSession(${s.id})">
                         <td class="px-4 py-3.5">
                             <div class="font-medium text-[#111111]">${escapeHtml(con ? con.consoleNumber : 'Console #' + s.consoleId)}</div>
                             <div class="text-xs text-[#6B7280]">${escapeHtml(cu ? (cu.customerName || 'Customer #' + cu.id) : 'Customer #' + s.customerId)}</div>
                         </td>
-                        <td class="px-4 py-3.5 text-[#4B5563]">${escapeHtml(g ? g.title : '—')}</td>
+                        <td class="whitespace-nowrap px-4 py-3.5 tabular-nums text-xs text-[#111111]">${formatDate(s.startTime)}</td>
                         <td class="px-4 py-3.5 tabular-nums text-xs text-[#4B5563]">
-                            <div>${formatShort(s.startTime)}</div>
-                            <div class="text-[#6B7280]">&rarr; ${formatShort(s.endTime)} (${round2(s.totalHours)} hr)</div>
+                            <div>${formatTime(s.startTime)} &rarr; ${formatTime(s.endTime)}</div>
+                            <div class="text-[#6B7280]">Total : ${round2(s.totalHours)} ${round2(s.totalHours) === 1 ? 'hour' : 'hours'}</div>
                         </td>
-                        <td class="px-4 py-3.5 text-right tabular-nums">
-                            <div class="font-medium text-[#111111]">${Number(s.paidAmount).toLocaleString()}</div>
-                            <div class="text-xs text-[#6B7280]">of ${Number(s.totalAmount).toLocaleString()} MMK</div>
-                        </td>
-                        <td class="px-4 py-3.5">${badge}</td>
+                        <td class="px-4 py-3.5 text-right tabular-nums font-medium text-[#111111]">${Number(s.paidAmount).toLocaleString()} / ${Number(s.totalAmount).toLocaleString()} MMK</td>
+                        <td class="whitespace-nowrap px-4 py-3.5">${badge}</td>
                         <td class="px-4 py-3.5 text-right">
-                            <div class="inline-flex items-center overflow-hidden rounded-full border border-[#E5E7EB] bg-white">
-                                <button type="button" class="px-2.5 py-1 text-xs font-medium text-[#111111] hover:bg-[#F9FAFB]" onclick="editItem(${s.id})">Edit</button>
+                            <div class="inline-flex items-center overflow-hidden rounded-full border border-[#E5E7EB] bg-white" onclick="event.stopPropagation()">
+                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#111111] hover:bg-[#F3F4F6]" onclick="editItem(${s.id})">Edit</button>
                                 <span class="h-4 w-px bg-[#E5E7EB]"></span>
-                                ${s.isActive
-                                    ? `<button type="button" class="px-2.5 py-1 text-xs font-medium text-[#111111] hover:bg-[#F9FAFB]" onclick="endSession(${s.id})">End</button>`
-                                    : `<button type="button" class="px-2.5 py-1 text-xs font-medium text-[#111111] hover:bg-[#F9FAFB]" onclick="reactivateSession(${s.id})">Activate</button>`}
-                                <span class="h-4 w-px bg-[#E5E7EB]"></span>
-                                <button type="button" class="px-2.5 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111111]" onclick="deleteItem(${s.id})">Delete</button>
+                                <button type="button" class="px-3 py-1 text-xs font-medium text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111]" onclick="deleteItem(${s.id})">Delete</button>
                             </div>
                         </td>
                     </tr>`;
                 $('#tbDataTable').append(row);
             }
         }
+
+        function selectSession(id) {
+            selectedSessionId = id;
+            loadData();
+            let sessions = readList(KEY_SESSIONS);
+            let consoles = readList(KEY_CONSOLES);
+            let customers = readList(KEY_CUSTOMERS);
+            let games = readList(KEY_GAMES);
+            let s = sessions.find(function (x) { return x.id === id && !x.isDeleted; });
+            if (!s) {
+                $('#detailPanel').addClass('hidden');
+                return;
+            }
+            let con = consoles.find(function (x) { return x.id === s.consoleId; });
+            let cu = customers.find(function (x) { return x.id === s.customerId; });
+            let g = s.gameId ? games.find(function (x) { return x.id === s.gameId; }) : null;
+
+            $('#detailTitle').text('Session #' + s.id + ' — ' + (con ? con.consoleNumber : 'Console #' + s.consoleId));
+            $('#detailSubtitle').text((cu ? (cu.customerName || 'Customer #' + cu.id) : 'Customer #' + s.customerId) + ' · ' + (s.bookingId ? 'Booking #' + s.bookingId : 'Walk-in'));
+            $('#btnDetailToggleActive').text(s.isActive ? 'End Session' : 'Activate Session').off('click').on('click', function () {
+                if (s.isActive) endSession(s.id);
+                else reactivateSession(s.id);
+            });
+            $('#detailBody').html(`
+                <div class="flex items-center justify-between"><span class="text-[#6B7280]">Game</span><span class="font-medium text-[#111111]">${escapeHtml(g ? g.title : '—')}</span></div>
+                <div class="flex items-center justify-between"><span class="text-[#6B7280]">Date</span><span class="tabular-nums font-medium text-[#111111]">${formatDate(s.startTime)}</span></div>
+                <div class="flex items-center justify-between"><span class="text-[#6B7280]">Time</span><span class="tabular-nums font-medium text-[#111111]">${formatTime(s.startTime)} &rarr; ${formatTime(s.endTime)}</span></div>
+                <div class="flex items-center justify-between"><span class="text-[#6B7280]">Duration</span><span class="tabular-nums font-medium text-[#111111]">${round2(s.totalHours)} ${round2(s.totalHours) === 1 ? 'hour' : 'hours'}</span></div>
+                <div class="flex items-center justify-between"><span class="text-[#6B7280]">Paid</span><span class="tabular-nums font-medium text-[#111111]">${Number(s.paidAmount).toLocaleString()} / ${Number(s.totalAmount).toLocaleString()} MMK</span></div>
+                <div class="flex items-center justify-between"><span class="text-[#6B7280]">Booking</span><span class="tabular-nums font-medium text-[#111111]">${s.bookingId ? '#' + s.bookingId : 'Walk-in'}</span></div>
+                <div class="flex items-center justify-between"><span class="text-[#6B7280]">Status</span><span class="font-medium text-[#111111]">${s.isActive ? 'Active' : 'Ended'}</span></div>
+            `);
+            $('#detailPanel').removeClass('hidden');
+        }
+
+        $('#btnCloseDetail').click(function () {
+            selectedSessionId = null;
+            $('#detailPanel').addClass('hidden');
+            loadData();
+        });
 
         $('#btnSave').click(function () {
             clearAlert();
@@ -471,14 +577,8 @@
                     return;
                 }
 
-                let start = parseDMY(sVal);
-                let end = parseDMY(eVal);
-                if (!start || !end) {
-                    showAlert("Use DD/MM/YYYY HH:mm format (e.g. 26/12/2026 09:00).");
-                    return;
-                }
-                sVal = toIsoLocal(start);
-                eVal = toIsoLocal(end);
+                let start = new Date(sVal);
+                let end = new Date(eVal);
                 // Match GameSessionService: validate booking expiry & override endTime before checking start >= end.
                 let reqGame = null;
                 if (gameId !== null) {
@@ -616,14 +716,8 @@
                     return;
                 }
                 let target = sessions[idx];
-                let start = parseDMY(sVal);
-                let end = parseDMY(eVal);
-                if (!start || !end) {
-                    showAlert("Use DD/MM/YYYY HH:mm format (e.g. 26/12/2026 09:00).");
-                    return;
-                }
-                sVal = toIsoLocal(start);
-                eVal = toIsoLocal(end);
+                let start = new Date(sVal);
+                let end = new Date(eVal);
                 if (start >= end) {
                     showAlert("EndTime should not come first.");
                     return;
@@ -683,6 +777,22 @@
                     target.totalAmount = round2(totalHours * rate);
                 }
 
+                let newConsoleId = Number($('#consoleId').val());
+                if (newConsoleId && newConsoleId !== target.consoleId) {
+                    let newCon = consoles.find(function (c) { return c.id === newConsoleId && !c.isDeleted; });
+                    if (!newCon || newCon.currentStatus.toLowerCase() !== 'available') {
+                        showAlert("Selected console is not available.");
+                        return;
+                    }
+                    if (target.isActive) {
+                        let oldCon = consoles.find(function (c) { return c.id === target.consoleId; });
+                        if (oldCon && oldCon.currentStatus.toLowerCase() === 'taken') oldCon.currentStatus = 'Available';
+                        newCon.currentStatus = 'Taken';
+                    }
+                    target.consoleId = newConsoleId;
+                    writeList(KEY_CONSOLES, consoles);
+                }
+
                 target.customerId = customerId;
                 target.paidAmount = paid;
                 target.updatedAt = now;
@@ -708,19 +818,20 @@
             if (!s) return;
 
             editId = s.id;
+            loadDropdowns(s.consoleId);
             $('#bookingWrap').addClass('hidden');
             $('#eventKeyWrap').addClass('hidden');
-            $('#consoleId').val(s.consoleId).prop('disabled', true);
+            $('#consoleId').prop('disabled', false).val(s.consoleId);
             $('#customerId').val(s.customerId);
             $('#gameId').val(s.gameId === null ? '' : s.gameId);
-            $('#startTime').val(formatInput(s.startTime));
-            $('#endTime').prop('disabled', false).val(formatInput(s.endTime));
+            $('#startTime').val(s.startTime);
+            $('#endTime').prop('disabled', false).val(s.endTime);
             $('#paidAmount').val(s.paidAmount);
             $('#modeHint').text('Editing Session #' + s.id + '. Swapping game adjusts stock automatically.');
             $('#paidHint').text('Edit total paid amount.');
             $('#formTitle').text('Edit Session #' + s.id);
             $('#btnSave').text('Update Session');
-            $('#btnCancel').removeClass('hidden');
+            $('#formCard').removeClass('hidden');
         }
 
         function endSession(id) {
@@ -749,6 +860,7 @@
             writeList(KEY_GAMES, games);
             loadDropdowns();
             loadData();
+            if (selectedSessionId === id) selectSession(id);
         }
 
         function reactivateSession(id) {
@@ -777,6 +889,7 @@
             writeList(KEY_GAMES, games);
             loadDropdowns();
             loadData();
+            if (selectedSessionId === id) selectSession(id);
         }
 
         function deleteItem(id) {
@@ -806,6 +919,10 @@
             writeList(KEY_CONSOLES, consoles);
             writeList(KEY_GAMES, games);
             if (editId === id) resetForm();
+            if (selectedSessionId === id) {
+                selectedSessionId = null;
+                $('#detailPanel').addClass('hidden');
+            }
             loadDropdowns();
             loadData();
         }
