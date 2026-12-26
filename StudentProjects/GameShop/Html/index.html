@@ -213,10 +213,10 @@
             ]));
 
             localStorage.setItem('gs_customers', JSON.stringify([
-                { id: 1, customerName: 'Aung Aung', customerPhoneNumber: '09-450111222', customerEmail: 'aung@example.com', isDeleted: false },
-                { id: 2, customerName: 'Su Myat', customerPhoneNumber: '09-790333444', customerEmail: 'sumyat@example.com', isDeleted: false },
-                { id: 3, customerName: 'Ko Htet', customerPhoneNumber: '09-970555666', customerEmail: 'kohtet@example.com', isDeleted: false },
-                { id: 4, customerName: 'May Thu', customerPhoneNumber: '09-250777888', customerEmail: null, isDeleted: false }
+                { id: 1, customerName: 'Customer One', customerPhoneNumber: '09-000000001', customerEmail: 'customer1@example.com', isDeleted: false },
+                { id: 2, customerName: 'Customer Two', customerPhoneNumber: '09-000000002', customerEmail: 'customer2@example.com', isDeleted: false },
+                { id: 3, customerName: 'Customer Three', customerPhoneNumber: '09-000000003', customerEmail: 'customer3@example.com', isDeleted: false },
+                { id: 4, customerName: 'Customer Four', customerPhoneNumber: '09-000000004', customerEmail: null, isDeleted: false }
             ]));
 
             localStorage.setItem('gs_bookings', JSON.stringify([
@@ -238,13 +238,13 @@
             ]));
 
             localStorage.setItem('gs_loyalty_accounts', JSON.stringify([
-                { accountId: 'acc-1', externalUserId: 'customer-1', fullName: 'Aung Aung', currentBalance: 20, lifetimePoints: 25 },
-                { accountId: 'acc-2', externalUserId: 'customer-2', fullName: 'Su Myat', currentBalance: 12, lifetimePoints: 12 }
+                { accountId: 'acc-1', externalUserId: 'customer-1', fullName: 'Customer One', currentBalance: 20, lifetimePoints: 25 },
+                { accountId: 'acc-2', externalUserId: 'customer-2', fullName: 'Customer Two', currentBalance: 12, lifetimePoints: 12 }
             ]));
 
             localStorage.setItem('gs_loyalty_events', JSON.stringify([
-                { externalUserId: 'customer-1', fullName: 'Aung Aung', mobile: '09-450111222', email: 'aung@example.com', eventKey: 'session_play', customerAmount: 10000, referenceId: 'game-session-1' },
-                { externalUserId: 'customer-2', fullName: 'Su Myat', mobile: '09-790333444', email: 'sumyat@example.com', eventKey: 'session_play', customerAmount: 5000, referenceId: 'game-session-2' }
+                { externalUserId: 'customer-1', fullName: 'Customer One', mobile: '09-000000001', email: 'customer1@example.com', eventKey: 'session_play', customerAmount: 10000, referenceId: 'game-session-1' },
+                { externalUserId: 'customer-2', fullName: 'Customer Two', mobile: '09-000000002', email: 'customer2@example.com', eventKey: 'session_play', customerAmount: 5000, referenceId: 'game-session-2' }
             ]));
 
             localStorage.setItem('gs_loyalty_claims', JSON.stringify([
