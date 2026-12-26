@@ -75,55 +75,32 @@
 
         <main class="min-w-0 flex-1 px-5 py-8 md:px-8">
             <div class="mx-auto max-w-5xl">
-        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
+        <div class="mb-6 flex items-end justify-between gap-4">
+            <div class="min-w-0 flex-1">
                 <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Bookings</h1>
-                <p class="mt-1 text-sm text-[#4B5563]">Shop hours: 9:00 AM – 5:00 PM (same day). On create, deposit &ge; hourly rate sets Confirmed (otherwise Pending). On update, minimum deposit is hourly rate and status does not auto-flip.</p>
+                <p class="mt-1 text-sm text-[#4B5563]">Manage reservations and check time slots.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="btnOpenCheck" class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">
-                    <i class="hgi-stroke hgi-calendar-03 text-[16px]"></i><span>Check Slot</span>
-                </button>
-                <button type="button" id="btnOpenForm" class="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors">
-                    <i class="hgi-stroke hgi-add-01 text-[16px]"></i><span>Add Booking</span>
-                </button>
-            </div>
+            <button type="button" id="btnOpenForm" class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#2CC9C8]">
+                <i class="hgi-stroke hgi-add-01 text-[16px]"></i><span>Add Booking</span>
+            </button>
+        </div>
+
+        <!-- Bookmark Tabs flush on top of content -->
+        <div class="flex items-end gap-1 px-4">
+            <button type="button" id="tabBookingsView" class="relative z-10 -mb-px rounded-t-xl border border-[#E5E7EB] border-b-white bg-white px-5 py-2 text-[13px] font-medium text-[#111111]">Bookings</button>
+            <button type="button" id="tabCheckView" class="-mb-px rounded-t-xl border border-transparent px-5 py-2 text-[13px] font-medium text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111111]">Check Slot</button>
         </div>
 
         <div class="space-y-6">
-            <!-- Dedicated Duration Overlap Check Card -->
-            <div id="checkCard" class="fixed inset-0 z-50 m-0 hidden flex h-full w-full items-center justify-center bg-black/40 p-4">
-                <section class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
-                <div class="p-5">
-                    <h2 class="text-[15px] font-semibold text-[#111111]">Check Time Slot</h2>
-                    <p class="mt-1 text-[13px] text-[#4B5563]">Enter a start and end time to check overlapping bookings and active sessions.</p>
-                </div>
-                <div class="grid grid-cols-1 gap-4 border-t border-[#E5E7EB] p-5">
-                    <div>
-                        <label for="checkStartTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Start Time</label>
-                        <input type="datetime-local" id="checkStartTime" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
-                    </div>
-                    <div>
-                        <label for="checkEndTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">End Time</label>
-                        <input type="datetime-local" id="checkEndTime" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
-                    </div>
-                    <div class="flex items-center gap-2 pt-1">
-                        <button type="button" id="btnCheckOverlap" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors">Check Availability</button>
-                        <button type="button" id="btnCloseCheckCard" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4B5563] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Cancel</button>
-                    </div>
-                </div>
-            </section>
-            </div>
-
             <!-- Form Card -->
             <div id="formCard" class="fixed inset-0 z-50 m-0 hidden flex h-full w-full items-center justify-center bg-black/40 p-4">
-                <section class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
+                <section class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
                 <div class="p-5">
                     <h2 id="formTitle" class="text-[15px] font-semibold text-[#111111]">Create Booking</h2>
                     <p id="rateHint" class="mt-1 text-[13px] text-[#4B5563]">Select a console to see hourly rate.</p>
                 </div>
                 <div id="alertBox" class="mx-5 mb-4 hidden rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-[13px] text-[#111111]"></div>
-                <div class="space-y-4 border-t border-[#E5E7EB] p-5">
+                <div class="grid grid-cols-1 gap-4 border-t border-[#E5E7EB] p-5 md:grid-cols-2">
                     <div>
                         <label for="consoleId" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Console</label>
                         <select id="consoleId" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
@@ -133,14 +110,17 @@
                         <select id="customerId" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111111] outline-none focus:border-[#D1D5DB]"></select>
                     </div>
                     <div>
-                        <label for="startTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">Start Time</label>
+                        <div class="mb-1.5 flex items-center justify-between">
+                            <label for="startTime" class="block text-[13px] font-medium text-[#111111]">Start Time</label>
+                            <button type="button" id="btnFormToday" class="rounded-full border border-[#E5E7EB] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Today</button>
+                        </div>
                         <input type="datetime-local" id="startTime" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
                     </div>
                     <div>
                         <label for="endTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">End Time</label>
                         <input type="datetime-local" id="endTime" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
                     </div>
-                    <div class="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-[13px]">
+                    <div class="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-[13px] md:col-span-2">
                         <span class="text-[#6B7280]">Estimated total</span>
                         <span id="estimateText" class="font-semibold tabular-nums text-[#111111]">—</span>
                     </div>
@@ -157,7 +137,7 @@
                             <option value="Cancelled">Cancelled</option>
                         </select>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <div class="flex flex-wrap items-center gap-2 pt-1 md:col-span-2">
                         <button type="button" id="btnSave" class="rounded-full bg-[#111111] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#2CC9C8] transition-colors">Save Booking</button>
                         <button type="button" id="btnCancel" class="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#4B5563] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Cancel</button>
                     </div>
@@ -165,7 +145,8 @@
             </section>
             </div>
 
-            <!-- Table Card -->
+            <!-- Bookings View -->
+            <div id="bookingsView">
             <section class="rounded-2xl border border-[#E5E7EB] bg-white">
                 <div class="flex items-center justify-between p-5">
                     <h2 class="text-[15px] font-semibold text-[#111111]">Bookings</h2>
@@ -188,20 +169,48 @@
                     </table>
                 </div>
             </section>
-        </div>
+            </div>
 
-        <!-- Overlap Check Results Panel (mirrors GET /api/Booking/check) -->
+            <!-- Check Slot View -->
+            <div id="checkView" class="hidden space-y-6">
+                <section class="rounded-2xl border border-[#E5E7EB] bg-white">
+                    <div class="p-5">
+                        <h2 class="text-[15px] font-semibold text-[#111111]">Check Time Slot</h2>
+                        <p class="mt-1 text-[13px] text-[#4B5563]">Enter a start and end time to check overlapping bookings and active sessions.</p>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4 border-t border-[#E5E7EB] p-5 md:grid-cols-[1fr_1fr_auto] md:items-end">
+                        <div>
+                            <div class="mb-1.5 flex items-center justify-between">
+                                <label for="checkStartTime" class="block text-[13px] font-medium text-[#111111]">Start Time</label>
+                                <button type="button" id="btnCheckToday" class="rounded-full border border-[#E5E7EB] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Today</button>
+                            </div>
+                            <input type="datetime-local" id="checkStartTime" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                        </div>
+                        <div>
+                            <label for="checkEndTime" class="mb-1.5 block text-[13px] font-medium text-[#111111]">End Time</label>
+                            <input type="datetime-local" id="checkEndTime" class="w-full rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                        </div>
+                        <button type="button" id="btnCheckOverlap" class="h-[38px] rounded-full bg-[#111111] px-5 text-[13px] font-medium text-white transition-colors hover:bg-[#2CC9C8]">Check Availability</button>
+                    </div>
+                </section>
+
+                <!-- Overlap Check Results Panel (mirrors GET /api/Booking/check) -->
         <section id="overlapPanel" class="mt-6 hidden rounded-2xl border border-[#E5E7EB] bg-white">
-            <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+            <div class="flex items-start justify-between gap-3 p-5 pb-0">
                 <div>
                     <h2 class="text-[15px] font-semibold text-[#111111]">Overlap Check Results</h2>
                     <p id="overlapSubtitle" class="mt-0.5 text-[13px] text-[#6B7280]"></p>
+                    <div class="mt-4 flex items-center gap-5 text-[13px]">
+                        <button type="button" id="tabOverlapBookings" class="border-b-2 border-[#111111] pb-2 font-semibold text-[#111111]">Bookings</button>
+                        <button type="button" id="tabOverlapSessions" class="border-b-2 border-transparent pb-2 font-medium text-[#6B7280] hover:text-[#111111]">Sessions</button>
+                    </div>
                 </div>
                 <button type="button" id="btnCloseOverlap" class="rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-medium text-[#111111] hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Close</button>
             </div>
-            <div id="overlapBody" class="divide-y divide-[#E5E7EB] border-t border-[#E5E7EB]"></div>
-        </section>
+            <div id="overlapBody" class="border-t border-[#E5E7EB]"></div>
+                </section>
             </div>
+        </div>
         </main>
     </div>
 
@@ -247,6 +256,12 @@
 
         function escapeHtml(str) {
             return $('<div>').text(str == null ? '' : String(str)).html();
+        }
+
+        function todayLocal(hhmm) {
+            let d = new Date();
+            let p = function (n) { return String(n).padStart(2, '0'); };
+            return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + hhmm;
         }
 
         function round2(n) {
@@ -410,8 +425,8 @@
             editId = null;
             $('#consoleId').prop('disabled', false).val('');
             $('#customerId').val('');
-            $('#startTime').val('');
-            $('#endTime').val('');
+            $('#startTime').val(todayLocal('09:00'));
+            $('#endTime').val(todayLocal('10:00'));
             $('#depositAmount').val('0');
             $('#bookingStatus').val('Pending');
             $('#statusWrap').addClass('hidden');
@@ -424,19 +439,23 @@
         $('#btnOpenForm').click(function () {
             clearAlert();
             resetForm();
-            $('#checkCard').addClass('hidden');
             $('#formCard').removeClass('hidden');
         });
 
-        $('#btnOpenCheck').click(function () {
-            clearAlert();
-            $('#formCard').addClass('hidden');
-            $('#checkCard').removeClass('hidden');
-        });
+        function switchPageTab(tab) {
+            let isBookings = tab === 'bookings';
+            $('#bookingsView').toggleClass('hidden', !isBookings);
+            $('#checkView').toggleClass('hidden', isBookings);
+            $('#tabBookingsView')
+                .toggleClass('relative z-10 border-[#E5E7EB] border-b-white bg-white text-[#111111]', isBookings)
+                .toggleClass('border-transparent text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111111]', !isBookings);
+            $('#tabCheckView')
+                .toggleClass('relative z-10 border-[#E5E7EB] border-b-white bg-white text-[#111111]', !isBookings)
+                .toggleClass('border-transparent text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111111]', isBookings);
+        }
 
-        $('#btnCloseCheckCard').click(function () {
-            $('#checkCard').addClass('hidden');
-        });
+        $('#tabBookingsView').click(function () { switchPageTab('bookings'); });
+        $('#tabCheckView').click(function () { switchPageTab('check'); });
 
         function loadData() {
             let bookings = readList(KEY_BOOKINGS).filter(function (b) { return !b.isDeleted; });
@@ -595,16 +614,35 @@
                     </div>`;
             }
 
-            $('#overlapBody').html(`
-                <div>
-                    <div class="px-5 pt-4 pb-2 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Overlap Bookings</div>
-                    ${bookingsHtml}
-                </div>
-                <div>
-                    <div class="px-5 pt-4 pb-2 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Overlap Sessions</div>
-                    ${sessionsHtml}
-                </div>`);
+            lastOverlapBookingsHtml = bookingsHtml;
+            lastOverlapSessionsHtml = sessionsHtml;
+            activeOverlapTab = 'bookings';
+            renderOverlapTab();
             $('#overlapPanel').removeClass('hidden');
+        });
+
+        let lastOverlapBookingsHtml = '';
+        let lastOverlapSessionsHtml = '';
+        let activeOverlapTab = 'bookings';
+
+        function renderOverlapTab() {
+            let isBookings = activeOverlapTab === 'bookings';
+            $('#tabOverlapBookings')
+                .toggleClass('border-[#111111] font-semibold text-[#111111]', isBookings)
+                .toggleClass('border-transparent font-medium text-[#6B7280]', !isBookings);
+            $('#tabOverlapSessions')
+                .toggleClass('border-[#111111] font-semibold text-[#111111]', !isBookings)
+                .toggleClass('border-transparent font-medium text-[#6B7280]', isBookings);
+            $('#overlapBody').html(isBookings ? lastOverlapBookingsHtml : lastOverlapSessionsHtml);
+        }
+
+        $('#tabOverlapBookings').click(function () {
+            activeOverlapTab = 'bookings';
+            renderOverlapTab();
+        });
+        $('#tabOverlapSessions').click(function () {
+            activeOverlapTab = 'sessions';
+            renderOverlapTab();
         });
 
         $('#btnCloseOverlap').click(function () {
@@ -770,7 +808,6 @@
             $('#statusWrap').removeClass('hidden');
             $('#formTitle').text('Edit Booking #' + item.id);
             $('#btnSave').text('Update Booking');
-            $('#checkCard').addClass('hidden');
             $('#formCard').removeClass('hidden');
             updateEstimate();
         }
@@ -794,6 +831,18 @@
             if (editId === id) resetForm();
             loadData();
         }
+
+        $('#btnFormToday').click(function () {
+            $('#startTime').val(todayLocal('09:00'));
+            $('#endTime').val(todayLocal('10:00'));
+            updateEstimate();
+        });
+        $('#btnCheckToday').click(function () {
+            $('#checkStartTime').val(todayLocal('09:00'));
+            $('#checkEndTime').val(todayLocal('10:00'));
+        });
+        $('#checkStartTime').val(todayLocal('09:00'));
+        $('#checkEndTime').val(todayLocal('10:00'));
 
         loadDropdowns();
         loadData();
