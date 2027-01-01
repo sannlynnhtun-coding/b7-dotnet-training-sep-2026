@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
 using Sep2026.GameShop.Domain.Features.BookingFeature;
 using Sep2026.GameShop.Domain.Models;
-using Sep2026.GameShop.Domain.Utils;
+using Sep2026.GameShop.Domain.Shared.Utils;
 
 namespace Sep2026.GameShop.Domain.Features.CustomerFeature;
 
@@ -16,7 +16,7 @@ public class CustomerService : ICustomerService
         _db = gameShopAppDbContext;
     }
 
-    public async Task<List<CustomerModel.Response>> GetAllCustomersAsync()
+    public async Task<List<CustomerResponse>> GetAllCustomersAsync()
     {
         var customers = await _db.Customers
             .Where(c => !c.IsDeleted)
@@ -25,7 +25,7 @@ public class CustomerService : ICustomerService
         return customers.Select(ModelConverter.ToCustomerResponse).ToList();
     }
 
-    public async Task<CustomerModel.Response> GetCustomerByIdAsync(int id)
+    public async Task<CustomerResponse> GetCustomerByIdAsync(int id)
     {
         var customer = await _db.Customers.FirstOrDefaultAsync(c => c.Id == id && !c.IsDeleted);
         if (customer == null)
@@ -34,7 +34,7 @@ public class CustomerService : ICustomerService
         return ModelConverter.ToCustomerResponse(customer);
     }
     #region Customer booking and game session get methods
-    public async Task<CustomerModel.BookingListResponse> GetCustomerBookingsAsync(int customerId)
+    public async Task<CustomerBookingListResponse> GetCustomerBookingsAsync(int customerId)
     {
         //check valid id
         if (customerId <= 0)
@@ -50,7 +50,7 @@ public class CustomerService : ICustomerService
         return ModelConverter.ToCustomerBookingListResponse(targetCustomer,bookingList);
     }
 
-    public async Task<CustomerModel.BookingListResponse> GetCustomerBookingByIdAsync(int customerId, int bookingId)
+    public async Task<CustomerBookingListResponse> GetCustomerBookingByIdAsync(int customerId, int bookingId)
     {
         if (customerId <= 0)
             throw new GameShopServiceException("Invalid customer Id", GameShopFailure.InvalidRequest);
@@ -68,7 +68,7 @@ public class CustomerService : ICustomerService
         return ModelConverter.ToCustomerBookingListResponse(targetCustomer, [booking]);
     }
 
-    public async Task<CustomerModel.GameSessionListResponse> GetCustomerGameSessionsAsync(int customerId)
+    public async Task<CustomerGameSessionListResponse> GetCustomerGameSessionsAsync(int customerId)
     {
         //check valid id
         if (customerId <= 0)
@@ -84,7 +84,7 @@ public class CustomerService : ICustomerService
         return ModelConverter.ToCustomerGameSessionListResponse(targetCustomer, gameSessionList);
     }
 
-    public async Task<CustomerModel.GameSessionListResponse> GetCustomerGameSessionByIdAsync(int customerId, int gameSessionId)
+    public async Task<CustomerGameSessionListResponse> GetCustomerGameSessionByIdAsync(int customerId, int gameSessionId)
     {
         if (customerId <= 0)
             throw new GameShopServiceException("Invalid customer Id", GameShopFailure.InvalidRequest);
@@ -103,7 +103,7 @@ public class CustomerService : ICustomerService
     }
     #endregion
 
-    public async Task<CustomerModel.Response> CreateCustomerAsync(CustomerModel.CreateRequest createRequest)
+    public async Task<CustomerResponse> CreateCustomerAsync(CreateCustomerRequest createRequest)
     {
         if (createRequest == null)
             throw new GameShopServiceException("Must define a body",GameShopFailure.InvalidRequest);
@@ -124,7 +124,7 @@ public class CustomerService : ICustomerService
         return ModelConverter.ToCustomerResponse(newCustomer);
     }
 
-    public async Task<CustomerModel.Response> UpdateCustomerAsync(int id, CustomerModel.UpdateRequest updateRequest)
+    public async Task<CustomerResponse> UpdateCustomerAsync(int id, UpdateCustomerRequest updateRequest)
     {
         if (updateRequest == null)
             throw new GameShopServiceException("Must define a body" , GameShopFailure.InvalidRequest);

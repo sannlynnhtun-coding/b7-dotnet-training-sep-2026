@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
 using Sep2026.GameShop.Domain.Models;
-using Sep2026.GameShop.Domain.Utils;
+using Sep2026.GameShop.Domain.Shared.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,14 +19,14 @@ public class BookingService : IBookingService
         _db = gameShopAppDbContext;
     }
 
-    public async Task<List<BookingModel.Response>> GetAllBookingsAsync()
+    public async Task<List<BookingResponse>> GetAllBookingsAsync()
     {
         List<Booking> bookings = await _db.Bookings.ToListAsync();
-        List<BookingModel.Response> responses = bookings.Select(ModelConverter.ToBookingResponse).ToList();
+        List<BookingResponse> responses = bookings.Select(ModelConverter.ToBookingResponse).ToList();
         return responses;
     }
 
-    public async Task<BookingModel.Response> GetBookingByIdAsync(int id)
+    public async Task<BookingResponse> GetBookingByIdAsync(int id)
     {
         Booking? booking = await _db.Bookings.FirstOrDefaultAsync(b => b.Id == id);
         if (booking == null)
@@ -36,7 +36,7 @@ public class BookingService : IBookingService
         return response;
     }
 
-    public async Task<BookingModel.OverlapResponse> GetOverlapAsync(DateTime? reqStartTime,DateTime? reqEndTime)
+    public async Task<BookingOverlapResponse> GetOverlapAsync(DateTime? reqStartTime,DateTime? reqEndTime)
     {
         if (!reqStartTime.HasValue || !reqEndTime.HasValue)
             throw new GameShopServiceException("StartTime and EndTime must be defined.");
@@ -66,7 +66,7 @@ public class BookingService : IBookingService
 
         var overlapBookingResponses = overlappedBookings.Select(ModelConverter.ToBookingResponse).ToList();
         var overlapSessionResponses = overlappedSessions.Select(ModelConverter.ToGameSessionResponse).ToList();
-        var response = new BookingModel.OverlapResponse
+        var response = new BookingOverlapResponse
         {
             ReqStartTime = reqStartTime,
             ReqEndTime = reqEndTime,
@@ -77,7 +77,7 @@ public class BookingService : IBookingService
         return response;
     }
 
-    public async Task<BookingModel.Response> CreateBookingAsync(BookingModel.CreateRequest createRequest)
+    public async Task<BookingResponse> CreateBookingAsync(CreateBookingRequest createRequest)
     {
         await using var transaction = await _db.BeginSchedulingTransactionAsync();
 
@@ -199,7 +199,7 @@ public class BookingService : IBookingService
         return ModelConverter.ToBookingResponse(newBooking);
 
     }
-    public async Task<BookingModel.Response> UpdateBookingAsync(int id, BookingModel.UpdateRequest updateRequest)
+    public async Task<BookingResponse> UpdateBookingAsync(int id, UpdateBookingRequest updateRequest)
     {
         await using var transaction = await _db.BeginSchedulingTransactionAsync();
         if (updateRequest == null)
@@ -377,7 +377,7 @@ public class BookingService : IBookingService
     // to check the valid type with enum
     private bool IsValidBookingStatus(string inputType)
     {
-        List<BookingModel.StatusTypes> types = Enum.GetValues<BookingModel.StatusTypes>().ToList();
+        List<BookingStatusTypes> types = Enum.GetValues<BookingStatusTypes>().ToList();
         bool isValid = types.Any(t => t.ToString().Equals(inputType, StringComparison.OrdinalIgnoreCase));
 
         return isValid;

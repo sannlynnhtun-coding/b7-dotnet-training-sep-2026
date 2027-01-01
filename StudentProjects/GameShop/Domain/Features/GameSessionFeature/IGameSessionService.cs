@@ -1,13 +1,12 @@
 using Sep2026.GameShop.Domain.Models;
 
-namespace Sep2026.GameShop.Domain.Features.GameSessionFeature
+namespace Sep2026.GameShop.Domain.Features.GameSessionFeature;
+
+public interface IGameSessionService
 {
-    public interface IGameSessionService
-    {
-        Task<GameSessionModel.Response> CreateGameSessionAsync(GameSessionModel.CreateRequest createRequest);
-        Task<bool> DeleteGameSessionAsync(int id, bool isHardDelete = false);
-        Task<List<GameSessionModel.Response>> GetAllGameSessionsAsync();
-        Task<GameSessionModel.Response> GetGameSessionByIdAsync(int id);
-        Task<GameSessionModel.Response> UpdateGameSessionAsync(int id, GameSessionModel.UpdateRequest updateRequest);
-    }
+    Task<GameSessionResponse> CreateGameSessionAsync(CreateGameSessionRequest createRequest);
+    Task<bool> DeleteGameSessionAsync(int id, bool isHardDelete = false);
+    Task<List<GameSessionResponse>> GetAllGameSessionsAsync();
+    Task<GameSessionResponse> GetGameSessionByIdAsync(int id);
+    Task<GameSessionResponse> UpdateGameSessionAsync(int id, UpdateGameSessionRequest updateRequest);
 }

@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
 using Sep2026.GameShop.Domain.Shared.PointSystemClient;
 using Sep2026.GameShop.Domain.Shared.PointSystemClient.Models;
-using Sep2026.GameShop.Domain.Utils;
 
 namespace Sep2026.GameShop.Domain.Features.LoyaltyPointFeature;
 
@@ -17,26 +16,7 @@ public class PointSystemService : IPointSystemService
         _db = db;
     }
 
-    public Task<List<PointSystemModel.RewardResponse>> GetRewardsAsync()
-    {
-        return _client.GetRewardsAsync();
-    }
-
-
-    public Task<PointSystemModel.AccountLookUpResponse> GetAccountLookUpAsync(int customerId)
-    {
-        return _client.GetAccountLookUpAsync($"customer-{customerId}");
-    }
-
-
-    public Task<bool> ExecuteClaimRewardAsync(PointSystemModel.CustomClaimRewardRequest request)
-    {
-        var claimRewardRequest = ModelConverter.ToClaimRewardRequest(request);
-        return _client.PostClaimRewardAsync(claimRewardRequest);
-    }
-
-
-    public async Task<string> ExecuteProcessEventAsync(PointSystemModel.CustomProcessEventRequest request)
+    public async Task<AddPointResponse> AddPointAsync(CustomAddPointRequest request)
     {
         try
         {
@@ -45,9 +25,9 @@ public class PointSystemService : IPointSystemService
                 throw new PointSystemServiceException("Customer not found", PointSystemServiceFailure.InvalidRequest);
 
             if (request.CustomerAmount < 0 || request.CustomerAmount > int.MaxValue)
-                return "Loyalty points could not be awarded: amount exceeds the point service limit.";
+                throw new PointSystemServiceException("Loyalty points could not be awarded: amount exceeds the point service limit.", PointSystemServiceFailure.InvalidRequest);
 
-            var processEventRequest = new PointSystemModel.ProcessEventRequest
+            var processEventRequest = new AddPointRequest
             {
                 CustomerAmount = Convert.ToInt32(request.CustomerAmount),
                 ExternalUserId = $"customer-{customer.Id}",
@@ -58,12 +38,20 @@ public class PointSystemService : IPointSystemService
                 ReferenceId = request.ReferenceId
             };
 
-            var result = await _client.PostProcessEventAsync(processEventRequest);
-            return $"Points Received.Total point : {result.CurrentBalance} points";
+            var result = await _client.ExecuteAsync<AddPointRequest, AddPointResponse>(PointSystemEndpoints.AddPoint, processEventRequest);
+           if (result == null || result.isFailure)
+                throw new PointSystemServiceException($"Loyalty points could not be awarded: {result?.Message ?? "Unknown error"}", PointSystemServiceFailure.ApiError);
+
+            return result;
         }
-        catch (PointSystemServiceException ex)
+        catch (Exception ex)
         {
-            return ex.Message;
+            AddPointResponse errorResponse = new AddPointResponse
+            {
+                IsSuccess = false,
+                Message = ex.Message
+            };
+            return errorResponse;
         }
     }
 

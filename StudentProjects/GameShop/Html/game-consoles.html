@@ -250,7 +250,7 @@
                 let c = consoles[i];
                 let cat = cats.find(function (x) { return x.id === c.categoryId; });
                 let catLabel = cat ? cat.name : ('Category #' + c.categoryId);
-                let rateText = cat ? Number(cat.hourlyPrice).toLocaleString() + ' MMK / hr' : '';
+                let rateText = cat ? Number(cat.hourlyPrice).toLocaleString() + ' MMK / hr' : '—';
                 let card = `
                     <article class="flex flex-col rounded-2xl border border-[#E5E7EB] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D1D5DB] hover:shadow-md">
                         <div class="p-5">
@@ -258,7 +258,7 @@
                                 <div>
                                     <h3 class="text-[15px] font-semibold tabular-nums text-[#111111]">${escapeHtml(c.consoleNumber)}</h3>
                                     <p class="mt-0.5 text-[13px] text-[#4B5563]">${escapeHtml(catLabel)}</p>
-                                    ${rateText ? `<p class="mt-0.5 text-xs tabular-nums text-[#6B7280]">${rateText}</p>` : ''}
+                                    <p class="mt-0.5 text-xs tabular-nums text-[#6B7280]">${rateText}</p>
                                 </div>
                                 ${statusPill(c.currentStatus)}
                             </div>

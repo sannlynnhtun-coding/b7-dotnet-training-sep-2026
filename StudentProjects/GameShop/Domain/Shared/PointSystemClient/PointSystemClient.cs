@@ -1,7 +1,8 @@
 using System.Net.Mime;
+using System.Reflection.Metadata.Ecma335;
 using Microsoft.Extensions.Configuration;
 using Sep2026.GameShop.Domain.Shared.PointSystemClient.Models;
-using Sep2026.GameShop.Domain.Utils;
+using Sep2026.GameShop.Domain.Shared.Utils;
 
 namespace Sep2026.GameShop.Domain.Shared.PointSystemClient;
 
@@ -15,8 +16,8 @@ public class PointSystemClient : IPointSystemClient
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
     }
-
-    public async Task<PointSystemModel.ProcessEventResponse> PostProcessEventAsync(PointSystemModel.ProcessEventRequest request)
+    //AddPoint
+    private async Task<AddPointResponse> AddPoint(AddPointRequest request)
     {
         if (request == null)
             throw new PointSystemServiceException("Request body should not be empty", PointSystemServiceFailure.InvalidRequest);
@@ -32,19 +33,23 @@ public class PointSystemClient : IPointSystemClient
 
         request.EventKey = request.EventKey.Trim().ToUpper();
 
-        string json = ModelConverter.ToJsonString(request);
+        string requestJson = ModelConverter.ToJsonString(request);
         HttpRequestMessage httpRequestMessage = new HttpRequestMessage
         {
             RequestUri = new Uri("events/process", UriKind.Relative),
             Method = HttpMethod.Post,
-            Content = new StringContent(json, System.Text.Encoding.UTF8, MediaTypeNames.Application.Json)
+            Content = new StringContent(requestJson, System.Text.Encoding.UTF8, MediaTypeNames.Application.Json)
         };
 
-        string responseJson = await ExecuteAsync(httpRequestMessage);
-        return ModelConverter.ToObjectResponse<PointSystemModel.ProcessEventResponse>(responseJson);
-    }
 
-    public async Task<PointSystemModel.AccountLookUpResponse> GetAccountLookUpAsync(string externalUserId)
+        HttpResponseMessage response = await SendAsync(httpRequestMessage);
+        string responseJson = await response.Content.ReadAsStringAsync();
+        var result = ModelConverter.ToObjectResponse<AddPointResponse>(responseJson);
+        result.IsSuccess = true;
+        return result;
+    }
+    //ViewBalance
+    private async Task<ViewBalanceResponse> ViewBalance(string externalUserId)
     {
         if (string.IsNullOrWhiteSpace(externalUserId))
             throw new PointSystemServiceException("External user Id is required", PointSystemServiceFailure.InvalidRequest);
@@ -52,14 +57,16 @@ public class PointSystemClient : IPointSystemClient
         HttpRequestMessage request = new HttpRequestMessage
         {
             Method = HttpMethod.Get,
-            RequestUri = new Uri($"accounts/lookup/{externalUserId}", UriKind.Relative)
+            RequestUri = new Uri($"accounts/lookup/{externalUserId.Trim()}", UriKind.Relative)
         };
 
-        string responseJson = await ExecuteAsync(request);
-        return ModelConverter.ToObjectResponse<PointSystemModel.AccountLookUpResponse>(responseJson);
+        //string responseJson = await ExecuteAsync(request);
+        HttpResponseMessage response = await SendAsync(request);
+        string responseJson = await response.Content.ReadAsStringAsync();
+        return ModelConverter.ToObjectResponse<ViewBalanceResponse>(responseJson);
     }
-
-    public async Task<List<PointSystemModel.RewardResponse>> GetRewardsAsync()
+    //ViewRewards
+    private async Task<List<ViewRewardsResponse>> ViewRewards()
     {
         HttpRequestMessage request = new HttpRequestMessage
         {
@@ -67,11 +74,13 @@ public class PointSystemClient : IPointSystemClient
             RequestUri = new Uri("rewards/active", UriKind.Relative)
         };
 
-        string responseJson = await ExecuteAsync(request);
-        return ModelConverter.ToObjectResponse<List<PointSystemModel.RewardResponse>>(responseJson);
+        HttpResponseMessage response = await SendAsync(request);
+        string responseJson = await response.Content.ReadAsStringAsync();
+        var result = ModelConverter.ToObjectResponse<List<ViewRewardsResponse>>(responseJson);
+        return result;
     }
-
-    public async Task<bool> PostClaimRewardAsync(PointSystemModel.ClaimRewardRequest request)
+    //ClaimRewards
+    private async Task<PointSystemResponse> ClaimRewards(ClaimRewardRequest request)
     {
         if (request == null)
             throw new PointSystemServiceException("Request body must be defined", PointSystemServiceFailure.InvalidRequest);
@@ -88,41 +97,72 @@ public class PointSystemClient : IPointSystemClient
             RequestUri = new Uri("redemption/claim", UriKind.Relative)
         };
 
-        await ExecuteAsync(httpRequestMessage);
-        return true;
+        await SendAsync(httpRequestMessage);
+        var response = new PointSystemResponse
+        {   
+            IsSuccess = true,
+            Message = "Reward claimed successfully"
+        };
+        return response;
     }
 
-    private async Task<string> ExecuteAsync(HttpRequestMessage request)
+    //Http trigger function to send request to the loyalty point system api and return the response
+    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage httpRequestMessage)
     {
-        bool isEnabled = Convert.ToBoolean(_configuration["LoyaltyPointSystem:IsEnabled"]!);
-        if (!isEnabled)
-            throw new PointSystemServiceException("Loyalty point system api is disabled in appsettings.json.Make it 'IsEnable : true'", PointSystemServiceFailure.IsNotEnabled);
-
-        HttpClient httpClient = _httpClientFactory.CreateClient("LoyaltyPointSystemClient");
-
         try
         {
-            HttpResponseMessage response = await httpClient.SendAsync(request);
+            HttpClient httpClient = _httpClientFactory.CreateClient("LoyaltyPointSystemClient");
+            HttpResponseMessage response = await httpClient.SendAsync(httpRequestMessage);
 
             if (!response.IsSuccessStatusCode)
             {
                 string errorJson = await response.Content.ReadAsStringAsync();
-                var errorObject = ModelConverter.ToObjectResponse<PointSystemModel.ErrorResponse>(errorJson);
+                var errorObject = ModelConverter.ToObjectResponse<PointSystemErrorResponse>(errorJson);
                 string errorMessage = string.IsNullOrWhiteSpace(errorObject?.Error)
                     ? $"Fail to process.There was an error with status code {response.StatusCode}"
                     : errorObject.Error;
-
-                throw new PointSystemServiceException(errorMessage, PointSystemServiceFailure.InvalidRequest);
+                throw new PointSystemServiceException(errorMessage, PointSystemServiceFailure.ApiError);
             }
 
-            return await response.Content.ReadAsStringAsync();
+            return response;
         }
         catch (Exception ex)
         {
             if (ex is PointSystemServiceException)
                 throw;
-
             throw new PointSystemServiceException("Loyalty Point system failure.", PointSystemServiceFailure.ApiError);
         }
+
     }
+    //Generic method to execute the request to the loyalty point system api based on the endpoint and request type
+    public async Task<TResponse?> ExecuteAsync<TRequest, TResponse>(PointSystemEndpoints pointSystemEndpoints, TRequest? request) where TResponse : class
+    {
+        bool isEnabled = Convert.ToBoolean(_configuration["LoyaltyPointSystem:IsEnabled"]);
+
+        if (isEnabled == false)
+            throw new PointSystemServiceException("Loyalty point system api is disabled in appsettings.json. Make it 'IsEnabled : true'", PointSystemServiceFailure.IsNotEnabled);
+
+        TResponse? result = null;
+        switch (pointSystemEndpoints)
+        {
+            case PointSystemEndpoints.AddPoint:
+                result = await AddPoint((request as AddPointRequest)!) as TResponse;
+                break;
+            case PointSystemEndpoints.ViewBalance:
+                result = await ViewBalance((request as string)!) as TResponse;
+                break;
+            case PointSystemEndpoints.ViewRewards:
+                result = await ViewRewards() as TResponse;
+                break;
+            case PointSystemEndpoints.ClaimRewards:
+                result = await ClaimRewards((request as ClaimRewardRequest)!) as TResponse;
+                break;
+            default:
+                throw new PointSystemServiceException("Invalid endpoint or method",PointSystemServiceFailure.InvalidRequest);
+        }
+        return result;
+
+    }
+    
+
 }

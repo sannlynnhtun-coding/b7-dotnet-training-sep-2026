@@ -4,8 +4,8 @@ using Sep2026.GameShop.Database.GameShopAppDbContext;
 using Sep2026.GameShop.Domain.Features.CustomerFeature;
 using Sep2026.GameShop.Domain.Features.LoyaltyPointFeature;
 using Sep2026.GameShop.Domain.Models;
+using Sep2026.GameShop.Domain.Shared.Utils;
 using Sep2026.GameShop.Domain.Shared.PointSystemClient.Models;
-using Sep2026.GameShop.Domain.Utils;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -26,14 +26,14 @@ public class GameSessionService : IGameSessionService
         _pointSystemService = pointSystemService;
     }
     //Get all game sessions
-    public async Task<List<GameSessionModel.Response>> GetAllGameSessionsAsync()
+    public async Task<List<GameSessionResponse>> GetAllGameSessionsAsync()
     {
         List<GameSession> gameSessions = await _db.GameSessions.ToListAsync();
-        List<GameSessionModel.Response> responses = gameSessions.Select(ModelConverter.ToGameSessionResponse).ToList();
+        List<GameSessionResponse> responses = gameSessions.Select(ModelConverter.ToGameSessionResponse).ToList();
         return responses;
     }
     //Get game session by Id
-    public async Task<GameSessionModel.Response> GetGameSessionByIdAsync(int id)
+    public async Task<GameSessionResponse> GetGameSessionByIdAsync(int id)
     {
         GameSession? gameSession = await _db.GameSessions.FirstOrDefaultAsync(g => g.Id == id);
         if (gameSession == null)
@@ -43,7 +43,7 @@ public class GameSessionService : IGameSessionService
     }
 
     //create game session
-    public async Task<GameSessionModel.Response> CreateGameSessionAsync(GameSessionModel.CreateRequest createRequest)
+    public async Task<GameSessionResponse> CreateGameSessionAsync(CreateGameSessionRequest createRequest)
     {
         #region start processing game session creation
         await using var transaction = await _db.BeginSchedulingTransactionAsync();
@@ -261,7 +261,7 @@ public class GameSessionService : IGameSessionService
         #endregion
 
         #region call point system service to reward point for this customer
-        var processEventRequest = new PointSystemModel.CustomProcessEventRequest
+        var processEventRequest = new CustomAddPointRequest
         {
             CustomerId = createRequest.CustomerId.Value,
             CustomerAmount = totalAmount,
@@ -269,13 +269,13 @@ public class GameSessionService : IGameSessionService
             ReferenceId = $"game-session-{newGameSession.Id}"
         };
 
-        string loyaltyPointMessage = await _pointSystemService.ExecuteProcessEventAsync(processEventRequest);
+        var pointResponse = await _pointSystemService.AddPointAsync(processEventRequest);
         #endregion
-        var response = ModelConverter.ToGameSessionResponseWithMessage(newGameSession, loyaltyPointMessage);
+        var response = ModelConverter.ToGameSessionResponseWithPointMessage(newGameSession, pointResponse.Message);
         return response;
 
     }
-    public async Task<GameSessionModel.Response> UpdateGameSessionAsync(int id, GameSessionModel.UpdateRequest updateRequest)
+    public async Task<GameSessionResponse> UpdateGameSessionAsync(int id, UpdateGameSessionRequest updateRequest)
     {
         #region process update
         await using var transaction = await _db.BeginSchedulingTransactionAsync();

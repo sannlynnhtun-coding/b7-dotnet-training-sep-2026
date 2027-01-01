@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
 using Sep2026.GameShop.Domain.Models;
-using Sep2026.GameShop.Domain.Utils;
+using Sep2026.GameShop.Domain.Shared.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,13 +18,13 @@ public class GameConsoleCategoryService : IGameConsoleCategoryService
         _db = gameShopAppDbContext;
     }
 
-    public async Task<List<ConsoleCategoryModel.Response>> GetAllGameConsoleCategoriesAsync()
+    public async Task<List<ConsoleCategoryResponse>> GetAllGameConsoleCategoriesAsync()
     {
         List<ConsoleCategory> categories = await _db.ConsoleCategories.ToListAsync();
-        List<ConsoleCategoryModel.Response> responses = categories.Select(ModelConverter.ToConsoleCategoryResponse).ToList();
+        List<ConsoleCategoryResponse> responses = categories.Select(ModelConverter.ToConsoleCategoryResponse).ToList();
         return responses;
     }
-    public async Task<ConsoleCategoryModel.Response?> GetGameConsoleCategoryByIdAsync(int id)
+    public async Task<ConsoleCategoryResponse?> GetGameConsoleCategoryByIdAsync(int id)
     {
         ConsoleCategory? category = await _db.ConsoleCategories.FirstOrDefaultAsync(c => c.Id == id);
         if (category == null)
@@ -33,7 +33,7 @@ public class GameConsoleCategoryService : IGameConsoleCategoryService
         var response = ModelConverter.ToConsoleCategoryResponse(category);
         return response;
     }
-    public async Task<ConsoleCategoryModel.Response> CreateCosoleCategoryAsync(ConsoleCategoryModel.CreateRequest createRequest)
+    public async Task<ConsoleCategoryResponse> CreateCosoleCategoryAsync(CreateConsoleCategoryRequest createRequest)
     {
         if (createRequest == null) { throw new GameShopServiceException("Must define a body"); }
 
@@ -58,7 +58,7 @@ public class GameConsoleCategoryService : IGameConsoleCategoryService
 
     }
 
-    public async Task<ConsoleCategoryModel.Response> UpdateConsoleCategoryAsync(int id, ConsoleCategoryModel.UpdateRequest updateRequest)
+    public async Task<ConsoleCategoryResponse> UpdateConsoleCategoryAsync(int id, UpdateConsoleCategoryRequest updateRequest)
     {
         await using var transaction = await _db.BeginSchedulingTransactionAsync();
 

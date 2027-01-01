@@ -1,4 +1,4 @@
-namespace Sep2026.GameShop.Domain;
+namespace Sep2026.GameShop.Domain.Features;
 
 public enum GameShopFailure
 {

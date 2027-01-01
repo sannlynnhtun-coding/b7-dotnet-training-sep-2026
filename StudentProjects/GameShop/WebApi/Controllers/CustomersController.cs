@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using Sep2026.GameShop.Domain;
+using Sep2026.GameShop.Domain.Features;
 using Sep2026.GameShop.Domain.Features.CustomerFeature;
 using Sep2026.GameShop.Domain.Models;
 
@@ -94,7 +94,7 @@ public class CustomersController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateCustomer(CustomerModel.CreateRequest createRequest)
+    public async Task<IActionResult> CreateCustomer(CreateCustomerRequest createRequest)
     {
         try
         {
@@ -108,7 +108,7 @@ public class CustomersController : ControllerBase
     }
 
     [HttpPatch("{id}")]
-    public async Task<IActionResult> UpdateCustomer(int id, CustomerModel.UpdateRequest updateRequest)
+    public async Task<IActionResult> UpdateCustomer(int id, UpdateCustomerRequest updateRequest)
     {
         try
         {

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
 using Sep2026.GameShop.Domain.Models;
-using Sep2026.GameShop.Domain.Utils;
+using Sep2026.GameShop.Domain.Shared.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,14 +17,14 @@ public class GameConsoleService : IGameConsoleService
     {
         _db = gameShopAppDbContext;
     }
-    public async Task<List<GameConsoleModel.Response>> GetallGameConsolesAsync()
+    public async Task<List<GameConsoleResponse>> GetallGameConsolesAsync()
     {
         List<GameConsole> gameConsoles = await _db.GameConsoles.ToListAsync();
-        List<GameConsoleModel.Response> responses = gameConsoles.Select(ModelConverter.ToGameConsoleResponse).ToList();
+        List<GameConsoleResponse> responses = gameConsoles.Select(ModelConverter.ToGameConsoleResponse).ToList();
         return responses;
     }
 
-    public async Task<GameConsoleModel.Response> GetGameConsoleByIdAsync(int id)
+    public async Task<GameConsoleResponse> GetGameConsoleByIdAsync(int id)
     {
         GameConsole? gameConsole = await _db.GameConsoles.FirstOrDefaultAsync(g => g.Id == id);
 
@@ -35,7 +35,7 @@ public class GameConsoleService : IGameConsoleService
         return response;
     }
 
-    public async Task<GameConsoleModel.Response> CreateGameConsoleAsync(GameConsoleModel.CreateRequest createRequest)
+    public async Task<GameConsoleResponse> CreateGameConsoleAsync(CreateGameConsoleRequest createRequest)
     {
         await using var transaction = await _db.BeginSchedulingTransactionAsync();
 
@@ -70,7 +70,7 @@ public class GameConsoleService : IGameConsoleService
         return ModelConverter.ToGameConsoleResponse(newGameConsole);
 
     }
-    public async Task<GameConsoleModel.Response> UpdateGameConsoleAsync(int id, GameConsoleModel.UpdateRequest updateRequest)
+    public async Task<GameConsoleResponse> UpdateGameConsoleAsync(int id, UpdateGameConsoleRequest updateRequest)
     {
         await using var transaction = await _db.BeginSchedulingTransactionAsync();
 
@@ -179,7 +179,7 @@ public class GameConsoleService : IGameConsoleService
     //helper function to check enum
     private bool IsValidConsoleStatus(string inputType)
     {
-        List<GameConsoleModel.CurrentStatusTypes> types = Enum.GetValues<GameConsoleModel.CurrentStatusTypes>().ToList();
+        List<GameConsoleStatusTypes> types = Enum.GetValues<GameConsoleStatusTypes>().ToList();
         bool isValid = types.Any(t => t.ToString().Equals(inputType, StringComparison.OrdinalIgnoreCase));
         return isValid;
     }

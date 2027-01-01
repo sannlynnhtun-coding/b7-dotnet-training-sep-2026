@@ -188,7 +188,10 @@
             }
             let d = new Date();
             let pad = function (n) { return String(n).padStart(2, '0'); };
-            let today = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+            let fmtDate = function (dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); };
+            let today = fmtDate(d);
+            let tmrDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+            let tomorrow = fmtDate(tmrDate);
             let nowIso = d.toISOString();
 
             localStorage.setItem('gs_categories', JSON.stringify([
@@ -200,35 +203,46 @@
             localStorage.setItem('gs_consoles', JSON.stringify([
                 { id: 1, consoleNumber: 'PS4-1', categoryId: 1, currentStatus: 'Taken', isDeleted: false },
                 { id: 2, consoleNumber: 'PS4-2', categoryId: 1, currentStatus: 'Available', isDeleted: false },
-                { id: 3, consoleNumber: 'PS5-1', categoryId: 2, currentStatus: 'Available', isDeleted: false },
+                { id: 3, consoleNumber: 'PS5-1', categoryId: 2, currentStatus: 'Taken', isDeleted: false },
                 { id: 4, consoleNumber: 'PS5-2', categoryId: 2, currentStatus: 'Unavailable', isDeleted: false },
-                { id: 5, consoleNumber: 'PC-1', categoryId: 3, currentStatus: 'Available', isDeleted: false }
+                { id: 5, consoleNumber: 'PC-1', categoryId: 3, currentStatus: 'Available', isDeleted: false },
+                { id: 6, consoleNumber: 'PC-2', categoryId: 3, currentStatus: 'Taken', isDeleted: false }
             ]));
 
             localStorage.setItem('gs_games', JSON.stringify([
                 { id: 1, title: 'FC 26', categoryId: 2, totalStock: 5, availableStock: 4, isDeleted: false },
                 { id: 2, title: 'Tekken 8', categoryId: 2, totalStock: 3, availableStock: 3, isDeleted: false },
-                { id: 3, title: 'GTA V', categoryId: 1, totalStock: 4, availableStock: 4, isDeleted: false },
-                { id: 4, title: 'Dota 2', categoryId: 3, totalStock: 6, availableStock: 6, isDeleted: false }
+                { id: 3, title: 'GTA V', categoryId: 1, totalStock: 4, availableStock: 3, isDeleted: false },
+                { id: 4, title: 'Dota 2', categoryId: 3, totalStock: 6, availableStock: 5, isDeleted: false }
             ]));
 
             localStorage.setItem('gs_customers', JSON.stringify([
-                { id: 1, customerName: 'Customer One', customerPhoneNumber: '09-000000001', customerEmail: 'customer1@example.com', isDeleted: false },
-                { id: 2, customerName: 'Customer Two', customerPhoneNumber: '09-000000002', customerEmail: 'customer2@example.com', isDeleted: false },
-                { id: 3, customerName: 'Customer Three', customerPhoneNumber: '09-000000003', customerEmail: 'customer3@example.com', isDeleted: false },
-                { id: 4, customerName: 'Customer Four', customerPhoneNumber: '09-000000004', customerEmail: null, isDeleted: false }
+                { id: 1, customerName: 'Customer 1', customerPhoneNumber: '09-000000001', customerEmail: 'customer1@example.com', isDeleted: false },
+                { id: 2, customerName: 'Customer 2', customerPhoneNumber: '09-000000002', customerEmail: 'customer2@example.com', isDeleted: false },
+                { id: 3, customerName: 'Customer 3', customerPhoneNumber: '09-000000003', customerEmail: 'customer3@example.com', isDeleted: false },
+                { id: 4, customerName: 'Customer 4', customerPhoneNumber: '09-000000004', customerEmail: null, isDeleted: false },
+                { id: 5, customerName: 'Customer 5', customerPhoneNumber: '09-000000005', customerEmail: 'customer5@example.com', isDeleted: false },
+                { id: 6, customerName: 'Customer 6', customerPhoneNumber: '09-000000006', customerEmail: 'customer6@example.com', isDeleted: false }
             ]));
 
             localStorage.setItem('gs_bookings', JSON.stringify([
-                { id: 1, consoleId: 1, customerId: 1, startTime: today + 'T10:00', endTime: today + 'T12:00', totalHours: 2, totalAmount: 10000, depositAmount: 5000, bookingStatus: 'Completed', createdAt: nowIso, updatedAt: nowIso, isDeleted: false },
-                { id: 2, consoleId: 3, customerId: 2, startTime: today + 'T13:00', endTime: today + 'T15:00', totalHours: 2, totalAmount: 16000, depositAmount: 8000, bookingStatus: 'Confirmed', createdAt: nowIso, updatedAt: nowIso, isDeleted: false },
-                { id: 3, consoleId: 5, customerId: 3, startTime: today + 'T15:00', endTime: today + 'T17:00', totalHours: 2, totalAmount: 12000, depositAmount: 3000, bookingStatus: 'Pending', createdAt: nowIso, updatedAt: nowIso, isDeleted: false },
-                { id: 4, consoleId: 2, customerId: 4, startTime: today + 'T11:00', endTime: today + 'T12:00', totalHours: 1, totalAmount: 5000, depositAmount: 0, bookingStatus: 'Cancelled', createdAt: nowIso, updatedAt: nowIso, isDeleted: false }
+                { id: 1, consoleId: 1, customerId: 1, startTime: today + 'T09:00', endTime: today + 'T11:00', totalHours: 2, totalAmount: 10000, depositAmount: 5000, bookingStatus: 'Completed', createdAt: nowIso, updatedAt: nowIso, isDeleted: false },
+                { id: 2, consoleId: 1, customerId: 4, startTime: today + 'T13:00', endTime: today + 'T15:00', totalHours: 2, totalAmount: 10000, depositAmount: 5000, bookingStatus: 'Confirmed', createdAt: nowIso, updatedAt: nowIso, isDeleted: false },
+                { id: 3, consoleId: 2, customerId: 2, startTime: today + 'T10:00', endTime: today + 'T12:00', totalHours: 2, totalAmount: 10000, depositAmount: 2500, bookingStatus: 'Pending', createdAt: nowIso, updatedAt: nowIso, isDeleted: false },
+                { id: 4, consoleId: 3, customerId: 5, startTime: today + 'T13:30', endTime: today + 'T15:30', totalHours: 2, totalAmount: 16000, depositAmount: 8000, bookingStatus: 'Confirmed', createdAt: nowIso, updatedAt: nowIso, isDeleted: false },
+                { id: 5, consoleId: 3, customerId: 6, startTime: today + 'T15:30', endTime: today + 'T17:00', totalHours: 1.5, totalAmount: 12000, depositAmount: 4000, bookingStatus: 'Pending', createdAt: nowIso, updatedAt: nowIso, isDeleted: false },
+                { id: 6, consoleId: 5, customerId: 3, startTime: today + 'T09:30', endTime: today + 'T11:00', totalHours: 1.5, totalAmount: 9000, depositAmount: 6000, bookingStatus: 'Confirmed', createdAt: nowIso, updatedAt: nowIso, isDeleted: false },
+                { id: 7, consoleId: 5, customerId: 2, startTime: today + 'T14:00', endTime: today + 'T16:00', totalHours: 2, totalAmount: 12000, depositAmount: 3000, bookingStatus: 'Pending', createdAt: nowIso, updatedAt: nowIso, isDeleted: false },
+                { id: 8, consoleId: 2, customerId: 4, startTime: today + 'T12:00', endTime: today + 'T13:00', totalHours: 1, totalAmount: 5000, depositAmount: 0, bookingStatus: 'Cancelled', createdAt: nowIso, updatedAt: nowIso, isDeleted: false },
+                { id: 9, consoleId: 3, customerId: 1, startTime: tomorrow + 'T10:00', endTime: tomorrow + 'T12:00', totalHours: 2, totalAmount: 16000, depositAmount: 8000, bookingStatus: 'Confirmed', createdAt: nowIso, updatedAt: nowIso, isDeleted: false },
+                { id: 10, consoleId: 6, customerId: 5, startTime: tomorrow + 'T13:00', endTime: tomorrow + 'T16:00', totalHours: 3, totalAmount: 18000, depositAmount: 6000, bookingStatus: 'Pending', createdAt: nowIso, updatedAt: nowIso, isDeleted: false }
             ]));
 
             localStorage.setItem('gs_sessions', JSON.stringify([
-                { id: 1, bookingId: 1, customerId: 1, consoleId: 1, gameId: 1, startTime: today + 'T10:00', endTime: today + 'T12:00', totalHours: 2, totalAmount: 10000, paidAmount: 10000, createdAt: nowIso, updatedAt: nowIso, isActive: true, isDeleted: false },
-                { id: 2, bookingId: null, customerId: 2, consoleId: 2, gameId: 3, startTime: today + 'T09:00', endTime: today + 'T10:00', totalHours: 1, totalAmount: 5000, paidAmount: 5000, createdAt: nowIso, updatedAt: nowIso, isActive: false, isDeleted: false }
+                { id: 1, bookingId: 1, customerId: 1, consoleId: 1, gameId: 3, startTime: today + 'T09:00', endTime: today + 'T11:00', totalHours: 2, totalAmount: 10000, paidAmount: 10000, createdAt: nowIso, updatedAt: nowIso, isActive: true, isDeleted: false },
+                { id: 2, bookingId: null, customerId: 2, consoleId: 3, gameId: 1, startTime: today + 'T10:00', endTime: today + 'T12:00', totalHours: 2, totalAmount: 16000, paidAmount: 16000, createdAt: nowIso, updatedAt: nowIso, isActive: true, isDeleted: false },
+                { id: 3, bookingId: null, customerId: 3, consoleId: 6, gameId: 4, startTime: today + 'T11:00', endTime: today + 'T13:00', totalHours: 2, totalAmount: 12000, paidAmount: 12000, createdAt: nowIso, updatedAt: nowIso, isActive: true, isDeleted: false },
+                { id: 4, bookingId: null, customerId: 4, consoleId: 2, gameId: 3, startTime: today + 'T09:00', endTime: today + 'T10:00', totalHours: 1, totalAmount: 5000, paidAmount: 5000, createdAt: nowIso, updatedAt: nowIso, isActive: false, isDeleted: false }
             ]));
 
             localStorage.setItem('gs_loyalty_rewards', JSON.stringify([
@@ -238,13 +252,15 @@
             ]));
 
             localStorage.setItem('gs_loyalty_accounts', JSON.stringify([
-                { accountId: 'acc-1', externalUserId: 'customer-1', fullName: 'Customer One', currentBalance: 20, lifetimePoints: 25 },
-                { accountId: 'acc-2', externalUserId: 'customer-2', fullName: 'Customer Two', currentBalance: 12, lifetimePoints: 12 }
+                { accountId: 'acc-1', externalUserId: 'customer-1', fullName: 'Customer 1', currentBalance: 20, lifetimePoints: 25 },
+                { accountId: 'acc-2', externalUserId: 'customer-2', fullName: 'Customer 2', currentBalance: 16, lifetimePoints: 16 },
+                { accountId: 'acc-3', externalUserId: 'customer-3', fullName: 'Customer 3', currentBalance: 12, lifetimePoints: 12 }
             ]));
 
             localStorage.setItem('gs_loyalty_events', JSON.stringify([
-                { externalUserId: 'customer-1', fullName: 'Customer One', mobile: '09-000000001', email: 'customer1@example.com', eventKey: 'session_play', customerAmount: 10000, referenceId: 'game-session-1' },
-                { externalUserId: 'customer-2', fullName: 'Customer Two', mobile: '09-000000002', email: 'customer2@example.com', eventKey: 'session_play', customerAmount: 5000, referenceId: 'game-session-2' }
+                { externalUserId: 'customer-1', fullName: 'Customer 1', mobile: '09-000000001', email: 'customer1@example.com', eventKey: 'session_play', customerAmount: 10000, referenceId: 'game-session-1' },
+                { externalUserId: 'customer-2', fullName: 'Customer 2', mobile: '09-000000002', email: 'customer2@example.com', eventKey: 'session_play', customerAmount: 16000, referenceId: 'game-session-2' },
+                { externalUserId: 'customer-3', fullName: 'Customer 3', mobile: '09-000000003', email: 'customer3@example.com', eventKey: 'session_play', customerAmount: 12000, referenceId: 'game-session-3' }
             ]));
 
             localStorage.setItem('gs_loyalty_claims', JSON.stringify([

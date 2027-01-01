@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShop.Database;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
 using Sep2026.GameShop.Domain.Models;
-using Sep2026.GameShop.Domain.Utils;
+using Sep2026.GameShop.Domain.Shared.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,14 +20,14 @@ public class GameService : IGameService
         _db = gameShopAppDbContext;
     }
 
-    public async Task<List<GamesModel.Response>> GetAllGamesAsync()
+    public async Task<List<GameResponse>> GetAllGamesAsync()
     {
         List<Game> games = await _db.Games.ToListAsync();
-        List<GamesModel.Response> responses = games.Select(ModelConverter.ToGameResponse).ToList();
+        List<GameResponse> responses = games.Select(ModelConverter.ToGameResponse).ToList();
         return responses;
     }
 
-    public async Task<GamesModel.Response> GetGameByIdAsync(int id)
+    public async Task<GameResponse> GetGameByIdAsync(int id)
     {
         Game? game = await _db.Games.FirstOrDefaultAsync(g => g.Id == id);
 
@@ -38,7 +38,7 @@ public class GameService : IGameService
         return response;
     }
 
-    public async Task<GamesModel.Response> CreateGameAsync(GamesModel.CreateRequest createRequest) {
+    public async Task<GameResponse> CreateGameAsync(CreateGameRequest createRequest) {
         await using var transaction = await _db.BeginSchedulingTransactionAsync();
         if (createRequest == null)
             throw new GameShopServiceException("Must define a body");
@@ -79,7 +79,7 @@ public class GameService : IGameService
 
     }
 
-    public async Task<GamesModel.Response> UpdateGameAsync(int id, GamesModel.UpdateRequest updateRequest)
+    public async Task<GameResponse> UpdateGameAsync(int id, UpdateGameRequest updateRequest)
     {
         await using var transaction = await _db.BeginSchedulingTransactionAsync();
         if (updateRequest == null)

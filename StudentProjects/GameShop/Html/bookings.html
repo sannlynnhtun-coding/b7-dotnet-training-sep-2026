@@ -74,7 +74,7 @@
         </aside>
 
         <main class="min-w-0 flex-1 px-5 py-8 md:px-8">
-            <div class="mx-auto max-w-5xl">
+            <div class="mx-auto max-w-7xl">
         <div class="mb-6 flex items-end justify-between gap-4">
             <div class="min-w-0 flex-1">
                 <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#111111]">Bookings</h1>
@@ -87,8 +87,9 @@
 
         <!-- Bookmark Tabs flush on top of content -->
         <div class="flex items-end gap-1 px-4">
-            <button type="button" id="tabBookingsView" class="transition-colors duration-300 relative z-10 -mb-px rounded-t-xl border border-[#E5E7EB] border-b-white bg-white px-5 py-2 text-[13px] font-medium text-[#111111]">Bookings</button>
-            <button type="button" id="tabCheckView" class="transition-colors duration-300 -mb-px rounded-t-xl border border-transparent px-5 py-2 text-[13px] font-medium text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111111]">Check Slot</button>
+            <button type="button" id="tabBookingsView" class="-mb-px rounded-t-xl border border-transparent px-5 py-2 text-[13px] font-medium text-[#111111]">Bookings</button>
+            <button type="button" id="tabCheckView" class="-mb-px rounded-t-xl border border-transparent px-5 py-2 text-[13px] font-medium text-[#6B7280] hover:text-[#111111]">Check Slot</button>
+            <button type="button" id="tabTimelineView" class="-mb-px rounded-t-xl border border-transparent px-5 py-2 text-[13px] font-medium text-[#6B7280] hover:text-[#111111]">Timeline</button>
         </div>
 
         <div class="space-y-6">
@@ -210,11 +211,35 @@
             <div id="overlapBody" class="border-t border-[#E5E7EB]"></div>
                 </section>
             </div>
+
+            <!-- Timeline View -->
+            <div id="timelineView" class="hidden">
+                <section class="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+                        <div>
+                            <h2 class="text-[15px] font-semibold text-[#111111]">Daily Schedule</h2>
+                            <p class="mt-0.5 text-[13px] text-[#6B7280]">Bookings and sessions from 9:00 AM to 5:00 PM.</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btnTimelinePrev" title="Previous day" aria-label="Previous day" class="flex h-8 w-8 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#4B5563] transition-colors duration-200 hover:border-[#D1D5DB] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                                <i class="hgi-stroke hgi-arrow-left-01 text-[16px]"></i>
+                            </button>
+                            <input type="date" id="timelineDate" class="h-8 rounded-full border border-[#E5E7EB] bg-white px-3 text-xs font-medium tabular-nums text-[#111111] outline-none focus:border-[#D1D5DB]">
+                            <button type="button" id="btnTimelineNext" title="Next day" aria-label="Next day" class="flex h-8 w-8 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#4B5563] transition-colors duration-200 hover:border-[#D1D5DB] hover:bg-[#F3F4F6] hover:text-[#111111]">
+                                <i class="hgi-stroke hgi-arrow-right-01 text-[16px]"></i>
+                            </button>
+                            <button type="button" id="btnTimelineToday" class="h-8 rounded-full border border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#111111] transition-colors duration-200 hover:border-[#D1D5DB] hover:bg-[#F3F4F6]">Today</button>
+                        </div>
+                    </div>
+                    <div id="timelineBody" class="border-t border-[#E5E7EB]"></div>
+                </section>
+            </div>
         </div>
         </main>
     </div>
 
     <script src="scripts/jquery-4.1.0.min.js"></script>
+    <script src="scripts/gs-theme.js"></script>
     <script>
         const KEY_CATEGORIES = "gs_categories";
         const KEY_CONSOLES = "gs_consoles";
@@ -407,18 +432,18 @@
 
         function statusBadge(status) {
             if (status === 'Confirmed') {
-                return '<span class="inline-flex items-center rounded-full border border-[#2CC9C8] bg-white px-2.5 py-0.5 text-xs font-medium text-[#0F766E]">Confirmed</span>';
+                return '<span class="inline-flex items-center gap-1.5 rounded-full border border-[#2CC9C8] bg-[#E6FAFA] px-2.5 py-0.5 text-xs font-medium text-[#0F766E]"><span class="h-1.5 w-1.5 rounded-full bg-[#0F766E]"></span>Confirmed</span>';
             }
             if (status === 'Pending') {
-                return '<span class="inline-flex items-center rounded-full border border-[#EAB308] bg-white px-2.5 py-0.5 text-xs font-medium text-[#A16207]">Pending</span>';
+                return '<span class="inline-flex items-center gap-1.5 rounded-full border border-[#EAB308] bg-[#FEF9C3] px-2.5 py-0.5 text-xs font-medium text-[#A16207]"><span class="h-1.5 w-1.5 rounded-full bg-[#A16207]"></span>Pending</span>';
             }
             if (status === 'Completed') {
-                return '<span class="inline-flex items-center rounded-full border border-[#22C55E] bg-white px-2.5 py-0.5 text-xs font-medium text-[#15803D]">Completed</span>';
+                return '<span class="inline-flex items-center gap-1.5 rounded-full border border-[#22C55E] bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-medium text-[#15803D]"><span class="h-1.5 w-1.5 rounded-full bg-[#15803D]"></span>Completed</span>';
             }
             if (status === 'Cancelled') {
-                return '<span class="inline-flex items-center rounded-full border border-[#EF4444] bg-white px-2.5 py-0.5 text-xs font-medium text-[#B91C1C]">Cancelled</span>';
+                return '<span class="inline-flex items-center gap-1.5 rounded-full border border-[#EF4444] bg-[#FEE2E2] px-2.5 py-0.5 text-xs font-medium text-[#B91C1C]"><span class="h-1.5 w-1.5 rounded-full bg-[#B91C1C]"></span>Cancelled</span>';
             }
-            return `<span class="inline-flex items-center rounded-full border border-[#D1D5DB] bg-white px-2.5 py-0.5 text-xs font-medium text-[#4B5563]">${escapeHtml(status)}</span>`;
+            return `<span class="inline-flex items-center rounded-full border border-[#D1D5DB] bg-[#F3F4F6] px-2.5 py-0.5 text-xs font-medium text-[#4B5563]">${escapeHtml(status)}</span>`;
         }
 
         function resetForm() {
@@ -444,18 +469,79 @@
 
         function switchPageTab(tab) {
             let isBookings = tab === 'bookings';
+            let isCheck = tab === 'check';
+            let isTimeline = tab === 'timeline';
             $('#bookingsView').toggleClass('hidden', !isBookings);
-            $('#checkView').toggleClass('hidden', isBookings);
+            $('#checkView').toggleClass('hidden', !isCheck);
+            $('#timelineView').toggleClass('hidden', !isTimeline);
             $('#tabBookingsView')
-                .toggleClass('relative z-10 border-[#E5E7EB] border-b-white bg-white text-[#111111]', isBookings)
-                .toggleClass('border-transparent text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111111]', !isBookings);
+                .toggleClass('text-[#111111]', isBookings)
+                .toggleClass('text-[#6B7280] hover:text-[#111111]', !isBookings);
             $('#tabCheckView')
-                .toggleClass('relative z-10 border-[#E5E7EB] border-b-white bg-white text-[#111111]', !isBookings)
-                .toggleClass('border-transparent text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111111]', isBookings);
+                .toggleClass('text-[#111111]', isCheck)
+                .toggleClass('text-[#6B7280] hover:text-[#111111]', !isCheck);
+            $('#tabTimelineView')
+                .toggleClass('text-[#111111]', isTimeline)
+                .toggleClass('text-[#6B7280] hover:text-[#111111]', !isTimeline);
+            if (isTimeline) renderTimeline();
+            GSTheme.moveTabIndicator(isBookings ? '#tabBookingsView' : (isCheck ? '#tabCheckView' : '#tabTimelineView'), true);
+        }
+
+        function renderTimeline() {
+            let dateVal = $('#timelineDate').val() || GSTheme.todayDateStr();
+            GSTheme.renderScheduleTimeline('#timelineBody', {
+                date: dateVal,
+                bookings: readList(KEY_BOOKINGS),
+                sessions: readList(KEY_SESSIONS),
+                consoles: readList(KEY_CONSOLES),
+                categories: readList(KEY_CATEGORIES),
+                customers: readList(KEY_CUSTOMERS),
+                games: readList(KEY_GAMES),
+                onBookingClick: function (id) { editItem(id); },
+                onSessionClick: function (id) {
+                    let s = readList(KEY_SESSIONS).find(function (x) { return x.id === id && !x.isDeleted; });
+                    if (!s) return;
+                    let con = readList(KEY_CONSOLES).find(function (c) { return c.id === s.consoleId; });
+                    let cu = readList(KEY_CUSTOMERS).find(function (c) { return c.id === s.customerId; });
+                    let g = s.gameId ? readList(KEY_GAMES).find(function (x) { return x.id === s.gameId; }) : null;
+                    let badge = s.isActive
+                        ? '<span class="inline-flex items-center rounded-full border border-[#2CC9C8] bg-[#E6FAFA] px-2.5 py-0.5 text-[11px] font-medium text-[#0F766E]">Active</span>'
+                        : '<span class="inline-flex items-center rounded-full border border-[#D1D5DB] bg-[#F3F4F6] px-2.5 py-0.5 text-[11px] font-medium text-[#4B5563]">Ended</span>';
+                    GSTheme.showInfoModal({
+                        title: 'Session #' + s.id,
+                        subtitle: (con ? con.consoleNumber : 'Console #' + s.consoleId) + ' · ' + (s.bookingId ? 'Booking #' + s.bookingId : 'Walk-in'),
+                        badgeHtml: badge,
+                        rows: [
+                            { label: 'Customer', value: cu ? (cu.customerName || 'Customer #' + cu.id) : 'Customer #' + s.customerId },
+                            { label: 'Game', value: g ? g.title : '—' },
+                            { label: 'Date', value: formatDate(s.startTime), tabular: true },
+                            { label: 'Time', value: formatTime(s.startTime) + ' → ' + formatTime(s.endTime), tabular: true },
+                            { label: 'Duration', value: round2(s.totalHours) + (round2(s.totalHours) === 1 ? ' hour' : ' hours'), tabular: true },
+                            { label: 'Paid', value: Number(s.paidAmount).toLocaleString() + ' / ' + Number(s.totalAmount).toLocaleString() + ' MMK', tabular: true }
+                        ],
+                        actionLabel: 'Open Sessions',
+                        actionHref: 'game-sessions.html'
+                    });
+                }
+            });
         }
 
         $('#tabBookingsView').click(function () { switchPageTab('bookings'); });
         $('#tabCheckView').click(function () { switchPageTab('check'); });
+        $('#tabTimelineView').click(function () { switchPageTab('timeline'); });
+        $('#timelineDate').on('change', renderTimeline);
+        $('#btnTimelinePrev').click(function () {
+            $('#timelineDate').val(GSTheme.shiftDateStr($('#timelineDate').val(), -1));
+            renderTimeline();
+        });
+        $('#btnTimelineNext').click(function () {
+            $('#timelineDate').val(GSTheme.shiftDateStr($('#timelineDate').val(), 1));
+            renderTimeline();
+        });
+        $('#btnTimelineToday').click(function () {
+            $('#timelineDate').val(GSTheme.todayDateStr());
+            renderTimeline();
+        });
 
         function loadData() {
             let bookings = readList(KEY_BOOKINGS).filter(function (b) { return !b.isDeleted; });
@@ -467,6 +553,7 @@
 
             if (bookings.length === 0) {
                 $('#tbDataTable').append('<tr><td colspan="7" class="px-4 py-8 text-center text-[13px] text-[#6B7280]">No bookings yet. Create one on the left.</td></tr>');
+                if (!$('#timelineView').hasClass('hidden')) renderTimeline();
                 return;
             }
 
@@ -499,6 +586,7 @@
                     </tr>`;
                 $('#tbDataTable').append(row);
             }
+            if (!$('#timelineView').hasClass('hidden')) renderTimeline();
         }
 
         function findOverlaps(start, end, consoleId, excludeBookingId, onlyTakenConsole) {
@@ -843,6 +931,8 @@
         });
         $('#checkStartTime').val(todayLocal('09:00'));
         $('#checkEndTime').val(todayLocal('10:00'));
+        $('#timelineDate').val(GSTheme.todayDateStr());
+        GSTheme.moveTabIndicator('#tabBookingsView', false);
 
         loadDropdowns();
         loadData();
